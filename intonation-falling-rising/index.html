@@ -89,7 +89,7 @@ textarea.field { resize: vertical; }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 6px 0 4px; font-size: 14px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .demo { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 12px 0; background: var(--bg); text-align: center; }
-.demo svg { width: min(100%, 360px); height: auto; display: block; margin: 4px auto 0; }
+.demo svg.curve { width: min(100%, 360px); height: auto; display: block; margin: 4px auto 0; }
 .demo.up { border-color: var(--up); } .demo.down { border-color: var(--down); }
 .demo .cap { font-size: 14px; color: var(--muted); margin-top: 4px; }
 .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -114,6 +114,19 @@ textarea.field { resize: vertical; }
 .pick button.u { color: var(--up); } .pick button.d { color: var(--down); }
 .pick button.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 16%, transparent); }
 .pick button.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 16%, transparent); }
+.copybox { border: 2px solid var(--accent); border-radius: 14px; padding: 12px 16px; margin: 14px 0; background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.copybox .ct { font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.copybox ul { margin: 4px 0 0; padding-left: 20px; } .copybox li { margin: 3px 0; font-size: 18px; }
+.why { display: grid; gap: 8px; margin: 10px 0; }
+.why .w { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.qb { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
+.qb .qk { font-size: 12px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+.qb.ok { border-color: var(--good); }
+.qb .opts { margin: 8px 0 0; }
+.try { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.try .field { flex: 1; min-width: 180px; font-size: 18px; }
+.grp { border: 2px dashed var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 14px; }
+.grp .gt { font-weight: 600; margin-bottom: 2px; }
 .score { font-family: var(--font-display); font-size: 48px; font-weight: 700; line-height: 1; margin: 4px 0 8px; }
 .vtop { display: flex; align-items: center; gap: 10px; }
 
@@ -200,19 +213,19 @@ textarea.field { resize: vertical; }
     var p = dir === "up" ? "M12 62 C 80 62 130 54 200 52 C 240 51 262 38 290 12" : "M12 14 C 80 14 130 22 200 26 C 240 28 262 44 290 66";
     var dot = dir === "up" ? '<circle cx="200" cy="52" r="5" fill="' + c + '"/>' : '<circle cx="200" cy="26" r="5" fill="' + c + '"/>';
     var ah = dir === "up" ? '<path d="M290 12 l-12 3 M290 12 l-3 12" stroke="' + c + '" stroke-width="4" stroke-linecap="round" fill="none"/>' : '<path d="M290 66 l-12 -3 M290 66 l-3 -12" stroke="' + c + '" stroke-width="4" stroke-linecap="round" fill="none"/>';
-    return '<svg viewBox="0 0 304 80" role="img" aria-label="' + (dir === "up" ? "Đường giọng đi lên" : "Đường giọng đi xuống") + '"><path d="' + p + '" stroke="' + c + '" stroke-width="4" fill="none" stroke-linecap="round"/>' + dot + ah + '</svg>';
+    return '<svg class="curve" viewBox="0 0 304 80" role="img" aria-label="' + (dir === "up" ? "Đường giọng đi lên" : "Đường giọng đi xuống") + '"><path d="' + p + '" stroke="' + c + '" stroke-width="4" fill="none" stroke-linecap="round"/>' + dot + ah + '</svg>';
   }
 
   /* =====================================================================
      STATE
      ===================================================================== */
   var NKEY = "intonation-flow-name-v1", VKEY = "intonation-voice-v1";
-  var S = { name: "", idx: 0, max: 0, pen: false, copied: false, mcq: {}, txt: {}, cls: {}, submitted: false };
+  var S = { name: "", idx: 0, max: 0, pen: false, copied: false, mcq: {}, txt: {}, cls: {}, rv: {}, submitted: false };
   var voiceURI = "";
   try { S.name = localStorage.getItem(NKEY) || ""; } catch (e) {}
   try { voiceURI = localStorage.getItem(VKEY) || ""; } catch (e) { voiceURI = ""; }
   var REC = {}, RECITEMS = [], QREG = [];
-  function rec(k) { return REC[k] || (REC[k] = makeRecorder()); }
+  function rec(k, max) { return REC[k] || (REC[k] = makeRecorder(max)); }
 
   /* =====================================================================
      SPEECH
@@ -270,8 +283,8 @@ textarea.field { resize: vertical; }
     if (n === "NotFoundError") return "Không tìm thấy micro trên thiết bị này.";
     return "Không ghi âm được (" + (n || "lỗi") + "). Hãy thử lại bằng Chrome hoặc Safari mới.";
   }
-  function makeRecorder() {
-    var R = { blob: null, dur: 0, url: null, recording: false, msg: "", ui: null, mr: null, stream: null, parts: [], tick: null, t0: 0, ctx: null, raf: 0, MAX: 30 };
+  function makeRecorder(max) {
+    var R = { blob: null, dur: 0, url: null, recording: false, msg: "", ui: null, mr: null, stream: null, parts: [], tick: null, t0: 0, ctx: null, raf: 0, MAX: max || 30 };
     var supported = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
     R.paint = function () {
       var u = R.ui; if (!u) return;
@@ -347,21 +360,150 @@ textarea.field { resize: vertical; }
     add({ step: step, title: title, render: function (el) { head(el, kicker, heading); el.insertAdjacentHTML("beforeend", typeof html === "function" ? html() : html); }, need: none });
   }
 
-  /* a card with listenable sentences */
+  function lb(text) { return '<button type="button" class="ico listen" data-say="' + esc(text) + '" aria-label="Nghe">' + SPK + '</button>'; }
+  function lbtn(text, label, auto) { return '<button type="button" class="btn listen" data-say="' + esc(text) + '"' + (auto ? ' data-auto="1"' : '') + '>' + SPK + ' ' + (label || "Nghe") + '</button>'; }
+  document.addEventListener("click", function (ev) { var b = ev.target.closest && ev.target.closest("[data-say]"); if (b) sayText(b.getAttribute("data-say")); });
+  function nick() { var n = (S.name || "").trim().split(/\s[-–—,]\s|,/)[0].trim(); return n || "bạn"; }
+  function normS(s) { return s.toLowerCase().replace(/[’']/g, "'").replace(/[.,!?;:]/g, "").replace(/\s+/g, " ").trim(); }
+  function lev(a, b) {
+    var m = a.length, n = b.length, d = [], i, j;
+    for (i = 0; i <= m; i++) { d[i] = [i]; }
+    for (j = 1; j <= n; j++) { d[0][j] = j; }
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+    return d[m][n];
+  }
+
+  /* a "read after me" card: sentences with listen buttons + one recorder for the whole group */
   function addSentences(o) {
+    if (o.group) RECITEMS.push({ key: "g-" + o.id, en: o.items.map(function (x) { return plainEn(x.en); }).join(" / "), vi: "Đọc cả nhóm câu" });
     add({ step: o.step, title: o.title, render: function (el) {
       head(el, o.kicker, o.heading);
       if (o.intro) el.insertAdjacentHTML("beforeend", o.intro);
       var box = document.createElement("div"); box.className = "srows";
       o.items.forEach(function (it) {
         var row = document.createElement("div"); row.className = "srow";
-        row.innerHTML = '<button type="button" class="ico listen" aria-label="Nghe câu">' + SPK + '</button><div><div class="sen">' + sentHTML(it.en, it.dir) + '</div><div class="svi">' + esc(it.vi) + '</div></div>';
-        $(".listen", row).addEventListener("click", function () { sayText(plainEn(it.en)); });
+        row.innerHTML = lb(plainEn(it.en)) + '<div><div class="sen">' + sentHTML(it.en, it.dir) + '</div><div class="svi">' + esc(it.vi) + '</div></div>';
         box.appendChild(row);
       });
       el.appendChild(box);
       if (o.after) el.insertAdjacentHTML("beforeend", o.after);
+      if (o.group) {
+        var g = document.createElement("div"); g.className = "grp";
+        g.innerHTML = '<div class="gt">Ghi âm cả ' + o.items.length + ' câu cùng lúc</div><div class="svi">Đọc lần lượt các câu trên, rồi nghe lại để so với giọng mẫu. (Không bắt buộc, nhưng nên làm.)</div><div class="recbox"></div>';
+        rec("g-" + o.id, 60).mount($(".recbox", g)); el.appendChild(g);
+      }
     }, need: none });
+  }
+
+  /* learn + quick test, interleaved. Only sentences already introduced can be tested. */
+  var LEARNED = [], RVGEN = {}, RVN = 0;
+  function learn(o) {
+    o.items.forEach(function (it, i) { it.key = o.id + i; });
+    addSentences({ step: o.step, id: o.id, title: o.title, kicker: o.kicker, heading: o.heading, intro: o.intro, after: o.after, items: o.items, group: o.group !== false });
+    o.items.forEach(function (it) { LEARNED.push(it); });
+    addReview({ step: o.step, id: "rv" + (++RVN), title: "Kiểm tra nhanh", kicker: o.kicker.replace(/ \d+\/\d+$/, "") + " · Kiểm tra", pool: LEARNED.slice(), fresh: o.items, rec: o.reviewRec !== false });
+  }
+  function makeQs(o) {
+    var older = o.pool.filter(function (x) { return o.fresh.indexOf(x) < 0; });
+    var picks = shuffle(o.fresh.concat(shuffle(older).slice(0, Math.min(2, older.length))));
+    var both = o.pool.some(function (x) { return x.dir === "up"; }) && o.pool.some(function (x) { return x.dir === "down"; });
+    var types = shuffle(both ? ["mean", "dict", "dir"] : ["mean", "dict"]);
+    var qs = picks.map(function (it, i) {
+      var t = types[i % types.length];
+      if (t === "dir" && typeof it.dir !== "string") t = "mean";
+      var q = { id: o.id + "-" + i, type: t, it: it };
+      if (t === "mean") {
+        var others = shuffle(o.pool.filter(function (x) { return x.vi !== it.vi; })).slice(0, 2).map(function (x) { return x.vi; });
+        q.opts = shuffle([it.vi].concat(others));
+      }
+      var lab = t === "mean" ? "Nghe và chọn nghĩa: " : (t === "dict" ? "Nghe và chép: " : "Nghe và chọn mũi tên: ");
+      QREG.push({ kind: "rv", id: q.id, part: "Ôn tập", q: lab + plainEn(it.en), correct: t === "mean" ? it.vi : (t === "dict" ? plainEn(it.en) : (it.dir === "up" ? "↗ lên" : "↘ xuống")) });
+      return q;
+    });
+    if (o.rec && o.fresh.length) {
+      var it = shuffle(o.fresh)[0], key = "rv-" + o.id;
+      qs.push({ id: o.id + "-rec", type: "rec", it: it, key: key });
+      RECITEMS.push({ key: key, en: plainEn(it.en), vi: it.vi });
+    }
+    return qs;
+  }
+  function addReview(o) {
+    add({ step: o.step, title: o.title, render: function (el) {
+      var gen = RVGEN[o.id] || (RVGEN[o.id] = makeQs(o));
+      head(el, o.kicker, "Kiểm tra nhanh: nghe, chọn, chép");
+      el.insertAdjacentHTML("beforeend", '<p class="sub">Chỉ hỏi những câu em vừa học và vài câu đã học trước đó. Bấm loa để nghe rồi trả lời.</p>');
+      gen.forEach(function (q) {
+        var blk = document.createElement("div"); blk.className = "qb"; el.appendChild(blk);
+        var it = q.it, plain = plainEn(it.en);
+        if (q.type === "rec") {
+          blk.innerHTML = '<div class="qk">Ghi âm lại câu này</div><div class="vtop">' + lb(plain) + '<span class="svi">Nghe mẫu rồi đọc to</span></div><div class="sen big">' + sentHTML(it.en, it.dir) + '</div><div class="svi">' + esc(it.vi) + '</div><div class="recbox"></div>';
+          rec(q.key).mount($(".recbox", blk)); return;
+        }
+        var r = S.rv[q.id] || (S.rv[q.id] = { tries: 0, first: null, done: false, ans: "" });
+        function finish(msgTxt) {
+          r.done = true; blk.classList.add("ok");
+          var f = $(".fb", blk); f.innerHTML = '<div class="note ok">' + msgTxt + ' <span class="sen">' + sentHTML(it.en, it.dir) + '</span> = ' + esc(it.vi) + '</div>';
+        }
+        var heads = { mean: "Nghe và chọn nghĩa tiếng Việt", dict: "Nghe và chép lại câu em nghe được", dir: "Nghe và chọn: giọng cuối câu lên hay xuống?" };
+        blk.innerHTML = '<div class="qk">' + heads[q.type] + '</div><div class="vtop">' + lb(plain) + lbtn(plain, "Nghe chậm").replace('data-say="', 'data-slow="1" data-say="') + '</div><div class="body"></div><div class="fb" role="status"></div>';
+        var sl = $("[data-slow]", blk); if (sl) { sl.removeAttribute("data-say"); sl.addEventListener("click", function () { sayText(plain, 0.55); }); }
+        var body = $(".body", blk);
+        if (q.type === "mean") {
+          var box = document.createElement("div"); box.className = "opts"; body.appendChild(box);
+          q.opts.forEach(function (t) {
+            var b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = t;
+            if (r.done) { b.disabled = true; if (t === it.vi) b.classList.add("right"); }
+            b.addEventListener("click", function () {
+              if (r.done) return;
+              r.tries++; if (r.tries === 1) { r.first = t === it.vi; r.ans = t; }
+              if (t === it.vi) { box.querySelectorAll("button").forEach(function (x) { x.disabled = true; if (x.textContent === it.vi) x.classList.add("right"); }); finish(r.first ? "Đúng rồi!" : "Đúng rồi! Lần sau em sẽ nhớ."); }
+              else { b.disabled = true; b.classList.add("wrong"); $(".fb", blk).innerHTML = '<div class="note err">Chưa đúng. Hãy nghe lại và thử đáp án khác.</div>'; }
+            });
+            box.appendChild(b);
+          });
+        } else if (q.type === "dict") {
+          body.innerHTML = '<div class="try"><input class="field" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Câu em nghe được"><button type="button" class="btn primary chk">Kiểm tra</button></div>';
+          var inp = $("input", body);
+          if (r.done) { inp.value = plain; inp.disabled = true; $(".chk", body).disabled = true; }
+          var check = function () {
+            if (r.done) return;
+            var val = inp.value; if (!val.trim()) { $(".fb", blk).innerHTML = '<div class="note">Hãy gõ câu em nghe được.</div>'; return; }
+            var ok = lev(normS(val), normS(plain)) <= (plain.length > 25 ? 2 : 1);
+            r.tries++; if (r.tries === 1) { r.first = ok; r.ans = val.trim(); }
+            if (ok) { inp.disabled = true; $(".chk", body).disabled = true; finish(r.first ? "Đúng rồi!" : "Đúng rồi! Lần sau em sẽ nhớ."); return; }
+            var fb = '<div class="note err">Chưa đúng. Hãy nghe lại (có nút nghe chậm) rồi gõ lại.</div>';
+            if (r.tries >= 3) fb += '<div class="row-actions"><button type="button" class="btn quiet show">Xem đáp án</button></div>';
+            $(".fb", blk).innerHTML = fb;
+            var sh = $(".show", blk); if (sh) sh.addEventListener("click", function () { r.revealed = true; inp.value = plain; inp.disabled = true; $(".chk", body).disabled = true; finish("Đáp án:"); });
+          };
+          $(".chk", body).addEventListener("click", check);
+          inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); check(); } });
+        } else {
+          body.innerHTML = '<div class="pick" style="margin-top:8px"><button type="button" class="u" data-d="up">↗ Lên</button><button type="button" class="d" data-d="down">↘ Xuống</button></div>';
+          var bs = body.querySelectorAll(".pick button");
+          var lock = function () { bs.forEach(function (b) { b.disabled = true; if (b.getAttribute("data-d") === it.dir) b.classList.add("right"); }); };
+          if (r.done) lock();
+          bs.forEach(function (b) {
+            b.addEventListener("click", function () {
+              if (r.done) return;
+              var d = b.getAttribute("data-d");
+              r.tries++; if (r.tries === 1) { r.first = d === it.dir; r.ans = d === "up" ? "↗ lên" : "↘ xuống"; }
+              if (d === it.dir) { lock(); finish(r.first ? "Đúng rồi!" : "Đúng rồi! Lần sau em sẽ nhớ."); }
+              else { b.classList.add("wrong"); b.disabled = true; $(".fb", blk).innerHTML = '<div class="note err">Chưa đúng. Hãy nghe lại.</div>'; }
+            });
+          });
+        }
+        if (r.done) finish("Đã xong.");
+      });
+    }, need: function () {
+      var gen = RVGEN[o.id] || [];
+      for (var i = 0; i < gen.length; i++) {
+        var q = gen[i];
+        if (q.type === "rec") { if (!rec(q.key).blob) return "Hãy ghi âm câu ở cuối trang để tiếp tục."; }
+        else if (!(S.rv[q.id] && S.rv[q.id].done)) return "Hãy trả lời đúng tất cả các câu để tiếp tục.";
+      }
+      return "";
+    } });
   }
 
   /* record each sentence */
@@ -427,7 +569,7 @@ textarea.field { resize: vertical; }
     o.items.forEach(function (it, i) { QREG.push({ kind: "cls", id: o.id + i, part: o.part, q: o.part + ": " + plainEn(it.en) + (it.ctx ? " (" + it.ctx + ")" : ""), correct: it.dir === "up" ? "↗ lên" : "↘ xuống" }); });
     add({ step: o.step, title: o.title, render: function (el) {
       head(el, o.kicker, o.heading);
-      el.insertAdjacentHTML("beforeend", '<p class="sub">' + o.intro + '</p>');
+      el.insertAdjacentHTML("beforeend", o.introHtml || ('<p class="sub">' + o.intro + '</p>'));
       o.items.forEach(function (it, i) {
         var key = o.id + i, r = S.cls[key] || (S.cls[key] = { tries: 0, first: null, done: false, ans: "" });
         var row = document.createElement("div"); row.className = "cls" + (r.done ? " ok" : "");
@@ -464,7 +606,7 @@ textarea.field { resize: vertical; }
     head(el, "Bắt đầu", "Chào bạn!");
     el.insertAdjacentHTML("beforeend",
       '<p class="lead">Bài học hôm nay: <b>Intonation</b> (ngữ điệu) với hai kiểu giọng: đi xuống <b class="tn down">Falling<i class="ar">↘</i></b> và đi lên <b class="tn up">Rising<i class="ar">↗</i></b>.</p>' +
-      '<p class="sub">Bài đi theo từng bước như một video: xem, làm, ghi âm. Bấm <b>Tiếp tục</b> để đi tiếp, <b>Quay lại</b> để xem lại.</p>' +
+      '<p class="sub">Bài đi theo từng bước như một video: <b>học</b> vài câu, <b>kiểm tra ngay</b> những câu vừa học, rồi học tiếp. Các câu cũ sẽ quay lại để em nhớ lâu. Bấm <b>Tiếp tục</b> để đi tiếp, <b>Quay lại</b> để xem lại.</p>' +
       '<label for="nameIn" style="display:block;margin-top:14px"><b>Bạn tên là gì?</b></label><input class="field" id="nameIn" type="text" maxlength="60" autocomplete="name" placeholder="Ví dụ: Nguyễn Minh An - lớp 8A">');
     var inp = $("#nameIn"); inp.value = S.name;
     inp.addEventListener("input", function () { S.name = inp.value; try { localStorage.setItem(NKEY, S.name); } catch (e) {} });
@@ -473,54 +615,54 @@ textarea.field { resize: vertical; }
   add({ step: 0, title: "Chuẩn bị bút và vở", render: function (el) {
     head(el, "Phần 1 · Lý thuyết", "Lấy bút và vở của em");
     el.insertAdjacentHTML("beforeend",
-      '<p class="lead">Ba trang tiếp theo là <b>lý thuyết</b>. Em hãy <b>chép lại vào vở</b> (ngắn gọn, đủ hiểu).</p>' +
-      '<p class="sub">Chép xong rồi mới làm bài kiểm tra nhé. Em có thể bấm Quay lại để xem lại trang đã qua.</p>' +
+      '<p class="lead">Ba trang tiếp theo là <b>lý thuyết</b>.</p>' +
+      '<div class="copybox"><div class="ct">✍️ Cách chép</div><ul><li>Mỗi trang có một <b>khung ✍️ Chép vào vở</b>.</li><li>Em <b>chỉ chép phần trong khung</b>, không cần chép hết.</li><li>Dùng ký hiệu <b>↘</b> (xuống) và <b>↗</b> (lên) khi chép.</li></ul></div>' +
+      '<p class="sub">Em có thể bấm Quay lại để xem lại trang đã qua.</p>' +
       '<div class="pen"><label><input type="checkbox" id="penOk"> Em đã có bút và vở trước mặt</label></div>');
     var c = $("#penOk"); c.checked = S.pen; c.addEventListener("change", function () { S.pen = c.checked; });
   }, need: function () { return S.pen ? "" : "Hãy lấy bút, vở và tích vào ô để tiếp tục."; } });
 
   info(0, "Intonation là gì", "Phần 1 · Lý thuyết · Trang 1/3", "Intonation = ngữ điệu",
-    '<div class="demo"><div class="sen big">Intonation</div><div class="svi">/ˌɪntəˈneɪʃn/</div></div>' +
-    '<p class="lead"><b>Intonation</b> (ngữ điệu) là sự <b>lên xuống của giọng</b> khi em nói cả câu.</p>' +
-    '<p class="lead">Ngữ điệu cho người nghe biết em đang <b>hỏi</b>, <b>khẳng định</b> hay <b>chưa nói xong</b>.</p>' +
-    '<p class="sub">Có 2 kiểu chính: giọng đi <b style="color:var(--down)">xuống ↘</b> và giọng đi <b style="color:var(--up)">lên ↗</b>.</p>');
+    function () {
+      return '<div class="demo"><div class="sen big">Intonation</div><div class="svi">/ˌɪntəˈneɪʃn/</div><div class="row-actions" style="justify-content:center">' + lbtn("intonation", "Nghe từ Intonation", true) + '</div></div>' +
+        '<p class="lead"><b>Intonation</b> (ngữ điệu) là sự <b>lên xuống của giọng</b> khi em nói cả câu.</p>' +
+        '<h3 style="margin:16px 0 6px;font-family:var(--font-display)">Vì sao ngữ điệu quan trọng với người bản xứ?</h3>' +
+        '<div class="why">' +
+        '<div class="w"><div>Người bản xứ nghe ngữ điệu để biết em <b>đang nghĩ gì</b>: chắc chắn, đang hỏi, ngạc nhiên hay còn nghi ngờ.</div></div>' +
+        '<div class="w"><div><span class="sen">Thank you<b class="tn down"><i class="ar">↘</i></b></span> = cảm ơn thật lòng.<div class="svi">Cùng từ nhưng đổi giọng, người nghe hiểu khác hẳn:</div><span class="sen">Thank you<b class="tn up"><i class="ar">↗</i></b>?</span> nghe như hỏi lại, ngạc nhiên hoặc nghi ngờ.</div><div style="display:grid;gap:6px">' + lb("Thank you.") + lb("Thank you?") + '</div></div>' +
+        '<div class="w"><div>Từ đúng nhưng giọng <b>đều đều</b> hoặc sai chỗ thì nghe <b>cộc lốc, lạnh lùng</b> hoặc khó hiểu, dù em không có ý đó.</div></div>' +
+        '</div>' +
+        '<div class="copybox"><div class="ct">✍️ Chép vào vở (chỉ chép khung này)</div><ul><li><b>Intonation</b> = ngữ điệu = giọng lên xuống</li><li>Đổi ngữ điệu → đổi ý nghĩa</li><li>Có 2 kiểu: <b>↘</b> xuống, <b>↗</b> lên</li></ul></div>';
+    });
 
   info(0, "Falling intonation", "Phần 1 · Lý thuyết · Trang 2/3", "Falling intonation ↘ (ngữ điệu xuống)",
     function () {
-      return '<div class="demo down"><div class="sen big">I live in Ha {Noi}.</div>'.replace(/\{([^}]+)\}/, '<b class="tn down">$1<i class="ar">↘</i></b>') + curve("down") + '<div class="cap">Giọng cao ở từ quan trọng, rồi <b>hạ xuống</b> cuối câu</div></div>' +
+      return '<div class="demo down"><div class="sen big">I live in Ha <b class="tn down">Noi<i class="ar">↘</i></b>.</div>' + curve("down") + '<div class="cap">Giọng cao ở từ quan trọng, rồi <b>hạ xuống</b> cuối câu</div><div class="row-actions" style="justify-content:center">' + lbtn("I live in Ha Noi.", "Nghe ví dụ", true) + '</div></div>' +
         '<p class="lead"><b>Falling</b> = giọng <b style="color:var(--down)">đi xuống</b> ở cuối câu.</p>' +
         '<p class="lead">Ý nghĩa: <b>chắc chắn, đã nói xong</b>.</p>' +
         '<p class="sub">Dùng cho: câu kể, câu hỏi Wh-, câu cảm thán.</p>' +
-        '<div class="row-actions"><button type="button" class="btn listen" id="dsay">' + SPK + ' Nghe ví dụ</button></div>';
+        '<div class="copybox"><div class="ct">✍️ Chép vào vở (chỉ chép khung này)</div><ul><li><b>Falling ↘</b> = ngữ điệu xuống</li><li>Ý nghĩa: chắc chắn, xong</li><li>Dùng: câu kể, Wh-, cảm thán</li><li>VD: <b>I live in Ha Noi. ↘</b></li></ul></div>';
     });
   info(0, "Rising intonation", "Phần 1 · Lý thuyết · Trang 3/3", "Rising intonation ↗ (ngữ điệu lên)",
     function () {
-      return '<div class="demo up"><div class="sen big">Do you like {tea}?</div>'.replace(/\{([^}]+)\}/, '<b class="tn up">$1<i class="ar">↗</i></b>') + curve("up") + '<div class="cap">Giọng <b>nâng lên</b> cuối câu</div></div>' +
+      return '<div class="demo up"><div class="sen big">Do you like <b class="tn up">tea<i class="ar">↗</i></b>?</div>' + curve("up") + '<div class="cap">Giọng <b>nâng lên</b> cuối câu</div><div class="row-actions" style="justify-content:center">' + lbtn("Do you like tea?", "Nghe ví dụ", true) + '</div></div>' +
         '<p class="lead"><b>Rising</b> = giọng <b style="color:var(--up)">đi lên</b> ở cuối câu.</p>' +
         '<p class="lead">Ý nghĩa: <b>đang hỏi, chưa chắc, chưa nói xong</b>.</p>' +
         '<p class="sub">Dùng cho: câu hỏi Yes/No, câu khẳng định hỏi lại, các mục chưa hết trong danh sách.</p>' +
-        '<div class="row-actions"><button type="button" class="btn listen" id="usay">' + SPK + ' Nghe ví dụ</button></div>';
+        '<div class="copybox"><div class="ct">✍️ Chép vào vở (chỉ chép khung này)</div><ul><li><b>Rising ↗</b> = ngữ điệu lên</li><li>Ý nghĩa: hỏi, chưa chắc, chưa xong</li><li>Dùng: Yes/No, hỏi lại, danh sách</li><li>VD: <b>Do you like tea? ↗</b></li></ul></div>';
     });
-  /* wire the two example buttons after render */
-  (function () {
-    var wire = { "Falling intonation": ["#dsay", "I live in Ha Noi."], "Rising intonation": ["#usay", "Do you like tea?"] };
-    SC.forEach(function (sc) {
-      var w = wire[sc.title]; if (!w) return;
-      var orig = sc.render;
-      sc.render = function (el) { orig(el); var b = $(w[0]); if (b) b.addEventListener("click", function () { sayText(w[1]); }); };
-    });
-  })();
 
   add({ step: 0, title: "Tóm tắt lý thuyết", render: function (el) {
-    head(el, "Phần 1 · Lý thuyết", "Tóm tắt để chép vào vở");
+    head(el, "Phần 1 · Lý thuyết", "Soát lại vở của em");
     el.insertAdjacentHTML("beforeend",
+      '<p class="sub">Em đã chép 3 khung. Đối chiếu với bảng tóm tắt này (không cần chép thêm). Bấm loa để nghe ví dụ.</p>' +
       '<table class="sumtbl"><tr><th></th><th style="color:var(--down)">Falling ↘</th><th style="color:var(--up)">Rising ↗</th></tr>' +
       '<tr><td>Giọng</td><td>Đi xuống</td><td>Đi lên</td></tr>' +
       '<tr><td>Ý nghĩa</td><td>Chắc chắn, xong</td><td>Hỏi, chưa chắc, chưa xong</td></tr>' +
-      '<tr><td>Ví dụ</td><td>It\'s Monday. ↘</td><td>Is it Monday? ↗</td></tr></table>' +
-      '<div class="pen"><label><input type="checkbox" id="cpOk"> Em đã chép xong vào vở</label></div>');
+      '<tr><td>Ví dụ</td><td>It\'s Monday. ↘ ' + lb("It's Monday.") + '</td><td>Is it Monday? ↗ ' + lb("Is it Monday?") + '</td></tr></table>' +
+      '<div class="pen"><label><input type="checkbox" id="cpOk"> Em đã chép xong 3 khung vào vở</label></div>');
     var c = $("#cpOk"); c.checked = S.copied; c.addEventListener("change", function () { S.copied = c.checked; });
-  }, need: function () { return S.copied ? "" : "Hãy chép xong vào vở rồi tích vào ô để tiếp tục."; } });
+  }, need: function () { return S.copied ? "" : "Hãy chép xong rồi tích vào ô để tiếp tục."; } });
 
   info(0, "Kiểm tra lý thuyết", "Phần 1 · Kiểm tra", "Kiểm tra em đã hiểu chưa",
     '<p class="lead">Em sẽ trả lời <b>3 câu điền</b> (theo ý em hiểu, cô chấm) và <b>2 câu trắc nghiệm</b>.</p><p class="sub">Không nhìn vở cũng được. Nếu quên, bấm Quay lại xem lại lý thuyết.</p>');
@@ -532,9 +674,9 @@ textarea.field { resize: vertical; }
 
   /* ---------- Part 2: rising, Yes/No ---------- */
   info(1, "Rising: Yes/No", "Phần 2 · Rising ↗", "Câu hỏi Yes/No: giọng đi lên",
-    '<div class="demo up"><div class="sen big">Have you eaten {yet}?</div>'.replace(/\{([^}]+)\}/, '<b class="tn up">$1<i class="ar">↗</i></b>') + curve("up") + '<div class="cap">Bạn ăn cơm chưa?</div></div>' +
+    '<div class="demo up"><div class="sen big">Have you eaten <b class="tn up">yet<i class="ar">↗</i></b>?</div>' + curve("up") + '<div class="cap">Bạn ăn cơm chưa?</div><div class="row-actions" style="justify-content:center">' + lbtn("Have you eaten yet?", "Nghe ví dụ", true) + '</div></div>' +
     '<p class="lead">Câu hỏi trả lời bằng <b>Yes</b> hoặc <b>No</b> thì <b>lên giọng ở cuối câu</b>.</p>' +
-    '<p class="sub">Bài dưới đây có 15 câu hay dùng trong đời sống, kèm nghĩa tiếng Việt. Phần <b>tô đậm có màu</b> là chỗ giọng đi lên. Bấm nút loa để nghe.</p>' + LEG);
+    '<p class="sub">Em sẽ học theo từng nhóm 3 câu: <b>nghe, đọc theo, ghi âm</b>, rồi làm <b>kiểm tra nhanh</b> ngay những câu vừa học. Phần <b>tô đậm có màu</b> là chỗ giọng đi lên.</p>' + LEG);
 
   var YN = [
     { en: "Have you eaten {yet}?", vi: "Bạn ăn cơm chưa?" },
@@ -554,11 +696,12 @@ textarea.field { resize: vertical; }
     { en: "Are you free this {weekend}?", vi: "Cuối tuần này bạn rảnh không?" }
   ];
   for (var yi = 0; yi < 5; yi++) {
-    addSentences({ step: 1, title: "Yes/No " + (yi + 1), kicker: "Phần 2 · Yes/No " + (yi + 1) + "/5", heading: "Nghe và đọc theo (câu " + (yi * 3 + 1) + " đến " + (yi * 3 + 3) + ")",
-      intro: yi === 0 ? LEG : "", items: YN.slice(yi * 3, yi * 3 + 3).map(function (q) { return { en: q.en, vi: q.vi, dir: "up" }; }) });
+    learn({ step: 1, id: "yn" + yi, title: "Yes/No " + (yi + 1), kicker: "Phần 2 · Yes/No " + (yi + 1) + "/5", heading: "Đọc theo (câu " + (yi * 3 + 1) + " đến " + (yi * 3 + 3) + ")",
+      intro: '<p class="sub">Bấm loa để nghe, rồi đọc to theo. Nghe lại bao nhiêu lần cũng được.</p>' + (yi === 0 ? LEG : ""),
+      items: YN.slice(yi * 3, yi * 3 + 3).map(function (q) { return { en: q.en, vi: q.vi, dir: "up" }; }) });
   }
 
-  addSentences({ step: 1, title: "Khẳng định thành câu hỏi", kicker: "Phần 2 · Rising ↗", heading: "Câu khẳng định mà lên giọng = câu hỏi",
+  learn({ step: 1, id: "sq", title: "Khẳng định thành câu hỏi", kicker: "Phần 2 · Rising ↗ · Hỏi lại", heading: "Câu khẳng định mà lên giọng = câu hỏi", reviewRec: false,
     intro: '<p class="lead">Không cần đảo trợ động từ. Chỉ cần <b>lên giọng cuối câu</b> là câu khẳng định thành câu hỏi.</p>' + LEG,
     items: [
       { en: "You got {it}?", vi: "Bạn hiểu chưa?", dir: "up" },
@@ -566,7 +709,7 @@ textarea.field { resize: vertical; }
       { en: "She likes {coffee}?", vi: "Cô ấy thích cà phê à?", dir: "up" },
       { en: "You're a {student}?", vi: "Bạn là học sinh à?", dir: "up" }
     ],
-    after: '<div class="note">So sánh: <span class="sen">You\'re a <b class="tn down">student<i class="ar">↘</i></b>.</span> = Bạn là học sinh (khẳng định). &nbsp; <span class="sen">You\'re a <b class="tn up">student<i class="ar">↗</i></b>?</span> = Bạn là học sinh à? (hỏi lại).</div>' });
+    after: '<div class="note">So sánh: <span class="sen">You\'re a <b class="tn down">student<i class="ar">↘</i></b>.</span> ' + lb("You're a student.") + ' = Bạn là học sinh (khẳng định).<br><span class="sen">You\'re a <b class="tn up">student<i class="ar">↗</i></b>?</span> ' + lb("You're a student?") + ' = Bạn là học sinh à? (hỏi lại).</div>' });
 
   addClassify({ step: 1, id: "c1", part: "Rising", title: "Kiểm tra Rising", kicker: "Phần 2 · Kiểm tra", heading: "Câu nào lên giọng, câu nào xuống?", intro: "Nghe từng câu, chọn mũi tên cho giọng ở cuối câu.",
     items: [
@@ -589,9 +732,9 @@ textarea.field { resize: vertical; }
 
   /* ---------- Part 3: falling ---------- */
   info(2, "Falling: Wh-questions", "Phần 3 · Falling ↘", "Câu hỏi Wh-: giọng đi xuống",
-    '<div class="demo down"><div class="sen big">Where do you {live}?</div>'.replace(/\{([^}]+)\}/, '<b class="tn down">$1<i class="ar">↘</i></b>') + curve("down") + '<div class="cap">Bạn sống ở đâu?</div></div>' +
+    '<div class="demo down"><div class="sen big">Where do you <b class="tn down">live<i class="ar">↘</i></b>?</div>' + curve("down") + '<div class="cap">Bạn sống ở đâu?</div><div class="row-actions" style="justify-content:center">' + lbtn("Where do you live?", "Nghe ví dụ", true) + '</div></div>' +
     '<p class="lead">Câu hỏi bắt đầu bằng <b>What, Where, Who, When, Why, How</b> thì <b>hạ giọng ở cuối câu</b>.</p>' +
-    '<p class="sub">Có 12 câu hay dùng. Phần <b>tô đậm có màu</b> là chỗ giọng đi xuống.</p>' + LEG);
+    '<p class="sub">Vẫn học theo nhóm 3 câu, rồi kiểm tra nhanh. Các câu Rising đã học sẽ quay lại xen kẽ. Phần <b>tô đậm có màu</b> là chỗ giọng đi xuống.</p>' + LEG);
 
   var WH = [
     { en: "What's your {name}?", vi: "Tên bạn là gì?" },
@@ -608,8 +751,9 @@ textarea.field { resize: vertical; }
     { en: "What did you have for {lunch}?", vi: "Trưa nay bạn đã ăn gì?" }
   ];
   for (var wi = 0; wi < 4; wi++) {
-    addSentences({ step: 2, title: "Wh- " + (wi + 1), kicker: "Phần 3 · Wh- " + (wi + 1) + "/4", heading: "Nghe và đọc theo (câu " + (wi * 3 + 1) + " đến " + (wi * 3 + 3) + ")",
-      intro: "", items: WH.slice(wi * 3, wi * 3 + 3).map(function (q) { return { en: q.en, vi: q.vi, dir: "down" }; }) });
+    learn({ step: 2, id: "wh" + wi, title: "Wh- " + (wi + 1), kicker: "Phần 3 · Wh- " + (wi + 1) + "/4", heading: "Đọc theo (câu " + (wi * 3 + 1) + " đến " + (wi * 3 + 3) + ")",
+      intro: '<p class="sub">Bấm loa để nghe, rồi đọc to theo. Hạ giọng ở chữ tô màu.</p>',
+      items: WH.slice(wi * 3, wi * 3 + 3).map(function (q) { return { en: q.en, vi: q.vi, dir: "down" }; }) });
   }
 
   var FALL5 = [
@@ -619,7 +763,7 @@ textarea.field { resize: vertical; }
     { en: "What a lovely {day}!", vi: "Hôm nay là một ngày đẹp làm sao!", dir: "down" },
     { en: "My school is {closed} today.", vi: "Hôm nay trường mình đóng cửa.", dir: "down" }
   ];
-  addSentences({ step: 2, title: "Falling: câu kể và cảm thán", kicker: "Phần 3 · Falling ↘", heading: "Câu cung cấp thông tin và câu cảm thán",
+  learn({ step: 2, id: "fs", title: "Falling: câu kể và cảm thán", kicker: "Phần 3 · Falling ↘ · Câu kể", heading: "Câu cung cấp thông tin và câu cảm thán", reviewRec: false,
     intro: '<p class="lead">Câu kể (nói thông tin) và câu cảm thán (<b>What a ...!</b>) cũng <b>hạ giọng</b> vì em đã nói xong ý.</p>' + LEG,
     items: FALL5 });
 
@@ -639,53 +783,58 @@ textarea.field { resize: vertical; }
 
   /* ---------- Part 4: lists ---------- */
   info(3, "Câu liệt kê", "Phần 4 · Kết hợp ↗ và ↘", "Câu liệt kê: lên, lên, rồi xuống",
-    '<div class="demo"><div class="sen big">I bought {apples}, {oranges}, and {bananas}.</div>'.replace(/\{apples\}/, '<b class="tn up">apples<i class="ar">↗</i></b>').replace(/\{oranges\}/, '<b class="tn up">oranges<i class="ar">↗</i></b>').replace(/\{bananas\}/, '<b class="tn down">bananas<i class="ar">↘</i></b>') + '<div class="cap">Tôi đã mua táo, cam và chuối.</div></div>' +
+    '<div class="demo"><div class="sen big">I bought <b class="tn up">apples<i class="ar">↗</i></b>, <b class="tn up">oranges<i class="ar">↗</i></b>, and <b class="tn down">bananas<i class="ar">↘</i></b>.</div><div class="cap">Tôi đã mua táo, cam và chuối.</div><div class="row-actions" style="justify-content:center">' + lbtn("I bought apples, oranges, and bananas.", "Nghe ví dụ", true) + '</div></div>' +
     '<div class="twocol"><div class="rule" style="grid-template-columns:1fr"><b style="color:var(--up)">Các mục đầu ↗</b><span>Lên giọng nhẹ: "còn nữa, chưa hết".</span></div>' +
     '<div class="rule" style="grid-template-columns:1fr"><b style="color:var(--down)">Mục cuối ↘</b><span>Hạ giọng: "hết rồi".</span></div></div>' + LEG);
 
-  addSentences({ step: 3, title: "Ví dụ liệt kê", kicker: "Phần 4 · Câu liệt kê", heading: "Nghe và nhìn chỗ lên, chỗ xuống",
-    intro: "<p class=\"sub\">Chữ tô <b style=\"color:var(--up)\">xanh ↗</b> thì lên giọng, chữ tô <b style=\"color:var(--down)\">cam ↘</b> thì hạ giọng.</p>",
-    items: [
-      { en: "I bought {apples}, {oranges}, and {bananas}.", vi: "Tôi đã mua táo, cam và chuối.", dir: ["up", "up", "down"] },
-      { en: "At the market, I saw {fish}, {meat}, {eggs}, and {vegetables}.", vi: "Ở chợ, tôi thấy cá, thịt, trứng và rau.", dir: ["up", "up", "up", "down"] },
-      { en: "My favourite subjects are {English}, {Maths}, and {Science}.", vi: "Các môn học yêu thích của tôi là Tiếng Anh, Toán và Khoa học.", dir: ["up", "up", "down"] }
-    ] });
+  var LST = [
+    { en: "I bought {apples}, {oranges}, and {bananas}.", vi: "Tôi đã mua táo, cam và chuối.", dir: ["up", "up", "down"] },
+    { en: "At the market, I saw {fish}, {meat}, {eggs}, and {vegetables}.", vi: "Ở chợ, tôi thấy cá, thịt, trứng và rau.", dir: ["up", "up", "up", "down"] },
+    { en: "My favourite subjects are {English}, {Maths}, and {Science}.", vi: "Các môn học yêu thích của tôi là Tiếng Anh, Toán và Khoa học.", dir: ["up", "up", "down"] }
+  ];
+  learn({ step: 3, id: "ls", title: "Ví dụ liệt kê", kicker: "Phần 4 · Câu liệt kê", heading: "Đọc theo (3 câu liệt kê)", reviewRec: false,
+    intro: "<p class=\"sub\">Chữ tô <b style=\"color:var(--up)\">xanh ↗</b> thì lên giọng, chữ tô <b style=\"color:var(--down)\">cam ↘</b> thì hạ giọng. Bấm loa nghe rồi đọc theo.</p>",
+    items: LST.map(function (x) { return { en: x.en, vi: x.vi, dir: x.dir }; }) });
 
-  addClassify({ step: 3, id: "c3", part: "Câu liệt kê", title: "Chọn mũi tên", kicker: "Phần 4 · Luyện tập", heading: "Mục nào lên, mục nào xuống?", intro: "Chọn mũi tên cho từng mục trong câu: <b>I bought apples, oranges, and bananas.</b>",
+  addClassify({ step: 3, id: "c3a", part: "Câu liệt kê", title: "Chọn mũi tên (câu 1)", kicker: "Phần 4 · Luyện tập 1/2", heading: "Mục nào lên, mục nào xuống?",
+    introHtml: '<p class="lead">Chọn mũi tên cho từng mục trong câu:</p><div class="demo"><div class="sen big">I bought apples, oranges, and bananas.</div><div class="row-actions" style="justify-content:center">' + lbtn("I bought apples, oranges, and bananas.", "Nghe cả câu") + '</div></div>',
     items: [
       { en: "apples", vi: "mục 1", dir: "up", say: "apples" },
       { en: "oranges", vi: "mục 2", dir: "up", say: "oranges" },
-      { en: "bananas", vi: "mục cuối", dir: "down", say: "bananas" },
-      { en: "English", vi: "My favourite subjects are English, Maths, and Science.", dir: "up", say: "English" },
+      { en: "bananas", vi: "mục cuối", dir: "down", say: "bananas" }
+    ] });
+  addClassify({ step: 3, id: "c3b", part: "Câu liệt kê", title: "Chọn mũi tên (câu 2)", kicker: "Phần 4 · Luyện tập 2/2", heading: "Mục nào lên, mục nào xuống?",
+    introHtml: '<p class="lead">Chọn mũi tên cho từng mục trong câu:</p><div class="demo"><div class="sen big">My favourite subjects are English, Maths, and Science.</div><div class="row-actions" style="justify-content:center">' + lbtn("My favourite subjects are English, Maths, and Science.", "Nghe cả câu") + '</div></div>',
+    items: [
+      { en: "English", vi: "mục 1", dir: "up", say: "English" },
       { en: "Maths", vi: "mục 2", dir: "up", say: "Maths" },
       { en: "Science", vi: "mục cuối", dir: "down", say: "Science" }
     ] });
 
   addRecord({ step: 3, title: "Ghi âm liệt kê", kicker: "Phần 4 · Ghi âm", heading: "Ghi âm 3 câu liệt kê",
     intro: '<p class="sub">Lên nhẹ ở các mục đầu ↗, hạ xuống ở mục cuối ↘.</p>',
-    items: [
-      { key: "l1", en: "I bought {apples}, {oranges}, and {bananas}.", vi: "Tôi đã mua táo, cam và chuối.", dir: ["up", "up", "down"] },
-      { key: "l2", en: "At the market, I saw {fish}, {meat}, {eggs}, and {vegetables}.", vi: "Ở chợ, tôi thấy cá, thịt, trứng và rau.", dir: ["up", "up", "up", "down"] },
-      { key: "l3", en: "My favourite subjects are {English}, {Maths}, and {Science}.", vi: "Các môn học yêu thích của tôi là Tiếng Anh, Toán và Khoa học.", dir: ["up", "up", "down"] }
-    ] });
+    items: LST.map(function (x, i) { return { key: "l" + (i + 1), en: x.en, vi: x.vi, dir: x.dir }; }) });
 
   /* ---------- Submit ---------- */
   function scoreOf() {
     var t = 0, g = 0;
-    QREG.forEach(function (q) { if (q.kind === "txt") return; var r = (q.kind === "mcq" ? S.mcq[q.id] : S.cls[q.id]) || {}; t++; if (r.first) g++; });
+    QREG.forEach(function (q) { if (q.kind === "txt") return; var r = (q.kind === "mcq" ? S.mcq[q.id] : (q.kind === "rv" ? S.rv[q.id] : S.cls[q.id])) || {}; t++; if (r.first) g++; });
     return { good: g, total: t };
   }
   add({ step: 4, title: "Nộp bài", render: function (el) {
     var sc = scoreOf();
-    head(el, "Phần 5 · Nộp bài", "Em đã hoàn thành!");
+    head(el, "Phần 5 · Nộp bài", "Chúc mừng " + nick() + "!");
+    var nrec = Object.keys(REC).filter(function (k) { return REC[k].blob; }).length;
     el.insertAdjacentHTML("beforeend",
-      '<div class="score">' + sc.good + '/' + sc.total + '</div><p class="sub">Số câu trắc nghiệm và chọn mũi tên đúng ngay lần đầu.</p>' +
-      '<div class="sum"><div class="sumrow"><h4>Bài làm của em</h4><p><b>' + esc(S.name.trim()) + '</b></p><p>Trả lời điền (cô chấm): ' + ["t1", "t2", "t3"].filter(function (k) { return words(S.txt[k] || "") >= 3; }).length + '/3</p><p>Ghi âm: ' + RECITEMS.filter(function (x) { return rec(x.key).blob; }).length + '/' + RECITEMS.length + ' câu</p></div>' +
+      '<p class="lead">Bạn đã hoàn thành, bạn làm rất tốt nhé!!!</p>' +
+      '<div class="score">' + sc.good + '/' + sc.total + '</div><p class="sub">Số câu kiểm tra đúng ngay lần đầu.</p>' +
+      '<div class="sum"><div class="sumrow"><h4>Bài làm của em</h4><p><b>' + esc(S.name.trim()) + '</b></p><p>Trả lời điền (cô chấm): ' + ["t1", "t2", "t3"].filter(function (k) { return words(S.txt[k] || "") >= 3; }).length + '/3</p><p>Số bản ghi âm: ' + nrec + '</p></div>' +
       '<div class="sumrow"><h4>Nghe lại các bản ghi âm</h4><div id="sumRec"></div></div></div>' +
       '<div class="row-actions"><button type="button" class="btn primary" id="subBtn">Nộp bài cho cô</button></div><div id="subMsg" role="status"></div>');
     RECITEMS.forEach(function (x) {
-      var R = rec(x.key), d = document.createElement("div"), p = document.createElement("p"); p.textContent = x.en; d.appendChild(p);
-      if (R.url) { var a = document.createElement("audio"); a.controls = true; a.src = R.url; d.appendChild(a); }
+      var R = rec(x.key); if (!R.url) return;
+      var d = document.createElement("div"), p = document.createElement("p"); p.textContent = x.en; d.appendChild(p);
+      var a = document.createElement("audio"); a.controls = true; a.src = R.url; d.appendChild(a);
       $("#sumRec").appendChild(d);
     });
     $("#subBtn").addEventListener("click", submitAll);
@@ -722,17 +871,18 @@ textarea.field { resize: vertical; }
   }
   function markSubmitted() {
     var b = $("#subBtn"); if (b) { b.disabled = true; b.textContent = "Đã nộp"; }
-    var m = $("#subMsg"); if (m) m.innerHTML = '<div class="note ok">Đã nộp bài cho cô. Em làm tốt lắm! Em có thể đóng trang này.</div>';
+    var m = $("#subMsg"); if (m) m.innerHTML = '<div class="note ok">Đã nộp bài cho cô. Chúc mừng ' + esc(nick()) + ', bạn làm rất tốt nhé!!! Bạn có thể đóng trang này.</div>';
   }
   async function submitAll() {
     var btn = $("#subBtn"), msg = $("#subMsg");
     if (S.submitted) return;
     btn.disabled = true;
     try {
-      for (var i = 0; i < RECITEMS.length; i++) {
-        var x = RECITEMS[i], R = rec(x.key);
-        if (R.sent || !R.blob) continue;
-        msg.innerHTML = '<div class="note">Đang gửi bản ghi âm ' + (i + 1) + '/' + RECITEMS.length + '. Em đừng đóng trang nhé.</div>';
+      var toSend = RECITEMS.filter(function (x) { return rec(x.key).blob; });
+      for (var i = 0; i < toSend.length; i++) {
+        var x = toSend[i], R = rec(x.key);
+        if (R.sent) continue;
+        msg.innerHTML = '<div class="note">Đang gửi bản ghi âm ' + (i + 1) + '/' + toSend.length + '. Em đừng đóng trang nhé.</div>';
         if (!R.wav) { try { R.wav = await toWav(R.blob); } catch (e) { R.wav = R.blob; } }
         var type = R.wav.type || "audio/wav";
         var ext = type === "audio/wav" ? "wav" : (/mp4/.test(type) ? "m4a" : (/ogg/.test(type) ? "ogg" : "webm"));
@@ -744,12 +894,12 @@ textarea.field { resize: vertical; }
       var details = [];
       QREG.forEach(function (q) {
         if (q.kind === "txt") { details.push({ part: q.part + " (điền, cô chấm)", question: q.q, answer: S.txt[q.id] || "", correct: "", result: "Cô chấm" }); return; }
-        var r = (q.kind === "mcq" ? S.mcq[q.id] : S.cls[q.id]) || {};
-        details.push({ part: q.part + (q.kind === "mcq" ? " (trắc nghiệm)" : " (chọn mũi tên)"), question: q.q, answer: r.ans || "", correct: q.correct, result: (r.first ? "✅ Đúng lần đầu" : "❌ Sai lần đầu") + (r.tries > 1 ? " (" + r.tries + " lần thử)" : "") });
+        var r = (q.kind === "mcq" ? S.mcq[q.id] : (q.kind === "rv" ? S.rv[q.id] : S.cls[q.id])) || {};
+        details.push({ part: q.part + (q.kind === "mcq" ? " (trắc nghiệm)" : (q.kind === "rv" ? " (kiểm tra nhanh)" : " (chọn mũi tên)")), question: q.q, answer: r.ans || "", correct: q.correct, result: (r.first ? "✅ Đúng lần đầu" : "❌ Sai lần đầu") + (r.tries > 1 ? " (" + r.tries + " lần thử)" : "") });
       });
-      RECITEMS.forEach(function (x) { details.push({ part: "Ghi âm", question: x.en + " (" + x.vi + ")", answer: "", correct: "", result: "Đã ghi âm " + Math.round(rec(x.key).dur) + " giây" }); });
+      RECITEMS.filter(function (x) { return rec(x.key).blob; }).forEach(function (x) { details.push({ part: "Ghi âm", question: x.en + " (" + x.vi + ")", answer: "", correct: "", result: "Đã ghi âm " + Math.round(rec(x.key).dur) + " giây" }); });
       var sc = scoreOf();
-      var okSub = await post({ type: "submit", name: S.name.trim(), lesson: LESSON, summary: { recordings: RECITEMS.length, avg: null, full: null, writes: "3 câu điền", quiz: sc.good + "/" + sc.total }, details: details });
+      var okSub = await post({ type: "submit", name: S.name.trim(), lesson: LESSON, summary: { recordings: RECITEMS.filter(function (x) { return rec(x.key).blob; }).length, avg: null, full: null, writes: "3 câu điền", quiz: sc.good + "/" + sc.total }, details: details });
       if (!okSub) throw new Error("submit");
       S.submitted = true; markSubmitted();
     } catch (e) {
@@ -770,6 +920,7 @@ textarea.field { resize: vertical; }
     var sc = SC[i];
     stage.innerHTML = ""; var el = document.createElement("section"); el.className = "scene"; stage.appendChild(el);
     sc.render(el);
+    var au = $("[data-auto]", el); if (au) setTimeout(function () { if (SC[S.idx] === sc) sayText(au.getAttribute("data-say"), 0.7); }, 350);
     needMsg.textContent = "";
     backBtn.disabled = i === 0;
     nextBtn.style.display = i === SC.length - 1 ? "none" : "";
