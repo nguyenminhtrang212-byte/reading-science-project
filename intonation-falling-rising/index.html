@@ -373,6 +373,24 @@ textarea.field { resize: vertical; }
     return d[m][n];
   }
 
+  /* ---------- theory helpers ---------- */
+  function copyBox(items) { return '<div class="copybox"><div class="ct">✍️ Chép vào vở (chỉ chép khung này)</div><ul>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join("") + '</ul></div>'; }
+  function exRow(en, dir, vi) { return '<div class="srow">' + lb(plainEn(en)) + '<div><div class="sen">' + sentHTML(en, dir) + '</div><div class="svi">' + esc(vi) + '</div></div></div>'; }
+  function exRows(list) { return '<div class="srows">' + list.map(function (x) { return exRow(x[0], x[1], x[2]); }).join("") + '</div>'; }
+  function bigDemo(en, dir, cap, auto) {
+    var d = dir === "up" ? "up" : "down";
+    return '<div class="demo ' + d + '"><div class="sen big">' + sentHTML(en, dir) + '</div>' + curve(d) + '<div class="cap">' + cap + '</div><div class="row-actions" style="justify-content:center">' + lbtn(plainEn(en), "Nghe ví dụ", auto) + '</div></div>';
+  }
+  /* concept questions: asked right after the theory, then drawn at random later (multiple choice only) */
+  var CONCEPTS = [], TESTCNT = {};
+  function concepts(step, id, kicker, list) {
+    list.forEach(function (c, i) {
+      c.key = "c-" + id + i; c.kind = "concept"; CONCEPTS.push(c);
+    });
+    var c0 = list[0]; TESTCNT[c0.key] = 1;
+    addMCQ({ step: step, id: "cm-" + id, part: "Lý thuyết", title: "Trắc nghiệm", kicker: kicker + " · Kiểm tra lý thuyết", q: c0.q, opts: c0.opts, ok: c0.ok, why: c0.why });
+  }
+
   /* one example per page: listen, read after, optional recording of that sentence */
   function addOne(o) {
     var it = o.item;
@@ -390,7 +408,7 @@ textarea.field { resize: vertical; }
   }
 
   /* learn one sentence at a time; every other page a quick check of an earlier sentence (only sentences already shown) */
-  var LEARNED = [], RVGEN = {}, RVN = 0, SEQN = 0, TESTCNT = {};
+  var LEARNED = [], RVGEN = {}, RVN = 0, SEQN = 0;
   function learn(o) {
     o.items.forEach(function (it, i) { it.key = o.id + i; });
     o.items.forEach(function (it, i) {
@@ -400,25 +418,33 @@ textarea.field { resize: vertical; }
       LEARNED.push(it); SEQN++;
       var isLast = i === o.items.length - 1, did = false;
       if (SEQN >= 3 && SEQN % 2 === 1) {
-        addReview({ step: o.step, id: "rv" + (++RVN), title: "Kiểm tra nhanh", kicker: o.kicker, pool: before, optPool: LEARNED.slice(), single: true }); did = true;
+        addReview({ step: o.step, id: "rv" + (++RVN), title: "Kiểm tra nhanh", kicker: o.kicker, pool: before, optPool: LEARNED.slice(), cpool: CONCEPTS.slice(), single: true }); did = true;
       }
-      if (isLast && !did) addReview({ step: o.step, id: "rv" + (++RVN), title: "Kiểm tra nhanh", kicker: o.kicker, pool: LEARNED.slice(), optPool: LEARNED.slice(), single: true });
+      if (isLast && !did) addReview({ step: o.step, id: "rv" + (++RVN), title: "Kiểm tra nhanh", kicker: o.kicker, pool: LEARNED.slice(), optPool: LEARNED.slice(), cpool: CONCEPTS.slice(), single: true });
     });
   }
   function makeQs(o) {
-    var minC = 1e9; o.pool.forEach(function (x) { minC = Math.min(minC, TESTCNT[x.key] || 0); });
-    var cand = o.pool.filter(function (x) { return (TESTCNT[x.key] || 0) === minC; });
-    var it = shuffle(cand)[0]; TESTCNT[it.key] = (TESTCNT[it.key] || 0) + 1;
+    var cands = o.pool.concat(o.cpool || []), minC = 1e9;
+    cands.forEach(function (x) { minC = Math.min(minC, TESTCNT[x.key] || 0); });
+    var it = shuffle(cands.filter(function (x) { return (TESTCNT[x.key] || 0) === minC; }))[0];
+    TESTCNT[it.key] = (TESTCNT[it.key] || 0) + 1;
+    if (it.kind === "concept") {
+      var qc = { id: o.id + "-0", type: "cmcq", it: it, order: shuffle(it.opts.map(function (_, i) { return i; })) };
+      QREG.push({ kind: "rv", id: qc.id, part: "Ôn tập lý thuyết", q: it.q.replace(/<[^>]+>/g, ""), correct: it.opts[it.ok] });
+      return [qc];
+    }
     var both = o.pool.some(function (x) { return x.dir === "up"; }) && o.pool.some(function (x) { return x.dir === "down"; });
-    var types = ["mean", "dict"]; if (both && typeof it.dir === "string") types.push("dir");
+    var types = ["mean", "hear"]; if (both && typeof it.dir === "string") types.push("dir");
     var t = types[Math.floor(Math.random() * types.length)];
     var q = { id: o.id + "-0", type: t, it: it };
-    if (t === "mean") {
-      var others = shuffle(o.optPool.filter(function (x) { return x.vi !== it.vi; })).slice(0, 2).map(function (x) { return x.vi; });
-      q.opts = shuffle([it.vi].concat(others));
+    if (t === "mean" || t === "hear") {
+      var pick = function (x) { return t === "mean" ? x.vi : plainEn(x.en); };
+      q.right = pick(it);
+      var others = shuffle(o.optPool.filter(function (x) { return pick(x) !== q.right; })).slice(0, 2).map(pick);
+      q.opts = shuffle([q.right].concat(others));
     }
-    var lab = t === "mean" ? "Nghe và chọn nghĩa: " : (t === "dict" ? "Nghe và chép: " : "Nghe và chọn mũi tên: ");
-    QREG.push({ kind: "rv", id: q.id, part: "Ôn tập", q: lab + plainEn(it.en), correct: t === "mean" ? it.vi : (t === "dict" ? plainEn(it.en) : (it.dir === "up" ? "↗ lên" : "↘ xuống")) });
+    var lab = t === "mean" ? "Nghe và chọn nghĩa: " : (t === "hear" ? "Nghe và chọn câu: " : "Nghe và chọn mũi tên: ");
+    QREG.push({ kind: "rv", id: q.id, part: "Ôn tập", q: lab + plainEn(it.en), correct: t === "mean" ? it.vi : (t === "hear" ? plainEn(it.en) : (it.dir === "up" ? "↗ lên" : "↘ xuống")) });
     return [q];
   }
   function addReview(o) {
@@ -428,28 +454,45 @@ textarea.field { resize: vertical; }
       el.insertAdjacentHTML("beforeend", '<p class="sub">Nghe một câu em đã học ở các trang trước và trả lời. Bấm loa để nghe.</p>');
       gen.forEach(function (q) {
         var blk = document.createElement("div"); blk.className = "qb"; el.appendChild(blk);
-        var it = q.it, plain = plainEn(it.en);
+        var it = q.it, plain = it.en ? plainEn(it.en) : "";
         if (q.type === "rec") {
           blk.innerHTML = '<div class="qk">Ghi âm lại câu này</div><div class="vtop">' + lb(plain) + '<span class="svi">Nghe mẫu rồi đọc to</span></div><div class="sen big">' + sentHTML(it.en, it.dir) + '</div><div class="svi">' + esc(it.vi) + '</div><div class="recbox"></div>';
           rec(q.key).mount($(".recbox", blk)); return;
         }
         var r = S.rv[q.id] || (S.rv[q.id] = { tries: 0, first: null, done: false, ans: "" });
+        if (q.type === "cmcq") {
+          blk.innerHTML = '<div class="qk">Nhớ lại lý thuyết</div>' + (it.say ? '<div class="vtop">' + lb(it.say) + '</div>' : '') + '<div class="q-word" style="font-size:20px">' + it.q + '</div><div class="opts"></div><div class="fb" role="status"></div>';
+          var cbox = $(".opts", blk), right = it.opts[it.ok];
+          q.order.forEach(function (i) {
+            var t = it.opts[i], b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = t;
+            if (r.done) { b.disabled = true; if (t === right) b.classList.add("right"); }
+            b.addEventListener("click", function () {
+              if (r.done) return;
+              r.tries++; if (r.tries === 1) { r.first = t === right; r.ans = t; }
+              if (t === right) { r.done = true; blk.classList.add("ok"); cbox.querySelectorAll("button").forEach(function (x) { x.disabled = true; if (x.textContent === right) x.classList.add("right"); }); $(".fb", blk).innerHTML = '<div class="note ok">' + (r.first ? "Đúng rồi!" : "Đúng rồi! Lần sau em sẽ nhớ.") + ' ' + esc(it.why) + '</div>'; }
+              else { b.disabled = true; b.classList.add("wrong"); $(".fb", blk).innerHTML = '<div class="note err">Chưa đúng. Hãy đọc lại và thử đáp án khác.</div>'; }
+            });
+            cbox.appendChild(b);
+          });
+          if (r.done) $(".fb", blk).innerHTML = '<div class="note ok">' + esc(it.why) + '</div>';
+          return;
+        }
         function finish(msgTxt) {
           r.done = true; blk.classList.add("ok");
           var f = $(".fb", blk); f.innerHTML = '<div class="note ok">' + msgTxt + ' <span class="sen">' + sentHTML(it.en, it.dir) + '</span> = ' + esc(it.vi) + '</div>';
         }
-        var heads = { mean: "Nghe và chọn nghĩa tiếng Việt", dict: "Nghe và chép lại câu em nghe được", dir: "Nghe và chọn: giọng cuối câu lên hay xuống?" };
+        var heads = { mean: "Nghe và chọn nghĩa tiếng Việt", hear: "Nghe và chọn câu em nghe được", dict: "Nghe và chép lại câu em nghe được", dir: "Nghe và chọn: giọng cuối câu lên hay xuống?" };
         blk.innerHTML = '<div class="qk">' + heads[q.type] + '</div><div class="vtop">' + lb(plain) + lbtn(plain, "Nghe chậm", false, 0.55) + '</div><div class="body"></div><div class="fb" role="status"></div>';
         var body = $(".body", blk);
-        if (q.type === "mean") {
+        if (q.type === "mean" || q.type === "hear") {
           var box = document.createElement("div"); box.className = "opts"; body.appendChild(box);
           q.opts.forEach(function (t) {
             var b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = t;
-            if (r.done) { b.disabled = true; if (t === it.vi) b.classList.add("right"); }
+            if (r.done) { b.disabled = true; if (t === q.right) b.classList.add("right"); }
             b.addEventListener("click", function () {
               if (r.done) return;
-              r.tries++; if (r.tries === 1) { r.first = t === it.vi; r.ans = t; }
-              if (t === it.vi) { box.querySelectorAll("button").forEach(function (x) { x.disabled = true; if (x.textContent === it.vi) x.classList.add("right"); }); finish(r.first ? "Đúng rồi!" : "Đúng rồi! Lần sau em sẽ nhớ."); }
+              r.tries++; if (r.tries === 1) { r.first = t === q.right; r.ans = t; }
+              if (t === q.right) { box.querySelectorAll("button").forEach(function (x) { x.disabled = true; if (x.textContent === q.right) x.classList.add("right"); }); finish(r.first ? "Đúng rồi!" : "Đúng rồi! Lần sau em sẽ nhớ."); }
               else { b.disabled = true; b.classList.add("wrong"); $(".fb", blk).innerHTML = '<div class="note err">Chưa đúng. Hãy nghe lại và thử đáp án khác.</div>'; }
             });
             box.appendChild(b);
@@ -666,10 +709,31 @@ textarea.field { resize: vertical; }
   addMCQ({ step: 0, id: "m2", part: "Lý thuyết", title: "Trắc nghiệm 2", kicker: "Phần 1 · Kiểm tra 5/5", q: "Giọng <b>đi lên ↗</b> (rising) thường cho người nghe biết điều gì?", opts: ["Em đã nói xong, rất chắc chắn", "Em đang hỏi hoặc chưa nói xong", "Em đang tức giận", "Em đọc sai từ"], ok: 1, why: "Rising = hỏi, chưa chắc hoặc chưa nói xong." });
 
   /* ---------- Part 2: rising, Yes/No ---------- */
-  info(1, "Rising: Yes/No", "Phần 2 · Rising ↗", "Câu hỏi Yes/No: giọng đi lên",
-    '<div class="demo up"><div class="sen big">Have you eaten <b class="tn up">yet<i class="ar">↗</i></b>?</div>' + curve("up") + '<div class="cap">Bạn ăn cơm chưa?</div><div class="row-actions" style="justify-content:center">' + lbtn("Have you eaten yet?", "Nghe ví dụ", true) + '</div></div>' +
-    '<p class="lead">Câu hỏi trả lời bằng <b>Yes</b> hoặc <b>No</b> thì <b>lên giọng ở cuối câu</b>.</p>' +
-    '<p class="sub">Mỗi trang có <b>một câu</b>: nghe, đọc theo, có thể ghi âm. Thỉnh thoảng có trang <b>kiểm tra nhanh</b> một câu đã học trước đó. Phần <b>tô đậm có màu</b> là chỗ giọng đi lên.</p>' + LEG);
+  /* ---- Yes/No theory ---- */
+  info(1, "Yes/No là gì", "Phần 2 · Rising ↗ · Lý thuyết 1/3", "Câu hỏi Yes/No là gì?",
+    function () {
+      return '<p class="lead">Câu hỏi mà em có thể trả lời bằng <b>Yes</b> hoặc <b>No</b>.</p>' +
+        exRows([["Do you like {tea}?", "up", "Bạn thích trà không? (Yes, I do. / No, I don't.)"], ["Are you {hungry}?", "up", "Bạn có đói không? (Yes, I am. / No, I'm not.)"], ["Can you {swim}?", "up", "Bạn biết bơi không? (Yes, I can. / No, I can't.)"]]) +
+        copyBox(["<b>Yes/No question</b> = câu hỏi trả lời Yes hoặc No", "Hay bắt đầu bằng: <b>Do, Does, Are, Is, Can, Did...</b>", "VD: <b>Do you like tea? ↗</b>"]);
+    });
+  info(1, "Yes/No: giọng lên", "Phần 2 · Rising ↗ · Lý thuyết 2/3", "Câu hỏi Yes/No: giọng đi lên",
+    function () {
+      return bigDemo("Have you eaten {yet}?", "up", "Bạn ăn cơm chưa?", true) +
+        '<p class="lead">Giọng bắt đầu bình thường, rồi <b>nâng lên ở từ cuối</b> (từ quan trọng nhất).</p>' + LEG +
+        copyBox(["Yes/No → giọng <b>lên ↗</b> ở cuối câu", "Chỉ nâng ở <b>từ cuối</b>, không nâng cả câu", "VD: <b>Have you eaten yet? ↗</b> = Bạn ăn cơm chưa?"]);
+    });
+  info(1, "Yes/No: mẹo luyện", "Phần 2 · Rising ↗ · Lý thuyết 3/3", "Mẹo luyện giọng lên",
+    function () {
+      return '<p class="lead">Khi nói, em <b>nâng bàn tay lên</b> cùng lúc giọng đi lên. Cơ thể giúp giọng nhớ đường đi.</p>' +
+        exRows([["Is this seat {free}?", "up", "Chỗ này còn trống không?"], ["Are you {ready}?", "up", "Bạn sẵn sàng chưa?"]]) +
+        '<p class="sub">Nghe, nâng tay, rồi đọc theo. Em sẽ làm điều này ở các trang tiếp theo.</p>' +
+        copyBox(["Mẹo: <b>tay nâng lên</b> khi giọng lên ↗", "Hỏi thân thiện, lịch sự → lên giọng"]);
+    });
+  concepts(1, "yn", "Phần 2 · Yes/No", [
+    { q: "Câu hỏi <b>Yes/No</b> thường kết thúc bằng giọng...", opts: ["Đi lên ↗", "Đi xuống ↘", "Giữ nguyên, đều đều"], ok: 0, why: "Yes/No question → giọng lên ở cuối câu." },
+    { q: "Câu nào là câu hỏi <b>Yes/No</b>?", opts: ["Where do you live?", "Do you like tea?", "What's your name?"], ok: 1, why: "Do you like tea? trả lời được bằng Yes hoặc No.", say: "Do you like tea?" },
+    { q: "Khi nói <i>Have you eaten yet?</i>, giọng nâng lên ở...", opts: ["Từ đầu câu (Have)", "Từ cuối câu (yet)", "Ở giữa câu"], ok: 1, why: "Nâng giọng ở từ cuối, từ quan trọng nhất.", say: "Have you eaten yet?" }
+  ]);
 
   var YN = [
     { en: "Have you eaten {yet}?", vi: "Bạn ăn cơm chưa?" },
@@ -692,8 +756,35 @@ textarea.field { resize: vertical; }
     intro: '<p class="sub">Bấm loa để nghe, rồi đọc to theo. Nghe lại bao nhiêu lần cũng được.</p>' + LEG,
     items: YN.map(function (q) { return { en: q.en, vi: q.vi, dir: "up" }; }) });
 
+  /* ---- statement as question: theory ---- */
+  info(1, "Câu khẳng định", "Phần 2 · Rising ↗ · Hỏi lại · Lý thuyết 1/3", "Câu khẳng định bình thường",
+    function () {
+      return bigDemo("She likes {coffee}.", "down", "Cô ấy thích cà phê.", true) +
+        '<p class="lead">Bình thường em nói <b>She likes coffee.</b> với giọng <b style="color:var(--down)">hạ xuống ↘</b>. Đó là câu <b>khẳng định</b>: em nói một thông tin chắc chắn.</p>' +
+        copyBox(["<b>She likes coffee. ↘</b> = Cô ấy thích cà phê.", "Giọng xuống ↘ = <b>khẳng định</b>"]);
+    });
+  info(1, "Lên giọng thành câu hỏi", "Phần 2 · Rising ↗ · Hỏi lại · Lý thuyết 2/3", "Lên giọng ở cuối câu = câu hỏi",
+    function () {
+      return bigDemo("She likes {coffee}?", "up", "Cô ấy thích cà phê à? / Cô ấy thích cà phê hả?", true) +
+        '<p class="lead">Cùng những từ đó, nhưng nếu em <b>lên giọng ở cuối câu</b> thì nó trở thành <b>câu hỏi</b>.</p>' +
+        '<p class="sub">Không cần đổi trật tự từ, không cần thêm Do hay Does. Chỉ giọng thay đổi, nghĩa thay đổi.</p>' + LEG +
+        copyBox(["<b>She likes coffee? ↗</b> = Cô ấy thích cà phê à?", "Câu khẳng định + <b>lên giọng ↗</b> = <b>câu hỏi</b>", "Đổi giọng = đổi nghĩa"]);
+    });
+  info(1, "Khi nào hỏi lại", "Phần 2 · Rising ↗ · Hỏi lại · Lý thuyết 3/3", "Khi nào dùng câu hỏi bằng giọng?",
+    function () {
+      return '<p class="lead">Người bản xứ hay dùng cách này khi <b>ngạc nhiên</b>, <b>muốn xác nhận lại</b> hoặc <b>hỏi thân mật</b>.</p>' +
+        exRows([["You're a {student}?", "up", "Bạn là học sinh à? (xác nhận lại)"], ["You got {it}?", "up", "Bạn hiểu chưa? (hỏi thân mật)"]]) +
+        '<p class="sub">Nghe lại: bình thường <b>You\'re a student.</b> ' + lb("You're a student.") + ' (hạ giọng) nghĩa là "Bạn là học sinh." Còn lên giọng ở cuối câu thì nghĩa là "Bạn là học sinh à?".</p>' +
+        copyBox(["Dùng khi: <b>ngạc nhiên, xác nhận lại, hỏi thân mật</b>", "VD: <b>You're a student? ↗</b> = Bạn là học sinh à?"]);
+    });
+  concepts(1, "sq", "Phần 2 · Hỏi lại", [
+    { q: "<i>She likes coffee?</i> (lên giọng ở cuối câu) có nghĩa là gì?", opts: ["Cô ấy thích cà phê. (khẳng định)", "Cô ấy thích cà phê à? (hỏi lại)", "Cô ấy ghét cà phê."], ok: 1, why: "Lên giọng cuối câu biến câu khẳng định thành câu hỏi.", say: "She likes coffee?" },
+    { q: "Muốn biến câu khẳng định thành câu hỏi mà <b>không đổi trật tự từ</b>, em cần...", opts: ["Thêm Do ở đầu câu", "Lên giọng ở cuối câu", "Nói thật nhanh"], ok: 1, why: "Chỉ cần lên giọng ↗ ở cuối câu." },
+    { q: "<i>She likes coffee.</i> (hạ giọng) mang ý nghĩa gì?", opts: ["Đang hỏi lại", "Khẳng định, nói thông tin", "Không chắc chắn"], ok: 1, why: "Giọng xuống ↘ = khẳng định.", say: "She likes coffee." }
+  ]);
+
   learn({ step: 1, id: "sq", title: "Khẳng định thành câu hỏi", kicker: "Phần 2 · Rising ↗ · Hỏi lại", heading: "Câu khẳng định mà lên giọng = câu hỏi",
-    intro: '<p class="lead">Không cần đảo trợ động từ. Chỉ cần <b>lên giọng cuối câu</b> là câu khẳng định thành câu hỏi.</p>' + LEG,
+    intro: '<p class="sub">Nghe rồi đọc theo, nhớ <b>lên giọng ở chữ tô màu</b>.</p>' + LEG,
     items: [
       { en: "You got {it}?", vi: "Bạn hiểu chưa?", dir: "up" },
       { en: "You have a {pencil}?", vi: "Bạn có bút chì không?", dir: "up" },
@@ -722,10 +813,35 @@ textarea.field { resize: vertical; }
     ] });
 
   /* ---------- Part 3: falling ---------- */
-  info(2, "Falling: Wh-questions", "Phần 3 · Falling ↘", "Câu hỏi Wh-: giọng đi xuống",
-    '<div class="demo down"><div class="sen big">Where do you <b class="tn down">live<i class="ar">↘</i></b>?</div>' + curve("down") + '<div class="cap">Bạn sống ở đâu?</div><div class="row-actions" style="justify-content:center">' + lbtn("Where do you live?", "Nghe ví dụ", true) + '</div></div>' +
-    '<p class="lead">Câu hỏi bắt đầu bằng <b>What, Where, Who, When, Why, How</b> thì <b>hạ giọng ở cuối câu</b>.</p>' +
-    '<p class="sub">Vẫn học từng câu một và thỉnh thoảng kiểm tra nhanh. Các câu Rising đã học cũng sẽ quay lại xen kẽ. Phần <b>tô đậm có màu</b> là chỗ giọng đi xuống.</p>' + LEG);
+  /* ---- Wh- theory ---- */
+  info(2, "Wh-words", "Phần 3 · Falling ↘ · Lý thuyết 1/3", "Các từ để hỏi (Wh-words)",
+    function () {
+      var w = [["What", "cái gì"], ["Where", "ở đâu"], ["Who", "ai"], ["When", "khi nào"], ["Why", "tại sao"], ["How", "như thế nào"], ["Which", "cái nào"]];
+      return '<p class="lead">Câu hỏi <b>Wh-</b> hỏi về <b>thông tin</b>, không trả lời bằng Yes/No.</p><div class="srows">' +
+        w.map(function (x) { return '<div class="srow">' + lb(x[0]) + '<div><div class="sen"><b>' + x[0] + '</b></div><div class="svi">' + x[1] + '</div></div></div>'; }).join("") + '</div>' +
+        copyBox(["<b>Wh-question</b> = câu hỏi thông tin", "<b>What</b> cái gì · <b>Where</b> ở đâu · <b>Who</b> ai", "<b>When</b> khi nào · <b>Why</b> tại sao · <b>How</b> thế nào"]);
+    });
+  info(2, "Wh-: giọng xuống", "Phần 3 · Falling ↘ · Lý thuyết 2/3", "Câu hỏi Wh-: giọng đi xuống",
+    function () {
+      return bigDemo("Where do you {live}?", "down", "Bạn sống ở đâu?", true) +
+        '<p class="lead">Em hỏi để <b>nhận thông tin</b>, nên giọng <b style="color:var(--down)">hạ xuống ↘</b> ở cuối câu.</p>' +
+        '<p class="sub">So sánh với câu Yes/No:</p>' +
+        exRows([["Do you live {here}?", "up", "Bạn sống ở đây phải không? (Yes/No → lên ↗)"], ["Where do you {live}?", "down", "Bạn sống ở đâu? (Wh- → xuống ↘)"]]) +
+        copyBox(["<b>Wh-question → giọng xuống ↘</b>", "<b>Yes/No question → giọng lên ↗</b>", "VD: <b>Where do you live? ↘</b>"]);
+    });
+  info(2, "Wh-: ngoại lệ", "Phần 3 · Falling ↘ · Lý thuyết 3/3", "Ngoại lệ: Wh- có thể lên giọng",
+    function () {
+      return '<p class="lead">Khi em <b>chưa nghe rõ</b> hoặc <b>ngạc nhiên</b> và muốn hỏi lại, câu Wh- có thể lên giọng.</p>' +
+        '<div class="demo"><div class="sen">A: I\'m from Hue.</div><div class="sen" style="margin-top:4px">B: <b class="tn up">Where<i class="ar">↗</i></b>?</div><div class="cap">B: Ở đâu cơ? (hỏi lại vì chưa nghe rõ)</div><div class="row-actions" style="justify-content:center">' + lbtn("Where?", "Nghe ví dụ") + '</div></div>' +
+        '<p class="sub">Bình thường vẫn dùng giọng xuống ↘. Giọng lên chỉ dùng để hỏi lại.</p>' +
+        copyBox(["Wh- bình thường → <b>↘</b>", "Hỏi lại (chưa nghe rõ, ngạc nhiên) → <b>↗</b>", "VD: A: I'm from Hue. B: <b>Where? ↗</b>"]);
+    });
+  concepts(2, "wh", "Phần 3 · Wh-", [
+    { q: "Câu hỏi <b>Wh-</b> (hỏi thông tin) thường kết thúc bằng giọng...", opts: ["Đi xuống ↘", "Đi lên ↗", "Giữ nguyên"], ok: 0, why: "Wh-question → giọng xuống ↘." },
+    { q: "Từ nào dùng để hỏi <b>lý do</b> (tại sao)?", opts: ["Where", "Why", "When"], ok: 1, why: "Why = tại sao.", say: "Why" },
+    { q: "Khi nào câu Wh- có thể <b>lên giọng</b>?", opts: ["Khi muốn hỏi lại vì chưa nghe rõ hoặc ngạc nhiên", "Luôn luôn", "Khi nói thật nhanh"], ok: 0, why: "Lên giọng ở Wh- để hỏi lại." },
+    { q: "Câu nào là câu hỏi <b>Wh-</b>?", opts: ["Are you ready?", "Who is your teacher?", "Can you help me?"], ok: 1, why: "Who is your teacher? bắt đầu bằng từ để hỏi Who.", say: "Who is your teacher?" }
+  ]);
 
   var WH = [
     { en: "What's your {name}?", vi: "Tên bạn là gì?" },
@@ -752,8 +868,28 @@ textarea.field { resize: vertical; }
     { en: "What a lovely {day}!", vi: "Hôm nay là một ngày đẹp làm sao!", dir: "down" },
     { en: "My school is {closed} today.", vi: "Hôm nay trường mình đóng cửa.", dir: "down" }
   ];
+  /* ---- statements & exclamations theory ---- */
+  info(2, "Câu kể ↘", "Phần 3 · Falling ↘ · Câu kể · Lý thuyết 1/2", "Câu kể: cung cấp thông tin ↘",
+    function () {
+      return '<p class="lead">Khi em <b>nói thông tin</b>, em đã nói xong ý, nên giọng <b style="color:var(--down)">hạ xuống ↘</b>.</p>' +
+        exRows([["{Thank you}.", "down", "Cảm ơn bạn."], ["It's {Monday}.", "down", "Hôm nay là thứ Hai."], ["She lives in Ho Chi Minh {City}.", "down", "Cô ấy sống ở Thành phố Hồ Chí Minh."]]) +
+        copyBox(["Câu kể (nói thông tin) → giọng <b>xuống ↘</b>", "VD: <b>It's Monday. ↘</b> = Hôm nay là thứ Hai."]);
+    });
+  info(2, "Câu cảm thán ↘", "Phần 3 · Falling ↘ · Câu kể · Lý thuyết 2/2", "Câu cảm thán cũng hạ giọng ↘",
+    function () {
+      return '<p class="lead">Câu cảm thán (<b>What a ...!</b>) thể hiện cảm xúc. Em nói xong ý nên giọng cũng <b>xuống ↘</b>.</p>' +
+        exRows([["What a lovely {day}!", "down", "Hôm nay là một ngày đẹp làm sao!"], ["My school is {closed} today.", "down", "Hôm nay trường mình đóng cửa."]]) +
+        '<p class="sub">Lưu ý: nếu lên giọng thì nghĩa đổi. <b>It\'s Monday?</b> ' + lb("It's Monday?") + ' (lên giọng) = Hôm nay là thứ Hai à? (ngạc nhiên, hỏi lại).</p>' +
+        copyBox(["Câu cảm thán <b>What a...!</b> → <b>↘</b>", "VD: <b>What a lovely day! ↘</b>", "Câu kể mà lên giọng ↗ = hỏi lại"]);
+    });
+  concepts(2, "fs", "Phần 3 · Câu kể", [
+    { q: "Câu cảm thán <i>What a lovely day!</i> kết thúc bằng giọng...", opts: ["Đi xuống ↘", "Đi lên ↗", "Giữ nguyên"], ok: 0, why: "Câu cảm thán → giọng xuống ↘.", say: "What a lovely day!" },
+    { q: "<i>It's Monday?</i> (lên giọng) có nghĩa là gì?", opts: ["Hôm nay là thứ Hai. (thông tin)", "Hôm nay là thứ Hai à? (hỏi lại)", "Hôm nay không phải thứ Hai."], ok: 1, why: "Lên giọng = hỏi lại, ngạc nhiên.", say: "It's Monday?" },
+    { q: "Khi em <b>nói thông tin</b> (câu kể), giọng cuối câu thường...", opts: ["Đi lên ↗", "Đi xuống ↘", "Lúc lên lúc xuống"], ok: 1, why: "Câu kể → giọng xuống ↘." }
+  ]);
+
   learn({ step: 2, id: "fs", title: "Falling: câu kể và cảm thán", kicker: "Phần 3 · Falling ↘ · Câu kể", heading: "Câu cung cấp thông tin và câu cảm thán",
-    intro: '<p class="lead">Câu kể (nói thông tin) và câu cảm thán (<b>What a ...!</b>) cũng <b>hạ giọng</b> vì em đã nói xong ý.</p>' + LEG,
+    intro: '<p class="sub">Nghe rồi đọc theo, nhớ <b>hạ giọng ở chữ tô màu</b>.</p>' + LEG,
     items: FALL5 });
 
   addClassify({ step: 2, id: "c2", part: "Falling", title: "Kiểm tra Falling", kicker: "Phần 3 · Kiểm tra", heading: "Lên hay xuống?", intro: "Nghe từng câu, chọn mũi tên cho giọng ở cuối câu.",
@@ -771,10 +907,24 @@ textarea.field { resize: vertical; }
     items: FALL5.map(function (q, i) { return { key: "f" + (i + 1), en: q.en, vi: q.vi, dir: "down" }; }) });
 
   /* ---------- Part 4: lists ---------- */
-  info(3, "Câu liệt kê", "Phần 4 · Kết hợp ↗ và ↘", "Câu liệt kê: lên, lên, rồi xuống",
-    '<div class="demo"><div class="sen big">I bought <b class="tn up">apples<i class="ar">↗</i></b>, <b class="tn up">oranges<i class="ar">↗</i></b>, and <b class="tn down">bananas<i class="ar">↘</i></b>.</div><div class="cap">Tôi đã mua táo, cam và chuối.</div><div class="row-actions" style="justify-content:center">' + lbtn("I bought apples, oranges, and bananas.", "Nghe ví dụ", true) + '</div></div>' +
-    '<div class="twocol"><div class="rule" style="grid-template-columns:1fr"><b style="color:var(--up)">Các mục đầu ↗</b><span>Lên giọng nhẹ: "còn nữa, chưa hết".</span></div>' +
-    '<div class="rule" style="grid-template-columns:1fr"><b style="color:var(--down)">Mục cuối ↘</b><span>Hạ giọng: "hết rồi".</span></div></div>' + LEG);
+  /* ---- list theory ---- */
+  info(3, "Câu liệt kê: quy tắc", "Phần 4 · Kết hợp ↗ và ↘ · Lý thuyết 1/2", "Câu liệt kê: lên, lên, rồi xuống",
+    function () {
+      return '<div class="demo"><div class="sen big">I bought <b class="tn up">apples<i class="ar">↗</i></b>, <b class="tn up">oranges<i class="ar">↗</i></b>, and <b class="tn down">bananas<i class="ar">↘</i></b>.</div><div class="cap">Tôi đã mua táo, cam và chuối.</div><div class="row-actions" style="justify-content:center">' + lbtn("I bought apples, oranges, and bananas.", "Nghe ví dụ", true) + '</div></div>' +
+        '<div class="twocol"><div class="rule" style="grid-template-columns:1fr"><b style="color:var(--up)">Các mục đầu ↗</b><span>Lên giọng nhẹ.</span></div><div class="rule" style="grid-template-columns:1fr"><b style="color:var(--down)">Mục cuối ↘</b><span>Hạ giọng.</span></div></div>' + LEG +
+        copyBox(["Câu liệt kê: các mục đầu <b>↗</b>, mục cuối <b>↘</b>", "VD: <b>apples ↗, oranges ↗, and bananas ↘</b>"]);
+    });
+  info(3, "Câu liệt kê: vì sao", "Phần 4 · Kết hợp ↗ và ↘ · Lý thuyết 2/2", "Vì sao lên rồi mới xuống?",
+    function () {
+      return '<div class="twocol"><div class="rule" style="grid-template-columns:1fr"><b style="color:var(--up)">↗ = còn nữa</b><span>Người nghe biết em chưa nói xong, còn mục tiếp theo.</span></div><div class="rule" style="grid-template-columns:1fr"><b style="color:var(--down)">↘ = hết rồi</b><span>Mục cuối hạ giọng để báo là danh sách đã kết thúc.</span></div></div>' +
+        exRows([["At the market, I saw {fish}, {meat}, {eggs}, and {vegetables}.", ["up", "up", "up", "down"], "Ở chợ, tôi thấy cá, thịt, trứng và rau."]]) +
+        copyBox(["<b>↗</b> = còn nữa, chưa hết", "<b>↘</b> = hết rồi (mục cuối)"]);
+    });
+  concepts(3, "ls", "Phần 4 · Câu liệt kê", [
+    { q: "Trong <i>I bought apples, oranges, and bananas.</i>, giọng của <b>oranges</b> đi...", opts: ["Lên ↗", "Xuống ↘"], ok: 0, why: "Mục đầu và giữa lên giọng ↗, báo còn nữa.", say: "I bought apples, oranges, and bananas." },
+    { q: "<b>Mục cuối cùng</b> của danh sách, giọng thường...", opts: ["Đi lên ↗", "Đi xuống ↘"], ok: 1, why: "Mục cuối hạ giọng ↘, báo là hết." },
+    { q: "Giọng <b>lên ↗</b> ở các mục đầu báo cho người nghe biết...", opts: ["Danh sách còn nữa, chưa hết", "Em đang tức giận", "Danh sách đã hết"], ok: 0, why: "↗ = còn nữa, chưa hết." }
+  ]);
 
   var LST = [
     { en: "I bought {apples}, {oranges}, and {bananas}.", vi: "Tôi đã mua táo, cam và chuối.", dir: ["up", "up", "down"] },
