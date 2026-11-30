@@ -26,6 +26,16 @@ h1{font-size:26px;line-height:1.2;margin:4px 0 10px}
 .ipa{color:var(--muted);font-size:17px}
 .ipa-b{color:var(--accent);font-size:28px;font-weight:700;margin-top:2px}
 .mean-b{display:inline-block;margin-top:6px;background:var(--hotbg);color:var(--hot);border-radius:10px;padding:2px 14px;font-size:26px;font-weight:700}
+.ex{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--now);border-radius:12px;padding:10px 14px;margin:8px 0;font-size:20px}
+.ex .arr{font-weight:800;color:var(--accent);font-size:24px}
+.hl{background:var(--hotbg);color:var(--hot);border-radius:6px;padding:0 6px;font-weight:700}
+.en{font-weight:700}
+.step3{display:flex;gap:12px;align-items:flex-start;margin:10px 0;font-size:18px}
+.step3 .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800}
+.pair{background:var(--now);border-radius:14px;padding:12px 14px;margin:10px 0}
+.pair .line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:20px;padding:3px 0}
+.pair .tag{flex:none;width:34px;height:26px;border-radius:8px;background:var(--surface);color:var(--muted);font-size:13px;font-weight:700;display:grid;place-items:center}
+.pair .line.v2 .en{color:var(--hot)}
 .sec{font-size:13px;font-weight:700;color:var(--muted);margin:0 2px 8px;letter-spacing:.02em}
 .sentbig{font-size:24px;font-weight:700;margin:12px 0;line-height:1.4}
 .cond{background:var(--surface);border:2px solid var(--orange-line);border-radius:12px;padding:10px 14px;font-size:18px}
@@ -217,6 +227,31 @@ t2:'<span class="mode" style="background:var(--surface)">📒 Lý thuyết · ch
 '<p class="note">📍 Mốc thời gian đứng <b>đầu câu</b> (có dấu phẩy) hoặc <b>cuối câu</b>:<br><i>Yesterday, I played football.</i> = <i>I played football yesterday.</i></p>'
 };
 
+var SP=function(t,l){return '<button class="ico" style="width:38px;height:38px;font-size:16px" data-t="'+t+'" aria-label="Nghe">🔊</button>';};
+var INTRO={
+i1:'<span class="mode">🌱 Giới thiệu</span><h1>Hôm nay mình đi 3 chặng</h1><p>Em sẽ học cách nói về <b>điều đã xảy ra</b> bằng tiếng Anh. Mình đi từng bước nhỏ, từ tiếng Việt quen thuộc đến tiếng Anh nhé.</p>'+
+'<div class="step3"><span class="n">1</span><div><b>Quá khứ đơn là gì?</b><br><span class="vi">Nhận biết khi nào cần dùng, bắt đầu bằng câu tiếng Việt.</span></div></div>'+
+'<div class="step3"><span class="n">2</span><div><b>Mốc thời gian</b><br><span class="vi">Những “tấm biển báo” như hôm qua, tuần trước, hai năm trước.</span></div></div>'+
+'<div class="step3"><span class="n">3</span><div><b>Động từ V1 → V2</b><br><span class="vi">Em là người chuyển động từ sang dạng “đã làm”.</span></div></div>',
+i2:'<span class="mode">🌱 Chuyển sang chặng 2</span><h1>Mốc thời gian là “tấm biển báo”</h1><p>Em vừa biết: quá khứ đơn = <b>đã xảy ra</b> + <b>đã kết thúc</b> + có <b>mốc thời gian rõ ràng</b>.</p><p>Mốc thời gian giống tấm biển chỉ đường: thấy biển là biết ngay phải rẽ hướng nào.</p>'+
+'<div class="ex"><span>Tôi xem phim <span class="hl">hôm qua</span>.</span><span class="arr">→</span><span class="en">I watched a film <span class="hl">yesterday</span>.</span></div>'+
+'<p>Thấy mốc <b>quá khứ</b> trong câu, em nghĩ ngay đến <b>thì quá khứ đơn</b>. Mình học các mốc này ở trang tiếp theo.</p>',
+i3:'<span class="mode">🌱 Chuyển sang chặng 3</span><h1>Chữ “ĐÃ” trong tiếng Việt</h1><p>Trước khi học động từ, mình nhìn lại chữ <b>“đã”</b> (hoặc <b>“đã … rồi”</b>) trong tiếng Việt. Chữ này cho biết hành động <b>đã làm</b>, <b>đã thực hiện xong</b>.</p>'+
+'<div class="ex"><span>Tôi <span class="hl">đã</span> làm bài tập sáng nay.</span></div>'+
+'<div class="ex"><span>Tôi <span class="hl">đã</span> ăn cơm.</span></div>'+
+'<p>Em để ý: động từ <b>làm</b>, <b>ăn</b> vẫn giữ nguyên. Tiếng Việt chỉ cần thêm chữ <b>“đã”</b> đứng trước.</p>',
+i4:'<span class="mode">🌱 Chặng 3</span><h1>Trong tiếng Anh, chữ “đã” nằm ngay ở động từ</h1><p>Tiếng Anh <b>không có</b> chữ riêng nào như “đã” của tiếng Việt. Thay vào đó, <b>chính động từ đổi dạng</b> để nói “đã làm”.</p>'+
+'<p>Vì thế, muốn nói điều đã xảy ra, em phải chuyển động từ về dạng <b>“đã rồi”</b>:</p>'+
+'<div class="ex"><span><b>V-ed</b>: động từ có quy tắc (thêm -ed)</span></div>'+
+'<div class="ex"><span><b>V2</b>: động từ bất quy tắc (đổi hẳn dạng)</span></div>'+
+'<p class="vi">Dạng nào thì tuỳ từng động từ, và em sẽ luyện ngay sau đây.</p>',
+i5:'<span class="mode">🌱 Chặng 3</span><h1>Chữ “đã” hiện ra như thế nào?</h1><p>Em so sánh từng cặp. Bấm 🔊 để nghe:</p>'+
+'<div class="pair"><div class="line"><span class="tag">V1</span><span class="en">I eat</span> = Tôi ăn '+SP("I eat")+'</div><div class="line v2"><span class="tag">V2</span><span class="en">I ate</span> = Tôi <span class="hl">đã</span> ăn '+SP("I ate")+'</div></div>'+
+'<div class="pair"><div class="line"><span class="tag">V1</span><span class="en">I sing</span> = Tôi hát '+SP("I sing")+'</div><div class="line v2"><span class="tag">V2</span><span class="en">I sang</span> = Tôi <span class="hl">đã</span> hát '+SP("I sang")+'</div></div>'+
+'<div class="pair"><div class="line"><span class="tag">V1</span><span class="en">I play</span> = Tôi chơi '+SP("I play")+'</div><div class="line v2"><span class="tag">V2</span><span class="en">I played</span> = Tôi <span class="hl">đã</span> chơi '+SP("I played")+'</div></div>'+
+'<p><b>Vậy nói điều đã xảy ra bằng tiếng Anh = đổi động từ từ V1 sang V2.</b> Bây giờ em sẽ là người chuyển nhé! 💪</p>'
+};
+
 /* ===== TIỆN ÍCH ===== */
 var $=function(s){return document.querySelector(s);};
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -234,11 +269,14 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 /* ===== DÃY TRANG: 1) quá khứ đơn là gì → 2) mốc thời gian → 3) động từ (học và luyện xen kẽ) ===== */
 var B=[];for(var i=0;i<ORDER.length;i+=3)B.push(ORDER.slice(i,i+3));
 var P=[{t:"welcome",id:"welcome"}];
+P.push({t:"intro",k:"i1",id:"intro-1",sec:1});
 P.push({t:"theory",k:"t1",id:"theory-1",sec:1});
 YN1.forEach(function(d,i){P.push({t:"yn",d:d,lab:LAB1,mode:"① Nhận biết bằng tiếng Việt",ins:"Câu tiếng Việt này, khi dịch sang tiếng Anh, có dùng thì quá khứ đơn không?",big:true,id:"y1-"+i,sec:1});});
+P.push({t:"intro",k:"i2",id:"intro-2",sec:2});
 P.push({t:"theory",k:"t2",id:"theory-2",sec:2});
 TAP.forEach(function(d,i){P.push({t:"tap",d:d,id:"tp-"+i,sec:2});});
 YN2.forEach(function(d,i){P.push({t:"yn",d:d,lab:LAB2,mode:"② Mốc thời gian quá khứ?",ins:"Cụm từ này có phải mốc thời gian của thì quá khứ đơn không?",big:true,id:"y2-"+i,sec:2});});
+["i3","i4","i5"].forEach(function(k){P.push({t:"intro",k:k,id:"intro-"+k.slice(1),sec:3});});
 B.forEach(function(b,bi){
  b.forEach(function(v){P.push({t:"pick",v:v,id:"pick-"+v});});
  b.forEach(function(v){P.push({t:"scr",v:v,id:"scr-"+v});});
@@ -263,7 +301,7 @@ function render(){
  var n=Math.max(0,Math.min(S.idx,TOTAL));$("#fill").style.width=Math.round(n/TOTAL*100)+"%";
  $("#cnt").textContent=pg.t==="welcome"?"":(pg.t==="result"?"Hoàn thành":"Phần "+pg.sec+" · "+S.idx+"/"+TOTAL);
  var h="";
- if(pg.t==="welcome")h=rWelcome();else if(pg.t==="theory")h=rTheory(pg);else if(pg.t==="yn")h=rYn(pg);else if(pg.t==="tap")h=rTap(pg);else if(pg.t==="pick")h=rPick(pg);else if(pg.t==="scr")h=rScr(pg);else if(pg.t==="trn")h=rTrn(pg);else if(pg.t==="typ")h=rTyp(pg);else if(pg.t==="cx")h=rCx(pg);else if(pg.t==="recap")h=rRecap(pg);else h=rResult();
+ if(pg.t==="welcome")h=rWelcome();else if(pg.t==="intro")h=rIntro(pg);else if(pg.t==="theory")h=rTheory(pg);else if(pg.t==="yn")h=rYn(pg);else if(pg.t==="tap")h=rTap(pg);else if(pg.t==="pick")h=rPick(pg);else if(pg.t==="scr")h=rScr(pg);else if(pg.t==="trn")h=rTrn(pg);else if(pg.t==="typ")h=rTyp(pg);else if(pg.t==="cx")h=rCx(pg);else if(pg.t==="recap")h=rRecap(pg);else h=rResult();
  if(pg.sec)h='<div class="sec">Phần '+pg.sec+' · '+SEC[pg.sec]+'</div>'+h;
  try{document.activeElement.blur();}catch(e){}
  stg.innerHTML=h;bind(pg);nav();window.scrollTo(0,0);
@@ -282,6 +320,7 @@ function rWelcome(){
  '<label class="chk"><input type="checkbox" id="pp" '+(S.paper?"checked":"")+'> Em đã chuẩn bị giấy và bút</label>'+
  '<p class="vi">Bấm nút 🔊 để nghe. Nhấn <b>Enter</b> để kiểm tra, nhấn Enter lần nữa để sang trang tiếp.</p></div>';
 }
+function rIntro(pg){return '<div class="card">'+INTRO[pg.k]+'</div>';}
 function rTheory(pg){return '<div class="card orange">'+TH[pg.k]+'<label class="chk" style="color:var(--orange-ink)"><input type="checkbox" id="cp" '+(st(pg.id).done?"checked":"")+'> Em đã chép xong vào vở</label></div>';}
 function rYn(pg){
  return '<div class="card"><span class="mode">'+pg.mode+'</span><p class="ins">'+pg.ins+'</p><div class="sentbig">'+esc(pg.d.q)+'</div><div class="opts" id="opts"><button class="opt" data-o="0">'+pg.lab[0]+'</button><button class="opt" data-o="1">'+pg.lab[1]+'</button></div><div id="fb"></div></div>';
@@ -357,6 +396,7 @@ function bind(pg){
   $("#pp").addEventListener("change",function(e){S.paper=e.target.checked;save();nav();});
   setTimeout(function(){if(!S.name)$("#nm").focus();},100);
  }
+ if(pg.t==="intro"){s.done=true;save();}
  if(pg.t==="theory"||pg.t==="recap"){
   $("#cp").addEventListener("change",function(e){s.done=e.target.checked;save();nav();});
   $("#stage").querySelectorAll("[data-say]").forEach(function(b){});
@@ -469,7 +509,7 @@ function bind(pg){
  }
  if(pg.t==="result"){var sb=$("#sub");if(sb)sb.onclick=submit;}
 }
-document.addEventListener("click",function(e){var b=e.target.closest("[data-say]");if(!b)return;var k=V[b.dataset.say];if(k)say(k.a1+". "+k.a2+".",.8);});
+document.addEventListener("click",function(e){var t=e.target.closest("[data-t]");if(t){say(t.dataset.t,.8);return;}var b=e.target.closest("[data-say]");if(!b)return;var k=V[b.dataset.say];if(k)say(k.a1+". "+k.a2+".",.8);});
 
 /* ===== PHÍM ENTER: chưa xong → Kiểm tra; đã xong → sang trang tiếp ===== */
 document.addEventListener("keydown",function(e){
