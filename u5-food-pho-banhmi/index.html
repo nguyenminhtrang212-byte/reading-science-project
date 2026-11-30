@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unit 5 Food and Drink · Phở và bánh mì</title>
+<title>Unit 5 Food and Drink · Phở</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -431,7 +431,7 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
   }
 
   var NKEY = "u5l2-flow-name-v1", VKEY = "phone-reader-voice-v1";
-  var S = { name: "", idx: 0, max: 0, res: {}, speak: [], dish: "", ing: "", ingOk: false, submitted: false, ready: false };
+  var S = { name: "", idx: 0, max: 0, res: {}, speak: [], submitted: false, ready: false };
   var voiceURI = "";
   try { S.name = localStorage.getItem(NKEY) || ""; } catch (e) {}
   try { voiceURI = localStorage.getItem(VKEY) || ""; } catch (e) { voiceURI = ""; }
@@ -495,38 +495,24 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
     { kind: "choice", q: "How is the broth for pho made?", o: ["By stewing bones for a long time", "By frying noodles in a pan", "By boiling flour"], a: 0, x: "Bài đọc: <i>by <b>stewing</b> beef or chicken bones for a long time in a big pot.</i>" },
     { kind: "choice", q: "<b>Boneless</b> meat is meat with ___.", o: ["no bones", "no salt", "many bones"], a: 0, x: "<b>boneless</b> = không có xương (<b>bone</b> + <b>less</b>)." }
   ];
-  var BM_ITEMS = [
-    { kind: "choice", q: "Banh mi is a Vietnamese ___.", o: ["sandwich", "soup", "pie"], a: 0, x: "Bài đọc: <i>Banh mi is a popular Vietnamese <b>sandwich</b>.</i>" },
-    { kind: "order", long: true, q: "Xếp các bước làm bánh mì theo <b>đúng thứ tự</b>.", w: ["Cut the baguette in half.", "Spread some butter and pate on the bread.", "Put some slices of pork inside.", "Add cucumber, pickled vegetables and coriander.", "Add a little chilli and some soy sauce.", "Eat it while it is hot!"], a: "Cut the baguette in half. Spread some butter and pate on the bread. Put some slices of pork inside. Add cucumber, pickled vegetables and coriander. Add a little chilli and some soy sauce. Eat it while it is hot!", err: "Chưa đúng. Hãy nghĩ: cắt bánh trước, phết bơ, cho thịt, thêm rau, thêm ớt, và ăn sau cùng. Em xoá rồi xếp lại.", x: "Cắt bánh → phết bơ, pa-tê → cho thịt → thêm rau → thêm ớt và nước tương → ăn khi còn nóng. 🥖" },
-    { kind: "choice", q: "___ baguettes do we need for four people?", o: ["How many", "How much"], a: 0, x: "<b>baguettes</b> đếm được → <b>How many</b>." },
-    { kind: "choice", q: "___ butter do we need?", o: ["How much", "How many"], a: 0, x: "<b>butter</b> không đếm được → <b>How much</b>." }
+  var TR_ITEMS = [
+    { kind: "choice", q: "Dịch sang tiếng Việt: <i>Pho is a special kind of traditional Vietnamese dish.</i>", o: ["Phở là một món ăn truyền thống đặc biệt của Việt Nam.", "Phở là món ăn nhanh của người Mỹ.", "Phở là món canh của người Trung Quốc."], a: 0, x: "<b>special kind of traditional Vietnamese dish</b> = một món ăn truyền thống đặc biệt của Việt Nam." },
+    { kind: "choice", q: "Dịch sang tiếng Việt: <i>People enjoy pho at all times of the day.</i>", o: ["Mọi người thích ăn phở vào mọi thời điểm trong ngày.", "Mọi người chỉ ăn phở vào buổi sáng.", "Mọi người không thích ăn phở."], a: 0, x: "<b>at all times of the day</b> = vào mọi thời điểm trong ngày." },
+    { kind: "order", q: "Dịch sang tiếng Anh, xếp từ thành câu: <b>“Nước dùng được làm bằng cách hầm xương trong thời gian dài.”</b>", w: ["The", "broth", "is", "made", "by", "stewing", "bones", "for", "a", "long", "time."], a: "The broth is made by stewing bones for a long time.", err: "Chưa đúng. Gợi ý: <b>The broth is made by…</b> (nước dùng được làm bằng cách…). Em xoá rồi xếp lại.", x: "<b>The broth is made by stewing bones for a long time.</b>" },
+    { kind: "order", q: "Dịch sang tiếng Anh, xếp từ thành câu: <b>“Thịt bò không xương và được cắt thành lát mỏng.”</b>", w: ["The", "beef", "is", "boneless", "and", "cut", "into", "thin", "slices."], a: "The beef is boneless and cut into thin slices.", err: "Chưa đúng. Gợi ý: bắt đầu bằng <b>The beef is…</b>. Em xoá rồi xếp lại.", x: "<b>The beef is boneless and cut into thin slices.</b>" },
+    { kind: "fill", q: "Gõ bằng tiếng Anh: <b>“Phở có hai loại chính.”</b> <small>(gợi ý: There are two main …)</small>", a: ["there are two main kinds of pho", "there are two main types of pho", "pho has two main kinds", "pho has two main types"], hint: "Dùng <b>There are two main kinds of pho</b>.", x: "<b>There are two main kinds of pho.</b>" },
+    { kind: "choice", q: "Chọn câu tiếng Anh đúng: <b>“Em thích ăn phở với rất nhiều thịt bò.”</b>", o: ["I like pho with a lot of beef.", "I like pho with many beef.", "I like pho with how much beef."], a: 0, x: "<b>beef</b> không đếm được nên dùng <b>a lot of beef</b>, không dùng <i>many</i>." }
   ];
   GROUPS.push({ id: "pho", name: "Bài đọc Phở", items: PHO_ITEMS });
-  GROUPS.push({ id: "bm", name: "Bánh mì", items: BM_ITEMS });
-  var BANK = [
-    ["baguette", "🥖", "/bæˈɡet/", "ổ bánh mì (dài, vỏ giòn)", /baguette|bread/i, 1],
-    ["pate", "🫕", "/ˈpæteɪ/", "pa-tê", /pate|pâté/i, 1],
-    ["pork", "🥩", "/pɔːk/", "thịt heo", /pork|ham|meat/i, 1],
-    ["cucumber", "🥒", "/ˈkjuːkʌmbə/", "dưa leo (dưa chuột)", /cucumber/i, 1],
-    ["coriander", "🌿", "/ˌkɒriˈændə/", "rau mùi (ngò)", /coriander/i, 1],
-    ["pickled vegetables", "🥕", "/ˈpɪkld ˈvedʒtəblz/", "rau củ ngâm chua", /pickled|vegetable|carrot/i, 1],
-    ["chilli", "🌶️", "/ˈtʃɪli/", "ớt", /chilli|chili/i, 1],
-    ["mayonnaise", "🥚", "/ˌmeɪəˈneɪz/", "sốt mayonnaise (sốt trứng)", /mayonnaise|mayo/i, 1],
-    ["butter", "🧈", "/ˈbʌtə/", "bơ", /butter/i, 1],
-    ["fried egg", "🍳", "/fraɪd eɡ/", "trứng chiên (ốp la)", /egg/i, 1],
-    ["soy sauce", "🍶", "/ˈsɔɪ sɔːs/", "nước tương", /soy|sauce/i, 1],
-    ["chocolate", "🍫", "/ˈtʃɒklət/", "sô-cô-la", /chocolate/i, 0],
-    ["ice cream", "🍦", "/ˌaɪs ˈkriːm/", "kem", /ice cream/i, 0],
-    ["apple pie", "🥧", "/ˌæpl ˈpaɪ/", "bánh táo", /apple pie/i, 0]
-  ];
+  GROUPS.push({ id: "tr", name: "Dịch câu", items: TR_ITEMS });
+  VG[2].pairs = [["a tablespoon of", "sugar", "một muỗng canh đường"], ["a litre of", "water", "một lít nước"], ["a kilo of", "rice", "một ký gạo"], ["a bowl of", "noodles", "một tô mì"], ["a bottle of", "mineral water", "một chai nước khoáng"], ["a glass of", "orange juice", "một ly nước cam"], ["a cup of", "green tea", "một tách trà xanh"]];
+  var VREC = VG.map(function () { return makeRecorder(); });
   var SPQ = [
-    { type: "read", q: "Banh mi is a popular Vietnamese sandwich.", vi: "Bánh mì là món bánh kẹp phổ biến của Việt Nam." },
-    { type: "read", q: "It has a crispy baguette, some pork and a lot of vegetables.", vi: "Bánh mì có ổ bánh giòn, một ít thịt heo và rất nhiều rau." },
-    { type: "free", q: "Tell me about banh mi. What is in it, and when do you eat it?", vi: "Hãy kể về bánh mì. Trong bánh mì có gì, và em ăn khi nào?", start: "Gợi ý: Banh mi has ... I often have it for breakfast. It is cheap and tasty." }
+    { type: "read", q: "Pho is a traditional Vietnamese dish.", vi: "Phở là một món ăn truyền thống của Việt Nam." },
+    { type: "read", q: "Its main ingredients are rice noodles and slices of beef.", vi: "Nguyên liệu chính của phở là bánh phở và những lát thịt bò." },
+    { type: "free", q: "Tell me about a popular dish in your area!", vi: "Hãy kể cho mình nghe về một món ăn phổ biến ở nơi em sống!", start: "Gợi ý: A popular dish in my area is ... It has some ... and a lot of ..." }
   ];
   SPQ.forEach(function () { S.speak.push({ text: "", rec: makeRecorder() }); });
-  var DISH = { q: "Tell me about a popular dish in your area!", vi: "Hãy kể cho mình nghe về một món ăn phổ biến ở nơi em sống!", hint: "Dùng <b>A popular dish in my area is…</b> / <b>It has some… and a lot of…</b>", model: "A popular dish in my area is banh xeo. It is a crispy pancake with some pork, shrimp and a lot of vegetables." };
-
   /* ===== Từ điển bấm-để-xem-nghĩa (gloss) ===== */
   var GL = {};
   VG.forEach(function (g) { g.words.forEach(function (w) { GL[w[0].toLowerCase()] = { w: w[0], ipa: w[1], vi: w[2] }; }); });
@@ -548,7 +534,7 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
 
   function groupScore(g) { var ok = 0; g.items.forEach(function (it, i) { var r = S.res[g.id + "-" + i]; if (r && r.first && !r.shown) ok++; }); return ok; }
   /* ================= SCENES ================= */
-  var STEPS = ["Từ vựng", "Bài đọc phở", "Bánh mì", "Nói", "Nộp bài"];
+  var STEPS = ["Từ vựng", "Bài đọc phở", "Dịch", "Nói", "Nộp bài"];
   var SC = [];
   function add(o) { SC.push(o); }
   function head(el, kicker, title) { el.innerHTML = '<div class="s-kicker">' + esc(kicker) + '</div><h2>' + esc(title) + '</h2>'; }
@@ -560,7 +546,7 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
   add({ step: 0, title: "Chào mừng", render: function (el) {
     head(el, "Unit 5 · Food and Drink · Link 3", "Chào em! 🍜");
     el.insertAdjacentHTML("beforeend",
-      '<p class="lead">Mình sẽ học từ vựng về đồ ăn, đọc về món phở, rồi tự làm bánh mì Việt Nam bằng tiếng Anh và nói về nó. Từ nào chưa hiểu, em cứ bấm để xem nghĩa nhé.</p>' +
+      '<p class="lead">Mình sẽ học từ vựng về đồ ăn, đọc về món phở, dịch vài câu rồi nói về món ăn nơi em sống. Từ nào chưa hiểu, em cứ bấm để xem nghĩa nhé.</p>' +
       '<div class="vex">Let\'s cook and learn!</div>' +
       '<div class="row-actions"><button type="button" class="ico listen" id="wsay" aria-label="Nghe câu tiếng Anh">' + SPK + '</button></div>' +
       '<label for="nameIn" style="display:block;margin-top:14px"><b>Em tên là gì?</b></label><input class="field" id="nameIn" type="text" maxlength="60" autocomplete="name" placeholder="Ví dụ: Nguyễn Minh An - lớp 7A">' +
@@ -594,6 +580,8 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
           var b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = o;
           b.addEventListener("click", function () {
             if (r.done) return;
+            var en = /^[\x00-\x7F]+$/.test(o), blank = /___/.test(it.q);
+            if (en) sayText(o === right && blank ? strip(it.q.split("<small")[0]).replace(/___/, o) : o);
             if (o === right) { r.ans = o; b.classList.add("right"); box.querySelectorAll("button").forEach(function (x) { x.disabled = true; }); good(); }
             else { b.classList.add("wrong"); b.disabled = true; bad("Chưa đúng, em chọn lại nhé 💪<br><b>💡 Giải thích:</b> " + it.x); }
           });
@@ -635,7 +623,7 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
           if (r.done) return;
           var s = r.pick.map(function (wi) { return r.bank[wi]; }).join(" "); r.ans = s;
           if (r.pick.length < it.w.length) { fb.innerHTML = '<div class="note">Em xếp đủ ' + it.w.length + ' từ rồi bấm Kiểm tra nhé.</div>'; return; }
-          if (s === it.a) { good(); paint(); } else { bad(it.err || "Chưa đúng. Em xoá rồi xếp lại nhé."); }
+          if (s === it.a) { good(); paint(); sayText(it.a); } else { bad(it.err || "Chưa đúng. Em xoá rồi xếp lại nhé."); }
         });
         if (r.done) { good(); }
       }
@@ -646,30 +634,40 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
 
   /* ===== Step 0: vocabulary ===== */
   add({ step: 0, title: "Chuẩn bị giấy bút", render: function (el) {
-    head(el, "Từ vựng · Unit 5", "Food and Drink 🍜");
+    head(el, "Từ vựng · Unit 5", "Today we will learn food words 🍜");
     el.insertAdjacentHTML("beforeend",
-      '<p class="lead">Hôm nay mình học từ vựng về đồ ăn, đọc bài về <b>phở</b>, rồi tự làm <b>bánh mì Việt Nam</b> bằng tiếng Anh. Em lấy <b>vở và bút</b> nhé.</p>' +
-      '<p class="sub">Thẻ nào <b style="color:#b8520d">chuyển sang màu cam</b> là phần cần <b>chép vào vở</b>. Chép xong mới bấm Tiếp tục.</p>' +
+      '<div class="egrow"><button type="button" class="ico listen eg-say" data-say="Today we will learn food words." aria-label="Nghe">' + SPK + '</button><div><div class="vex">Today we will learn food words.</div><small class="egvi">Hôm nay mình học các từ về đồ ăn.</small></div></div>' +
+      '<p class="lead">Mỗi nhóm từ gồm 3 việc: <b>① nghe và chép vào vở</b> (thẻ màu cam), <b>② ghi âm đọc lại các từ</b> (một lần ghi âm), <b>③ làm vài câu kiểm tra</b>. Em lấy <b>vở và bút</b> nhé.</p>' +
       '<div class="pre"><label><input type="checkbox" id="rdy"> Em đã có giấy bút và sẵn sàng chép</label></div>');
+    wireSay(el);
     var c = $("#rdy"); c.checked = !!S.ready; c.addEventListener("change", function () { S.ready = c.checked; });
   }, need: function () { return S.ready ? "" : "Hãy lấy giấy bút và tick vào ô xác nhận."; } });
   VG.forEach(function (g, gi) {
     add({ step: 0, copy: true, title: g.name, render: function (el) {
       head(el, "Từ vựng · Nhóm " + (gi + 1) + "/" + VG.length, g.emoji + " " + g.name);
-      el.insertAdjacentHTML("beforeend", '<div class="copybar">✍️ Em chép các từ này vào vở nhé</div>');
-      g.words.forEach(function (w) {
-        el.insertAdjacentHTML("beforeend", '<div class="egrow"><button type="button" class="ico listen eg-say" data-say="' + esc(w[0]) + '" aria-label="Nghe từ">' + SPK + '</button><div><div class="vex"><b>' + esc(w[0]) + '</b> <span class="ipa">' + esc(w[1]) + '</span> · ' + esc(w[2]) + '</div><small class="egvi">' + esc(w[3]) + '</small></div></div>');
-      });
+      el.insertAdjacentHTML("beforeend", '<div class="copybar">✍️ ① Nghe và chép các từ này vào vở</div>');
+      if (g.pairs) {
+        el.insertAdjacentHTML("beforeend", '<p class="sub">Mỗi đơn vị đi với một danh từ. Em học theo <b>từng cặp</b>.</p>');
+        g.pairs.forEach(function (w) {
+          el.insertAdjacentHTML("beforeend", '<div class="egrow"><button type="button" class="ico listen eg-say" data-say="' + esc(w[0] + " " + w[1]) + '" aria-label="Nghe cặp từ">' + SPK + '</button><div><div class="vex"><b>' + esc(w[0]) + '</b> + <b>' + esc(w[1]) + '</b></div><small class="egvi">' + esc(w[2]) + '</small></div></div>');
+        });
+      } else {
+        g.words.forEach(function (w) {
+          el.insertAdjacentHTML("beforeend", '<div class="egrow"><button type="button" class="ico listen eg-say" data-say="' + esc(w[0]) + '" aria-label="Nghe từ">' + SPK + '</button><div><div class="vex"><b>' + esc(w[0]) + '</b> <span class="ipa">' + esc(w[1]) + '</span> · ' + esc(w[2]) + '</div><small class="egvi">' + esc(w[3]) + '</small></div></div>');
+        });
+      }
       if (g.rule) el.insertAdjacentHTML("beforeend", '<div class="rules"><div class="rule"><b>How many</b><span>+ danh từ số nhiều đếm được<span class="eg"> · How many eggs do we need?</span></span></div><div class="rule"><b>How much</b><span>+ danh từ không đếm được<span class="eg"> · How much salt do you add?</span></span></div></div>');
+      el.insertAdjacentHTML("beforeend", '<div class="copybar" style="margin-top:16px">🎙️ ② Ghi âm: đọc to ' + (g.pairs ? "từng cặp ở trên" : "lần lượt các từ ở trên") + ' (chỉ cần một lần ghi âm)</div><div class="recbox" id="rechost"></div><p class="sub">Ghi âm xong, bấm Tiếp tục để làm ③ câu kiểm tra.</p>');
+      VREC[gi].mount($("#rechost")); VREC[gi].setEnabled(true);
       wireSay(el);
-    }, need: function () { return ""; } });
+    }, need: function () { return VREC[gi].blob ? "" : "Hãy chép từ vào vở, rồi bấm ghi âm và đọc to các từ."; } });
     g.checks.forEach(function (it, i) { itemScene(GROUPS[gi], it, i, 0); });
   });
   add({ step: 0, title: "Kết quả từ vựng", render: function (el) {
     head(el, "Từ vựng", "Em đã ôn xong từ vựng! 🎉");
     var tot = 0, all = 0, h = '<div class="reslist">';
     VG.forEach(function (g, gi) { var s = groupScore(GROUPS[gi]); tot += s; all += GROUPS[gi].items.length; h += '<div class="res"><span><b>' + esc(g.name) + '</b></span><span>' + s + '/' + GROUPS[gi].items.length + '</span></div>'; });
-    el.insertAdjacentHTML("beforeend", '<div class="score">' + tot + '/' + all + '</div><p class="sub">Số câu đúng ngay lần đầu.</p>' + h + '</div><p class="note">Giờ mình dùng các từ này để đọc về món <b>phở</b> nhé. 🍜</p>');
+    el.insertAdjacentHTML("beforeend", '<div class="score">' + tot + '/' + all + '</div><p class="sub">Số câu đúng ngay lần đầu.</p>' + h + '</div><p class="note">Bây giờ mình dùng các từ này để đọc về món <b>phở</b>. 🍜</p>');
   }, need: function () { return ""; } });
 
   /* ===== Step 1: Pho reading ===== */
@@ -687,91 +685,30 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
     }, need: function () { return ""; } });
   }
   add({ step: 1, title: "Bài đọc phở", render: function (el) {
-    head(el, "Bài đọc", "Cùng đọc về món phở 🍜");
-    el.insertAdjacentHTML("beforeend", '<p class="lead">Bài đọc có <b>3 đoạn ngắn</b>. Sau mỗi đoạn có 2 câu hỏi nhanh, để em đọc cho vui, không bị chán.</p><p class="sub">Từ có <b>gạch chấm</b> thì bấm vào để nghe và xem nghĩa tiếng Việt.</p>');
+    head(el, "Bài đọc · Unit 5", "Today we will learn about phở! 🍜");
+    el.insertAdjacentHTML("beforeend", '<div class="egrow"><button type="button" class="ico listen eg-say" data-say="Today we will learn about pho!" aria-label="Nghe">' + SPK + '</button><div><div class="vex">Today we will learn about phở!</div><small class="egvi">Hôm nay mình sẽ học về món phở!</small></div></div>' +
+      '<p class="lead">Em sẽ đọc <b>3 đoạn ngắn</b> về phở. Sau mỗi đoạn có <b>2 câu hỏi nhanh</b> để kiểm tra em đã hiểu chưa. Sau đó mình luyện <b>dịch câu</b>.</p><p class="sub">Từ có <b>gạch chấm</b> thì bấm vào để nghe và xem nghĩa tiếng Việt.</p>');
+    wireSay(el);
   }, need: function () { return ""; } });
   chunk(0); itemScene(GROUPS[5], PHO_ITEMS[0], 0, 1); itemScene(GROUPS[5], PHO_ITEMS[1], 1, 1);
   chunk(1); itemScene(GROUPS[5], PHO_ITEMS[2], 2, 1); itemScene(GROUPS[5], PHO_ITEMS[3], 3, 1);
   chunk(2); itemScene(GROUPS[5], PHO_ITEMS[4], 4, 1); itemScene(GROUPS[5], PHO_ITEMS[5], 5, 1);
-  add({ step: 1, title: "Món ăn ở nơi em", render: function (el) {
-    head(el, "Bài đọc · Câu hỏi mở", "Đến lượt em kể 💬");
-    el.insertAdjacentHTML("beforeend", '<div class="qbig2">' + esc(DISH.q) + '<small>' + esc(DISH.vi) + '</small></div>' +
-      '<textarea class="field" id="dishtext" rows="3" placeholder="Viết bằng tiếng Anh (ít nhất 5 từ)..."></textarea><p class="hint">' + DISH.hint + '</p>' +
-      '<div class="row-actions"><button type="button" class="btn quiet" id="dishmodel">Xem câu mẫu</button></div><div id="dishout"></div>');
-    var ta = $("#dishtext"); ta.value = S.dish; ta.addEventListener("input", function () { S.dish = ta.value; });
-    $("#dishmodel").addEventListener("click", function () {
-      if (words(S.dish) < 5) { $("#dishout").innerHTML = '<div class="note">Em thử viết ý của mình trước (ít nhất 5 từ), rồi cô mới cho xem câu mẫu nhé.</div>'; return; }
-      $("#dishout").innerHTML = '<div class="note ok"><b>Câu mẫu:</b> ' + esc(DISH.model) + '</div>';
-    });
-  }, need: function () { return words(S.dish) < 5 ? "Hãy viết câu của em (ít nhất 5 từ) để tiếp tục." : ""; } });
-
-  /* ===== Step 2: banh mi ===== */
-  var BMTEXT = "Banh mi is a popular Vietnamese sandwich. It has a crispy baguette, some pork, pate, and a lot of fresh vegetables such as cucumber and coriander. Many people have banh mi for breakfast or as a quick snack. It is cheap and tasty.";
-  add({ step: 2, title: "Bánh mì Việt Nam", render: function (el) {
-    head(el, "Bánh mì · Bước 1", "Bánh mì Việt Nam 🥖");
-    el.insertAdjacentHTML("beforeend", '<div class="rd"><p class="rdtext">' + gl(BMTEXT) + '</p></div><div class="row-actions"><button type="button" class="btn listen" id="rdsay">' + SPK + ' Nghe cả đoạn</button></div>' + glbox());
-    $("#rdsay").addEventListener("click", function () { sayText(BMTEXT); });
-    wireGloss(el);
+  /* ===== Step 2: translation ===== */
+  add({ step: 2, title: "Dịch câu", render: function (el) {
+    head(el, "Dịch câu", "Now let's check by translating ✍️");
+    el.insertAdjacentHTML("beforeend", '<div class="egrow"><button type="button" class="ico listen eg-say" data-say="Now let us check by translating." aria-label="Nghe">' + SPK + '</button><div><div class="vex">Now let\'s check by translating.</div><small class="egvi">Bây giờ mình kiểm tra thêm bằng cách dịch.</small></div></div>' +
+      '<p class="lead">Có <b>6 câu</b>: chọn bản dịch đúng, xếp từ thành câu tiếng Anh, và gõ một câu. Các câu đều lấy từ bài đọc về phở em vừa học.</p><p class="sub">Làm sai thì có giải thích bên dưới và em được làm lại.</p>');
+    wireSay(el);
   }, need: function () { return ""; } });
-  itemScene(GROUPS[6], BM_ITEMS[0], 0, 2);
-
-  add({ step: 2, title: "Viết nguyên liệu", render: function (el) {
-    head(el, "Bánh mì · Bước 2", "Viết nguyên liệu làm bánh mì ✍️");
-    el.insertAdjacentHTML("beforeend",
-      '<p class="lead">Em viết <b>các nguyên liệu</b> của bánh mì bằng tiếng Anh (ít nhất <b>5 nguyên liệu</b>). Có vài món trong bảng <b>không</b> thuộc về bánh mì, em chọn cẩn thận nhé!</p>' +
-      '<p class="sub"><b>Không biết từ nào?</b> Bấm vào ô từ để nghe và xem nghĩa tiếng Việt, rồi bấm <b>＋ Thêm</b> để đưa vào danh sách.</p>' +
-      '<div class="bank2" id="bank2"></div><div class="glbox" id="ingbox" aria-live="polite"><span class="sub">👆 Bấm vào một ô từ.</span></div>' +
-      '<label for="ingtext" style="display:block;margin-top:12px"><b>Danh sách nguyên liệu của em</b></label><textarea class="field" id="ingtext" rows="4" placeholder="Ví dụ: baguette, pork, ..."></textarea>' +
-      '<p class="sub" id="ingcount"></p><div id="ingmsg" role="status"></div><div class="row-actions"><button type="button" class="btn primary" id="ingchk">Kiểm tra danh sách</button></div>');
-    var ta = $("#ingtext"); ta.value = S.ing;
-    function tally() {
-      var good = BANK.filter(function (b) { return b[5] && b[4].test(ta.value); }).length;
-      $("#ingcount").textContent = "Nguyên liệu đúng em đã viết: " + good + " (cần ít nhất 5)";
-      return good;
-    }
-    ta.addEventListener("input", function () { S.ing = ta.value; S.ingOk = false; tally(); });
-    BANK.forEach(function (b) {
-      var t = document.createElement("button"); t.type = "button"; t.className = "tile";
-      t.innerHTML = b[1] + " " + esc(b[0]); $("#bank2").appendChild(t);
-      t.addEventListener("click", function () {
-        var box = $("#ingbox");
-        box.innerHTML = '<button type="button" class="ico listen" aria-label="Nghe">' + SPK + '</button><div><b>' + esc(b[0]) + '</b> <span class="ipa">' + esc(b[2]) + '</span><br>' + esc(b[3]) + '<br><button type="button" class="btn quiet" id="addIng">＋ Thêm vào danh sách</button></div>';
-        box.querySelector(".listen").addEventListener("click", function () { sayText(b[0]); });
-        $("#addIng").addEventListener("click", function () {
-          if (!b[4].test(ta.value)) { ta.value = (ta.value.trim() ? ta.value.trim().replace(/,?$/, ",") + " " : "") + b[0]; S.ing = ta.value; S.ingOk = false; tally(); }
-        });
-        sayText(b[0]);
-      });
-    });
-    tally();
-    $("#ingchk").addEventListener("click", function () {
-      var good = tally(), bad = BANK.filter(function (b) { return !b[5] && b[4].test(ta.value); }).map(function (b) { return b[0]; });
-      var m = $("#ingmsg");
-      if (bad.length) { m.innerHTML = '<div class="note err"><b>' + esc(bad.join(", ")) + '</b> không dùng để làm bánh mì Việt Nam. Em xoá đi rồi kiểm tra lại nhé.</div>'; S.ingOk = false; }
-      else if (good < 5) { m.innerHTML = '<div class="note">Mới có ' + good + ' nguyên liệu đúng. Em thêm ít nhất ' + (5 - good) + ' nguyên liệu nữa nhé.</div>'; S.ingOk = false; }
-      else { m.innerHTML = '<div class="note ok">✅ Rất tốt! Em có ' + good + ' nguyên liệu đúng. Sang bước chuẩn bị nhé.</div>'; S.ingOk = true; }
-    });
-  }, need: function () { return S.ingOk ? "" : "Hãy bấm \"Kiểm tra danh sách\" khi em có ít nhất 5 nguyên liệu đúng."; } });
-
-  add({ step: 2, copy: true, title: "Công thức", render: function (el) {
-    head(el, "Bánh mì · Bước 3", "Công đoạn chuẩn bị 🥖");
-    el.insertAdjacentHTML("beforeend", '<div class="copybar">✍️ Em chép 6 bước này vào vở nhé</div><ol class="steps6">' +
-      BM_ITEMS[1].w.map(function (s) { return "<li>" + gl(s) + "</li>"; }).join("") + '</ol>' + glbox() +
-      '<div class="row-actions"><button type="button" class="btn listen" id="rdsay">' + SPK + ' Nghe cả công thức</button></div>');
-    $("#rdsay").addEventListener("click", function () { sayText(BM_ITEMS[1].w.join(" ")); });
-    wireGloss(el);
-  }, need: function () { return ""; } });
-  itemScene(GROUPS[6], BM_ITEMS[1], 1, 2);
-  itemScene(GROUPS[6], BM_ITEMS[2], 2, 2);
-  itemScene(GROUPS[6], BM_ITEMS[3], 3, 2);
+  TR_ITEMS.forEach(function (it, i) { itemScene(GROUPS[6], it, i, 2); });
 
   /* ===== Step 3: speaking ===== */
   add({ step: 3, title: "Khởi động nói", render: function (el) {
-    head(el, "Nói", "Giờ em nói về bánh mì nhé 🎙️");
-    el.insertAdjacentHTML("beforeend",
-      '<p class="lead">Có 3 câu. Hai câu đầu em nghe rồi đọc theo. Câu cuối em tự kể về bánh mì bằng lời của mình.</p>' +
-      '<div class="rules"><div class="rule"><b>Bước 1</b><span>Bấm nút loa để nghe.</span></div><div class="rule"><b>Bước 2</b><span>Bấm ghi âm và nói to.</span></div><div class="rule"><b>Bước 3</b><span>Nghe lại, rồi bấm Tiếp tục.</span></div></div>' +
-      '<p class="sub">Không sao nếu chưa hoàn hảo. Cô muốn nghe giọng của em.</p>');
+    head(el, "Nói", "Now it's your turn to speak 🎙️");
+    el.insertAdjacentHTML("beforeend", '<div class="egrow"><button type="button" class="ico listen eg-say" data-say="Now it is your turn to speak." aria-label="Nghe">' + SPK + '</button><div><div class="vex">Now it\'s your turn to speak.</div><small class="egvi">Đến lượt em nói rồi!</small></div></div>' +
+      '<p class="lead">Có 3 câu về món phở và món ăn nơi em sống. Hai câu đầu em nghe rồi đọc theo. Câu cuối em tự kể bằng lời của mình.</p>' +
+      '<div class="rules"><div class="rule"><b>Bước 1</b><span>Bấm nút loa để nghe.</span></div><div class="rule"><b>Bước 2</b><span>Bấm ghi âm và nói to.</span></div><div class="rule"><b>Bước 3</b><span>Nghe lại, rồi bấm Tiếp tục.</span></div></div><p class="sub">Không sao nếu chưa hoàn hảo. Cô muốn nghe giọng của em.</p>');
+    wireSay(el);
   }, need: function () { return ""; } });
 
   SPQ.forEach(function (q, i) {
@@ -801,11 +738,12 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
     head(el, "Nộp bài", "Em đã hoàn thành! Nộp bài cho cô nhé. 🎉");
     var tot = 0, all = 0; GROUPS.forEach(function (g) { tot += groupScore(g); all += g.items.length; });
     el.insertAdjacentHTML("beforeend", '<div class="sum"><div class="sumrow"><h4>Học sinh</h4><p id="sumName"></p></div>' +
-      '<div class="sumrow"><h4>Từ vựng, bài đọc, bánh mì</h4><p>Đúng ngay lần đầu: ' + tot + '/' + all + '</p></div>' +
-      '<div class="sumrow"><h4>Nói</h4><div id="sumSpeak"></div></div>' +
-      '<div class="sumrow"><h4>Nguyên liệu bánh mì</h4><p id="sumIng" style="white-space:pre-wrap"></p></div></div>' +
+      '<div class="sumrow"><h4>Từ vựng, bài đọc, dịch</h4><p>Đúng ngay lần đầu: ' + tot + '/' + all + '</p></div>' +
+      '<div class="sumrow"><h4>Ghi âm</h4><div id="sumSpeak"></div></div>' +
+      '</div>' +
       '<div class="row-actions"><button type="button" class="btn primary" id="subBtn">Nộp bài cho cô</button></div><div id="subMsg" role="status"></div>');
-    $("#sumName").textContent = S.name; $("#sumIng").textContent = S.ing;
+    $("#sumName").textContent = S.name;
+    VG.forEach(function (g, gi) { var R = VREC[gi]; if (!R.url) return; var d = document.createElement("div"), p = document.createElement("p"); p.textContent = "Từ vựng: " + g.name; d.appendChild(p); var a = document.createElement("audio"); a.controls = true; a.src = R.url; d.appendChild(a); $("#sumSpeak").appendChild(d); });
     SPQ.forEach(function (q, i) {
       var sp = S.speak[i], d = document.createElement("div");
       var p = document.createElement("p"); p.textContent = (i + 1) + ". " + q.q + (q.type === "free" ? " → " + sp.text : ""); d.appendChild(p);
@@ -854,14 +792,16 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
     if (S.submitted) return;
     btn.disabled = true;
     try {
-      for (var i = 0; i < SPQ.length; i++) {
-        var sp = S.speak[i], R = sp.rec;
+      var jobs = VREC.map(function (r, k) { return { rec: r, file: "vocab-" + (k + 1), label: "Từ vựng nhóm " + (k + 1), target: (VG[k].pairs ? VG[k].pairs.map(function (w) { return w[0] + " " + w[1]; }) : VG[k].words.map(function (w) { return w[0]; })).join(", "), text: "" }; })
+        .concat(SPQ.map(function (q, k) { return { rec: S.speak[k].rec, file: "speaking-" + (k + 1), label: "Speaking " + (k + 1), target: q.q, text: S.speak[k].text }; }));
+      for (var i = 0; i < jobs.length; i++) {
+        var jb = jobs[i], R = jb.rec;
         if (R.sent) continue;
-        msg.innerHTML = '<div class="note">Đang gửi bản ghi âm ' + (i + 1) + '/' + SPQ.length + '. Em đừng đóng trang nhé.</div>';
+        msg.innerHTML = '<div class="note">Đang gửi bản ghi âm ' + (i + 1) + '/' + jobs.length + '. Em đừng đóng trang nhé.</div>';
         if (!R.wav) { try { R.wav = await toWav(R.blob); } catch (e) { R.wav = R.blob; } }
         var type = R.wav.type || "audio/wav";
         var ext = type === "audio/wav" ? "wav" : (/mp4/.test(type) ? "m4a" : (/ogg/.test(type) ? "ogg" : "webm"));
-        var ok = await post({ type: "audio", name: S.name.trim(), lesson: LESSON, file: "speaking-" + (i + 1) + "." + ext, label: "Speaking " + (i + 1), score: null, dur: Math.round(R.dur), target: SPQ[i].q, transcript: sp.text, audio: await blobToB64(R.wav), mime: type });
+        var ok = await post({ type: "audio", name: S.name.trim(), lesson: LESSON, file: jb.file + "." + ext, label: jb.label, score: null, dur: Math.round(R.dur), target: jb.target, transcript: jb.text, audio: await blobToB64(R.wav), mime: type });
         if (!ok) throw new Error("audio");
         R.sent = true;
       }
@@ -876,9 +816,7 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
         });
       });
       SPQ.forEach(function (q, i) { details.push({ part: "Speaking", question: q.q, answer: S.speak[i].text, correct: "", result: "Đã ghi âm " + Math.round(S.speak[i].rec.dur) + " giây" }); });
-      details.push({ part: "Món ăn ở nơi em", question: DISH.q, answer: S.dish, correct: DISH.model, result: "" });
-      details.push({ part: "Nguyên liệu bánh mì", question: "Viết nguyên liệu làm bánh mì", answer: S.ing, correct: "baguette, pate, pork, cucumber, coriander, pickled vegetables, chilli…", result: "Đạt (≥5 nguyên liệu đúng)" });
-      var okSub = await post({ type: "submit", name: S.name.trim(), lesson: LESSON, summary: { recordings: SPQ.length, avg: null, full: null, writes: SPQ.length + " câu nói; viết nguyên liệu và câu về món ăn", quiz: tot + "/" + all }, details: details });
+      var okSub = await post({ type: "submit", name: S.name.trim(), lesson: LESSON, summary: { recordings: jobs.length, avg: null, full: null, writes: SPQ.length + " câu nói, " + VREC.length + " bản đọc từ vựng", quiz: tot + "/" + all }, details: details });
       if (!okSub) throw new Error("submit");
       S.submitted = true; markSubmitted();
     } catch (e) {
