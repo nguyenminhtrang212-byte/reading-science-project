@@ -3,140 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Past negatives: did not / was not / were not (A2)</title>
+<title>Past Simple practice: word order, did not / was not / were not</title>
 <style>
   :root{--bg:#f2f8f7;--ink:#1d2a2a;--accent:#0e7a70;--ok:#1e8e3e;--bad:#d93025;--blue:#1a56c4;--card:#fff;--soft:#e0f0ee}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   main{max-width:920px;margin:0 auto;padding:20px 16px 80px}
-  h1{font-size:1.7rem;margin:.1em 0}
-  h2{color:var(--accent);font-size:1.3rem;margin:2em 0 .4em}
-  h3{font-size:1.05rem;margin:1.2em 0 .3em}
-  .sub{color:#5a6a6a;margin:0 0 .8em}
+  h1{font-size:1.6rem;margin:.1em 0}
+  h2{color:var(--accent);font-size:1.3rem;margin:1.8em 0 .4em}
   .card{background:var(--card);border-radius:14px;padding:14px 18px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
   .hero{background:linear-gradient(135deg,#0e7a70,#2a9d8f);color:#fff;border-radius:16px;padding:18px 22px}
   .hero p{margin:.3em 0}
   .tag{display:inline-block;background:var(--soft);color:var(--accent);border-radius:6px;padding:0 8px;font-size:.8rem;margin-left:6px;font-weight:500}
   .vi{color:var(--blue);font-weight:500;font-size:.95rem}
-  .mini{font:inherit;font-size:.85rem;border:2px solid #bfe0dc;background:#fff;border-radius:8px;padding:2px 10px;cursor:pointer;white-space:nowrap}
+  .mini{font:inherit;font-size:.9rem;border:2px solid #bfe0dc;background:#fff;border-radius:8px;padding:2px 10px;cursor:pointer;white-space:nowrap}
   .mini:hover{border-color:var(--accent)}
   button.btn{font:inherit;font-weight:600;padding:10px 20px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
   button.btn.alt{background:#fff;color:var(--accent);border:2px solid var(--accent)}
-  .neg{color:var(--accent);font-weight:700}
-  table{border-collapse:collapse;width:100%}
-  td,th{border-bottom:1px solid #e3ecec;padding:7px 8px;text-align:left;vertical-align:top}
-  th{background:var(--soft)}
-  .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-  .flow .box{border:3px solid var(--accent);border-radius:14px;padding:12px 14px;background:#fff}
-  .flow .box.b2{border-color:#c2570c}
-  .flow .box .t{font-weight:800;font-size:1.1rem}
-  .rule{border-left:5px solid var(--accent);padding-left:12px;margin:10px 0}
-  .warn{border-left:5px solid #c2570c;background:#fff6ec;border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 0}
   .ex-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid #eef3f3}
   .ex-row .l{min-width:260px;font-weight:600;flex:1}
-  input[type=text],textarea{font:inherit;padding:6px 10px;border:2px solid #dce5e5;border-radius:10px}
-  input[type=text]{width:210px}
-  textarea{width:100%}
+  input[type=text]{font:inherit;padding:6px 10px;border:2px solid #dce5e5;border-radius:10px;width:200px}
   input.ok,select.ok{border-color:var(--ok);background:#e6f4ea}
   input.bad,select.bad{border-color:var(--bad);background:#fce8e6}
   select{font:inherit;padding:5px 8px;border-radius:8px;border:2px solid #dce5e5}
-  .opts{display:flex;flex-direction:column;gap:8px}
-  .opts label{border:2px solid #dce5e5;border-radius:10px;padding:5px 14px;cursor:pointer;background:#fafcfc}
-  .opts label.ok{border-color:var(--ok);background:#e6f4ea}
-  .opts label.bad{border-color:var(--bad);background:#fce8e6}
   .ans{color:var(--ok);font-size:.9rem;font-weight:600}
-  .bank{background:var(--soft);border-radius:10px;padding:8px 12px;margin:6px 0;font-weight:600}
-  .fb{margin-top:6px;font-size:.95rem}.fb.ok{color:var(--ok)}.fb.hint{color:#555}
-  #score{font-size:1.3rem;font-weight:800;margin-left:10px}
   .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0}
+  #score{font-size:1.3rem;font-weight:800;margin-left:10px}
+  .fb.ok{color:var(--ok);font-weight:600}
+  /* sentence ordering */
+  .ord{padding:10px 0;border-bottom:1px solid #eef3f3}
+  .ord .q{font-weight:600;margin-bottom:6px}
+  .built{min-height:50px;border:2px dashed #bfe0dc;border-radius:10px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fafefd}
+  .built.ok{border-color:var(--ok);background:#e6f4ea;border-style:solid}
+  .built.bad{border-color:var(--bad);background:#fce8e6;border-style:solid}
+  .pool{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .w{font:inherit;border:2px solid #bfe0dc;background:#fff;border-radius:20px;padding:3px 14px;cursor:pointer}
+  .w:hover{border-color:var(--accent)}
+  .w.used{opacity:.25;pointer-events:none}
+  .built .w{background:var(--soft)}
   @media print{.mini,.btn{display:none}}
 </style>
 </head>
 <body>
 <main>
   <div class="hero">
-    <h1>🚫 Past Negatives: did not · was not · were not</h1>
-    <p>Khi nào dùng <b>did not</b>, khi nào dùng <b>was not / were not</b> · Level A2</p>
-    <p style="font-size:.95rem">Part 1 Quy tắc · Part 2 Ví dụ · Part 3 Lỗi hay gặp · Part 4 Bài tập</p>
+    <h1>✏️ Past Simple · Practice</h1>
+    <p>Part 1 Sắp xếp câu (5) · Part 2 Chọn <i>did not / was not / were not</i> (10) · Part 3 Điền (10)</p>
   </div>
   <p><label>Your name / Tên: <input type="text" id="name" placeholder="Name…" style="width:260px"></label></p>
 
-  <!-- PART 1 -->
-  <h2>Part 1 · Chọn dạng phủ định nào? <span class="tag">quy tắc</span></h2>
-  <p class="sub">Hỏi một câu duy nhất: <b>trong câu khẳng định, động từ chính là <u>to be</u> (was/were) hay là động từ thường?</b></p>
-  <div class="flow">
-    <div class="box">
-      <div class="t">① Có was / were → <span class="neg">was not / were not</span></div>
-      <p style="margin:.3em 0">Dùng khi câu khẳng định có <b>was</b> hoặc <b>were</b> (quá khứ của am/is/are). Chỉ thêm <b>not</b>, <b>không dùng did</b>.</p>
-      <p style="margin:.3em 0"><b>I / he / she / it</b> + <b>was not</b> (wasn't)<br><b>you / we / they</b> + <b>were not</b> (weren't)</p>
-      <div class="vi">She was tired. → She <span class="neg">was not</span> tired.</div>
-    </div>
-    <div class="box b2">
-      <div class="t">② Động từ thường → <span class="neg">did not + V (nguyên mẫu)</span></div>
-      <p style="margin:.3em 0">Dùng cho mọi động từ khác (go, play, eat, watch…). <b>did not</b> dùng cho <b>mọi chủ ngữ</b>. Sau did not, động từ <b>trở về nguyên mẫu</b>.</p>
-      <div class="vi">She went home. → She <span class="neg">did not go</span> home.</div>
-    </div>
-  </div>
+  <h2>Part 1 · Sắp xếp các từ thành câu đúng <span class="tag">bấm từ theo thứ tự</span></h2>
+  <p class="vi">Bấm từng từ để xếp vào khung. Bấm từ trong khung để bỏ ra. Chữ cái đầu viết hoa là từ đầu câu.</p>
+  <div class="card" id="ord"></div>
 
-  <div class="card">
-    <b>Bảng tóm tắt</b>
-    <table>
-      <tr><th>Khẳng định</th><th>Phủ định</th><th>Viết tắt</th></tr>
-      <tr><td>I / he / she / it <b>was</b> …</td><td>I / he / she / it <span class="neg">was not</span> …</td><td>wasn't</td></tr>
-      <tr><td>you / we / they <b>were</b> …</td><td>you / we / they <span class="neg">were not</span> …</td><td>weren't</td></tr>
-      <tr><td>S + V2 / V-ed (go → went, play → played)</td><td>S + <span class="neg">did not</span> + V1</td><td>didn't</td></tr>
-    </table>
-  </div>
-
-  <div class="warn">⚠ <b>Mẹo nhớ:</b> trong một câu phủ định chỉ có <b>một</b> dấu hiệu quá khứ. Hoặc là <b>did not</b> (rồi động từ nguyên mẫu), hoặc là <b>was/were not</b>. <b>Không bao giờ</b> viết <i>did not was</i> hay <i>did not went</i>.</div>
-
-  <!-- PART 2 -->
-  <h2>Part 2 · Nghe và so sánh <span class="tag">bấm 🔊 để nghe</span></h2>
-  <div class="card" id="exs"></div>
-
-  <!-- PART 3 -->
-  <h2>Part 3 · Lỗi học sinh Việt Nam hay mắc <span class="tag">đừng mắc nhé</span></h2>
-  <div class="card">
-    <table>
-      <tr><th>Sai ❌</th><th>Đúng ✅</th><th>Vì sao</th></tr>
-      <tr><td>She didn't <b>went</b> home.</td><td>She didn't <b>go</b> home.</td><td>Sau did not dùng nguyên mẫu</td></tr>
-      <tr><td>I didn't <b>was</b> late.</td><td>I <b>wasn't</b> late.</td><td>Câu có was/were thì không dùng did</td></tr>
-      <tr><td>They <b>didn't</b> at home.</td><td>They <b>weren't</b> at home.</td><td>to be không đi với did</td></tr>
-      <tr><td>He <b>not</b> came yesterday.</td><td>He <b>did not</b> come yesterday.</td><td>Không thể chỉ đặt not trước động từ thường</td></tr>
-      <tr><td>We <b>wasn't</b> tired.</td><td>We <b>weren't</b> tired.</td><td>we đi với were</td></tr>
-    </table>
-  </div>
-
-  <!-- PART 4 -->
-  <h2>Part 4 · Practice <span class="tag">bài tập</span></h2>
-
-  <h3>Exercise 1 · Chọn <i>was not</i>, <i>were not</i> hoặc <i>did not</i></h3>
+  <h2>Part 2 · Chọn <i>did not</i>, <i>was not</i> hoặc <i>were not</i> <span class="tag">10 câu</span></h2>
   <div class="card" id="ex1"></div>
 
-  <h3>Exercise 2 · Viết dạng phủ định đầy đủ <span class="tag">gõ 2–3 từ</span></h3>
-  <div class="bank">Ví dụ: She ___ (go) to school. → did not go (hoặc didn't go)</div>
+  <h2>Part 3 · Điền dạng phủ định của động từ trong ngoặc <span class="tag">10 câu</span></h2>
+  <p class="vi">Gõ cả cụm, ví dụ: <b>did not go</b> hoặc <b>didn't go</b>, <b>was not</b>, <b>weren't</b>.</p>
   <div class="card" id="ex2"></div>
-
-  <h3>Exercise 3 · Chọn câu đúng</h3>
-  <div id="ex3"></div>
-
-  <h3>Exercise 4 · Viết lại thành câu phủ định <span class="tag">gõ cả câu</span></h3>
-  <div class="card" id="ex4"></div>
 
   <div class="bar">
     <button class="btn" id="check">Check answers</button>
     <button class="btn alt" id="reset">Làm lại</button>
     <span id="score"></span>
   </div>
-
-  <h3>Exercise 5 · Write about yesterday <span class="tag">viết 5 câu phủ định</span></h3>
-  <div class="card">
-    <div style="font-weight:600;margin-bottom:6px">Viết 5 câu về những việc bạn <b>không</b> làm hoặc những điều <b>không</b> như vậy hôm qua. Dùng ít nhất <b>1 câu với did not</b> và <b>1 câu với was not / were not</b>.</div>
-    <textarea id="writing" rows="6" placeholder="Yesterday I didn't go to school. I wasn't tired. …"></textarea>
-    <div style="margin-top:6px"><button class="mini" id="analyze">Kiểm tra bài viết</button></div>
-    <div class="fb" id="wfb"></div>
-  </div>
-
   <div class="bar">
     <button class="btn" id="copy">📋 Copy results (gửi cho cô)</button>
     <button class="btn alt" id="print">🖨 Print / Save PDF</button>
@@ -146,27 +77,38 @@
 
 <script>
 const $=id=>document.getElementById(id);
-function speak(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u);}
-const hl=s=>s.replace(/\b(did not|didn't|was not|wasn't|were not|weren't)\b/gi,'<span class="neg">$1</span>');
 const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/didn't/g,'did not').replace(/wasn't/g,'was not').replace(/weren't/g,'were not').replace(/[.!?]+$/,'').replace(/\s+/g,' ').trim();
 
-/* ---------- Part 2 ---------- */
-const pairs=[
- ['I was at home.','I was not at home.','Tôi (không) ở nhà.'],
- ['They were late.','They were not late.','Họ (không) đến muộn.'],
- ['She wasn\'t hungry.','She wasn\'t hungry.',null],
- ['We played football.','We did not play football.','Tụi mình (không) đá bóng.'],
- ['He watched TV.','He did not watch TV.','Anh ấy (không) xem TV.'],
- ['You ate breakfast.','You did not eat breakfast.','Bạn (không) ăn sáng.']
-].filter(p=>p[2]);
-pairs.forEach(([a,b,vi])=>{
-  const r=document.createElement('div');r.className='ex-row';
-  r.innerHTML='<span class="l">✅ '+a+'<br>🚫 '+hl(b)+'<br><span class="vi">'+vi+'</span></span><button class="mini">🔊</button>';
-  r.querySelector('.mini').onclick=()=>speak(a+' '+b);
-  $('exs').appendChild(r);
+/* ---------- Part 1: ordering ---------- */
+const ordData=[
+ ['Câu khẳng định (động từ thường)','She visited her grandmother last weekend.'],
+ ['Câu khẳng định (động từ be)','They were at the park yesterday.'],
+ ['Câu nghi vấn (động từ thường)','Did you watch the film last night?'],
+ ['Câu nghi vấn (động từ be)','Was he late for class this morning?'],
+ ['Câu khẳng định (động từ bất quy tắc)','We bought a new bike two days ago.']
+];
+const ords=[];
+function shuffle(a){const b=a.slice();do{for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}}while(b.join(' ')===a.join(' '));return b;}
+ordData.forEach(([type,sent],i)=>{
+  const words=sent.split(' ');
+  const d=document.createElement('div');d.className='ord';
+  d.innerHTML='<div class="q">'+(i+1)+'. <span class="tag" style="margin-left:0">'+type+'</span></div><div class="built"></div><div class="pool"></div><div class="ans"></div>';
+  const built=d.querySelector('.built'),pool=d.querySelector('.pool');
+  const state={el:d,built,sent,order:[]};
+  shuffle(words).forEach((w,k)=>{
+    const b=document.createElement('button');b.className='w';b.textContent=w;b.dataset.k=k;
+    b.onclick=()=>{
+      b.classList.add('used');
+      const c=document.createElement('button');c.className='w';c.textContent=w;
+      c.onclick=()=>{c.remove();b.classList.remove('used');built.className='built';d.querySelector('.ans').textContent='';};
+      built.appendChild(c);built.className='built';
+    };
+    pool.appendChild(b);
+  });
+  $('ord').appendChild(d);ords.push(state);
 });
 
-/* ---------- Exercises ---------- */
+/* ---------- Part 2 ---------- */
 const ex1=[
  ['I ___ at home last night.','was not','(I was at home)'],
  ['They ___ play football yesterday.','did not','(They played football)'],
@@ -179,6 +121,15 @@ const ex1=[
  ['It ___ cold last week.','was not','(It was cold)'],
  ['The students ___ do their homework.','did not','(They did their homework)']
 ];
+const sel1=[];
+ex1.forEach(([q,a,hint],i)=>{
+  const r=document.createElement('div');r.className='ex-row';
+  const parts=q.split('___');
+  r.innerHTML='<span class="l">'+(i+1)+'. '+parts[0]+'<select><option value="">–</option><option>was not</option><option>were not</option><option>did not</option></select>'+parts[1]+' <span class="vi">'+hint+'</span></span><span class="ans"></span>';
+  $('ex1').appendChild(r);sel1.push({el:r.querySelector('select'),a,ans:r.querySelector('.ans')});
+});
+
+/* ---------- Part 3 ---------- */
 const ex2=[
  ['I ___ (go) to school yesterday.','did not go'],
  ['She ___ (be) at the party.','was not'],
@@ -187,79 +138,46 @@ const ex2=[
  ['He ___ (buy) a new phone.','did not buy'],
  ['You ___ (do) anything wrong.','did not do'],
  ['The weather ___ (be) good.','was not'],
- ['My friends ___ (come) to my party.','did not come']
+ ['My friends ___ (come) to my party.','did not come'],
+ ['My brother ___ (eat) any breakfast.','did not eat'],
+ ['The students ___ (be) in the classroom.','were not']
 ];
-const ex3=[
- [['She didn\'t went to school.','She didn\'t go to school.','She not went to school.'],1],
- [['They weren\'t at home.','They didn\'t at home.','They didn\'t were at home.'],0],
- [['I didn\'t was late.','I wasn\'t late.','I didn\'t late.'],1],
- [['He didn\'t eats breakfast.','He doesn\'t ate breakfast.','He didn\'t eat breakfast.'],2],
- [['We wasn\'t tired.','We weren\'t tired.','We didn\'t tired.'],1],
- [['The film wasn\'t interesting.','The film didn\'t interesting.','The film didn\'t was interesting.'],0]
-];
-const ex4=[
- ['I was hungry.','i was not hungry'],
- ['She visited her aunt.','she did not visit her aunt'],
- ['They were in Hue.','they were not in hue'],
- ['We played chess.','we did not play chess'],
- ['He bought a bike.','he did not buy a bike'],
- ['You were angry.','you were not angry']
-];
-
-const sel1=[],in2=[],in4=[],mcs=[];
-ex1.forEach(([q,a,hint],i)=>{
-  const r=document.createElement('div');r.className='ex-row';
-  const parts=q.split('___');
-  r.innerHTML='<span class="l">'+(i+1)+'. '+parts[0]+'<select><option value="">–</option><option>was not</option><option>were not</option><option>did not</option></select>'+parts[1]+' <span class="vi">'+hint+'</span></span><span class="ans"></span>';
-  $('ex1').appendChild(r);sel1.push({el:r.querySelector('select'),a,ans:r.querySelector('.ans')});
-});
+const in2=[];
 ex2.forEach(([q,a],i)=>{
   const r=document.createElement('div');r.className='ex-row';
   const parts=q.split('___');
   r.innerHTML='<span class="l">'+(i+1)+'. '+parts[0]+'<input type="text" autocomplete="off" autocapitalize="off">'+parts[1]+'</span><span class="ans"></span>';
   $('ex2').appendChild(r);in2.push({el:r.querySelector('input'),a,ans:r.querySelector('.ans')});
 });
-ex3.forEach(([o,a],i)=>{
-  const d=document.createElement('div');d.className='card';
-  d.innerHTML='<div style="font-weight:600;margin-bottom:6px">'+(i+1)+'. Câu nào đúng?</div><div class="opts">'+o.map((x,j)=>'<label><input type="radio" name="e3_'+i+'" value="'+j+'"> '+x+'</label>').join('')+'</div>';
-  $('ex3').appendChild(d);mcs.push({el:d,a});
-});
-ex4.forEach(([q,a],i)=>{
-  const r=document.createElement('div');r.className='ex-row';
-  r.innerHTML='<span class="l">'+(i+1)+'. '+q+' →</span><input type="text" style="width:300px" autocomplete="off" autocapitalize="off"><span class="ans"></span>';
-  $('ex4').appendChild(r);in4.push({el:r.querySelector('input'),a,ans:r.querySelector('.ans')});
-});
 
+/* ---------- Check / reset ---------- */
 $('check').onclick=()=>{
   let s=0,total=0;
+  ords.forEach(o=>{
+    total++;
+    const got=[...o.built.querySelectorAll('.w')].map(x=>x.textContent).join(' ');
+    const ok=got===o.sent;
+    o.built.className='built '+(ok?'ok':'bad');
+    o.el.querySelector('.ans').textContent=ok?'✓':'→ '+o.sent;
+    if(ok)s++;
+  });
   sel1.forEach(x=>{total++;const ok=x.el.value===x.a;x.el.className=ok?'ok':'bad';x.ans.textContent=ok?'✓':'→ '+x.a;if(ok)s++;});
   in2.forEach(x=>{total++;const ok=norm(x.el.value)===x.a;x.el.className=ok?'ok':'bad';x.ans.textContent=ok?'✓':'→ '+x.a;if(ok)s++;});
-  mcs.forEach(m=>{total++;const labels=m.el.querySelectorAll('label');const sel=m.el.querySelector('input:checked');
-    labels.forEach(l=>l.className='');labels[m.a].classList.add('ok');
-    if(sel&&+sel.value===m.a)s++;else if(sel)labels[+sel.value].classList.add('bad');});
-  in4.forEach(x=>{total++;const ok=norm(x.el.value)===x.a;x.el.className=ok?'ok':'bad';x.ans.textContent=ok?'✓':'→ '+x.a;if(ok)s++;});
   $('score').textContent='Score: '+s+' / '+total;
 };
 $('reset').onclick=()=>{
   document.querySelectorAll('main input[type=text]:not(#name)').forEach(i=>{i.value='';i.className=''});
-  document.querySelectorAll('input[type=radio]').forEach(i=>i.checked=false);
   document.querySelectorAll('select').forEach(s=>{s.value='';s.className=''});
-  document.querySelectorAll('.opts label').forEach(l=>l.className='');
-  document.querySelectorAll('.ans').forEach(a=>a.textContent='');
+  document.querySelectorAll('.ord').forEach(d=>{
+    d.querySelector('.built').innerHTML='';d.querySelector('.built').className='built';
+    d.querySelectorAll('.pool .w').forEach(w=>w.classList.remove('used'));
+    d.querySelector('.ans').textContent='';
+  });
+  document.querySelectorAll('.ex-row .ans').forEach(a=>a.textContent='');
   $('score').textContent='';
 };
-$('analyze').onclick=()=>{
-  const t=$('writing').value;
-  const sentences=t.split(/[.!?]+/).filter(x=>x.trim()).length;
-  const did=(t.match(/\bdid not\b|\bdidn['’]t\b/gi)||[]).length;
-  const be=(t.match(/\bwas not\b|\bwere not\b|\bwasn['’]t\b|\bweren['’]t\b/gi)||[]).length;
-  const bad=/\b(did not|didn['’]t)\s+(was|were|went|ate|saw|had|came|bought|did|made|took|wrote)\b/i.test(t);
-  const ok=sentences>=5&&did>=1&&be>=1&&!bad;
-  const f=$('wfb');f.className='fb '+(ok?'ok':'hint');
-  f.textContent='Sentences: '+sentences+'/5 · did not: '+did+'/1 · was/were not: '+be+'/1'+(bad?' · ⚠ Sau did not phải dùng động từ nguyên mẫu (go, eat, see…)':'')+(ok?' ✓ Great!':' – thử thêm nhé!');
-};
 $('copy').onclick=async()=>{
-  const t='Name: '+($('name').value||'—')+'\nLesson: Past negatives – did not / was not / were not\nScore (Ex1–4): '+($('score').textContent||'not checked yet')+'\n\nExercise 5:\n'+($('writing').value||'—')+'\n\n'+($('wfb').textContent||'');
+  const t='Name: '+($('name').value||'—')+'\nLesson: Past Simple practice (word order, did not / was not / were not)\nScore: '+($('score').textContent||'not checked yet');
   try{await navigator.clipboard.writeText(t);}catch(e){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();}
   $('copied').textContent='✓ Copied! Paste it to your teacher.';
 };
