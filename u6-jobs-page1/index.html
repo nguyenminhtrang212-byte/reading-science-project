@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 6 · What a great job! · Trang 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Guided lesson: one card at a time. Orange + blue palette. Orange = listening / Vietnamese / highlights. Blue = actions and progress. */
+:root {
+  --bg: #f3f7fd;
+  --surface: #ffffff;
+  --ink: #14233a;
+  --muted: #56667c;
+  --line: #d6e0ee;
+  --blue: #1d5fd1;
+  --blue-ink: #ffffff;
+  --blue-soft: #e4edfc;
+  --orange: #f08a24;
+  --orange-ink: #2b1400;
+  --orange-text: #a84a0a;
+  --orange-soft: #fff0e2;
+  --orange-line: #f2c9a3;
+  --good: #11713b;
+  --bad: #b3261e;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1626; --surface: #152238; --ink: #e8eef8; --muted: #9fb2cc; --line: #2a3b57;
+    --blue: #7aa7ff; --blue-ink: #06143a; --blue-soft: #1c2f55;
+    --orange: #ffa45c; --orange-ink: #3a1a00; --orange-text: #ffb982; --orange-soft: #3a2412; --orange-line: #6b4421;
+    --good: #6fe0a0; --bad: #ff8a80; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.6; padding-bottom: 140px; }
+button, input, select { font: inherit; color: inherit; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
+.band { height: 8px; background: linear-gradient(90deg, var(--orange), var(--blue)); }
+
+header.top { padding: 16px 0 8px; }
+.kicker-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.kicker { font-size: 13px; font-weight: 600; color: var(--orange-text); background: var(--orange-soft); border: 1px solid var(--orange-line); border-radius: 999px; padding: 2px 12px; }
+.voice { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.voice select { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 10px; min-height: 40px; max-width: 230px; font-size: 14px; }
+h1 { font-family: var(--font-display); font-size: clamp(26px, 5vw, 38px); line-height: 1.1; margin: 8px 0 12px; text-wrap: balance; }
+h1 span { color: var(--blue); }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; font-size: 14px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; min-height: 38px; }
+.chip .n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--line); font-size: 12px; font-weight: 600; }
+.chip.cur { border-color: var(--blue); color: var(--blue); font-weight: 600; background: var(--blue-soft); }
+.chip.cur .n { background: var(--blue); color: var(--blue-ink); }
+.chip.done .n { background: var(--orange); color: var(--orange-ink); }
+.chip:disabled { opacity: .5; cursor: not-allowed; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); padding: 9px 16px; border-radius: 10px; cursor: pointer; font-size: 15px; font-weight: 500; min-height: 44px; }
+.btn:hover:not(:disabled) { border-color: var(--blue); }
+.btn:focus-visible, .ico:focus-visible, .opt:focus-visible, select:focus-visible, input:focus-visible, .chip:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.btn.primary { background: var(--blue); color: var(--blue-ink); border-color: var(--blue); }
+.btn.orange { background: var(--orange); color: var(--orange-ink); border-color: var(--orange); font-weight: 600; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn svg, .ico svg { width: 20px; height: 20px; flex: none; }
+.ico { border: 1px solid var(--orange-line); background: var(--orange-soft); color: var(--orange-text); width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; flex: none; }
+.ico:hover { background: var(--orange); color: var(--orange-ink); border-color: var(--orange); }
+.ico.big { width: 56px; height: 56px; border-radius: 16px; }
+.ico.big svg { width: 26px; height: 26px; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+
+.stage { max-width: 760px; margin: 12px auto 0; padding: 0 16px; }
+.scene { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 26px 24px 22px; overflow: hidden; animation: rise .25s ease both; }
+.scene::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, var(--orange), var(--blue)); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.s-kicker { font-size: 12px; font-weight: 600; color: var(--orange-text); text-transform: uppercase; letter-spacing: .07em; }
+.scene h2 { font-family: var(--font-display); font-size: clamp(24px, 4.5vw, 32px); line-height: 1.15; margin: 4px 0 10px; text-wrap: balance; }
+.lead { font-size: 19px; margin: 0 0 8px; }
+.vi { color: var(--muted); font-size: 16px; margin: 0 0 12px; }
+.sub { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+.note { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 15px; }
+.field { width: 100%; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 10px 12px; line-height: 1.5; }
+
+.road { display: grid; gap: 8px; margin: 16px 0 0; }
+.road div { display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 15px; }
+.road b { color: var(--blue); }
+.road div:nth-child(even) b { color: var(--orange-text); }
+
+.dots { display: flex; gap: 4px; margin: 6px 0 12px; flex-wrap: wrap; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.dots i.cur { background: var(--blue); outline: 2px solid var(--blue-soft); }
+.dots i.ok { background: var(--good); }
+.dots i.no { background: var(--bad); }
+.part { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 10px; background: var(--blue-soft); color: var(--blue); margin-left: 6px; text-transform: none; letter-spacing: 0; }
+.instr { font-weight: 500; margin: 0 0 4px; }
+
+.bigword { font-family: var(--font-display); font-size: clamp(34px, 8vw, 52px); font-weight: 700; line-height: 1.1; margin: 4px 0 2px; color: var(--blue); }
+.bigvi { font-family: var(--font-display); font-size: clamp(30px, 7vw, 44px); font-weight: 700; line-height: 1.15; margin: 4px 0 2px; color: var(--orange-text); }
+.ipa { color: var(--muted); font-size: 18px; }
+.wordline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0 12px; }
+
+.opts { display: grid; gap: 8px; margin: 12px 0; }
+.orow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; }
+.orow.nospk { grid-template-columns: 1fr; }
+.opt { text-align: left; border: 2px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 14px; cursor: pointer; font-size: 18px; min-height: 52px; display: block; width: 100%; }
+.opt .let { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); font-size: 13px; font-weight: 600; margin-right: 10px; vertical-align: middle; }
+.opt small { display: block; color: var(--muted); font-size: 14px; margin: 2px 0 0 36px; }
+.opt:hover:not(:disabled) { border-color: var(--blue); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+.opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.orow .ico { height: auto; min-height: 52px; }
+
+.wordbox { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; border: 2px dashed var(--orange-line); background: var(--orange-soft); border-radius: 14px; margin: 10px 0 12px; }
+.wordbox span { background: var(--surface); border: 1px solid var(--orange-line); border-radius: 999px; padding: 2px 12px; font-size: 16px; }
+.try { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.try .field { flex: 1; min-width: 200px; font-size: 22px; }
+
+.bubble { border: 2px solid var(--blue-soft); background: var(--blue-soft); border-radius: 18px 18px 18px 4px; padding: 14px 16px; font-size: 20px; line-height: 1.6; margin: 8px 0; }
+.bubble .who { display: block; font-size: 13px; font-weight: 600; color: var(--blue); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+.bubble .bvi { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--orange-line); color: var(--orange-text); font-size: 16px; }
+
+.fb { margin-top: 10px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); font-size: 16px; }
+.fb p { margin: 0 0 4px; }
+.fb p:last-child { margin: 0; }
+.fb.ok { border-color: var(--good); }
+.fb.no { border-color: var(--bad); }
+.fb.try { border-color: var(--orange); background: var(--orange-soft); }
+.fbmsg { font-weight: 600; }
+.fb.ok .fbmsg { color: var(--good); }
+.fb.no .fbmsg { color: var(--bad); }
+
+.score { font-family: var(--font-display); font-size: 52px; font-weight: 700; line-height: 1; margin: 4px 0 8px; color: var(--blue); }
+.score small { font-size: 22px; color: var(--muted); }
+.secs { display: grid; gap: 8px; margin: 12px 0; }
+.sec { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; align-items: center; }
+.sec b { color: var(--blue); }
+.sec:nth-child(2) b { color: var(--orange-text); }
+.bar { grid-column: 1 / -1; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--orange), var(--blue)); }
+.review { display: grid; gap: 6px; margin-top: 8px; }
+.ritem { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.ritem .ipa { font-size: 15px; }
+.ritem .rvi { color: var(--orange-text); font-size: 15px; }
+.ritem .ico { width: 40px; height: 40px; }
+
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line); padding: 10px 0 12px; }
+.dock .wrap { display: grid; gap: 10px; }
+.timeline { display: flex; gap: 4px; }
+.timeline i { flex: 1; height: 7px; border-radius: 4px; background: var(--line); }
+.timeline i.done { background: var(--orange); cursor: pointer; }
+.timeline i.cur { background: var(--blue); }
+.dock-row { display: flex; align-items: center; gap: 10px; }
+.dock-row .msg { flex: 1; color: var(--muted); font-size: 14px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 520px) { .scene { padding: 22px 16px 18px; } .opt { font-size: 17px; } }
+@media (prefers-reduced-motion: reduce) { .scene { animation: none; } }
+</style>
+</head>
+<body>
+<div class="band"></div>
+<header class="top"><div class="wrap">
+  <div class="kicker-row">
+    <span class="kicker">Unit 6 · What a great job! · Trang 1</span>
+    <label class="voice">Giọng đọc <select id="voiceSel" aria-label="Chọn giọng đọc tiếng Anh"></select></label>
+  </div>
+  <h1>Let’s talk about <span>jobs</span>!</h1>
+  <nav class="steps" id="steps" aria-label="Các bước của bài"></nav>
+</div></header>
+
+<main class="stage" id="stage" aria-live="polite"></main>
+
+<div class="dock"><div class="wrap">
+  <div class="timeline" id="timeline" aria-hidden="true"></div>
+  <div class="dock-row">
+    <button type="button" class="btn" id="back">← Quay lại</button>
+    <span class="msg" id="msg"></span>
+    <button type="button" class="btn primary" id="next">Tiếp tục →</button>
+  </div>
+</div></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Data ---------- */
+  var JOBS = [
+    { en: "actor", ipa: "/ˈæktə/", vi: "diễn viên" },
+    { en: "artist", ipa: "/ˈɑːtɪst/", vi: "họa sĩ, nghệ sĩ" },
+    { en: "cook", ipa: "/kʊk/", vi: "đầu bếp" },
+    { en: "dentist", ipa: "/ˈdentɪst/", vi: "nha sĩ" },
+    { en: "engineer", ipa: "/ˌendʒɪˈnɪə/", vi: "kỹ sư" },
+    { en: "factory worker", ipa: "/ˈfæktəri wɜːkə/", vi: "công nhân nhà máy" },
+    { en: "farmer", ipa: "/ˈfɑːmə/", vi: "nông dân" },
+    { en: "manager", ipa: "/ˈmænɪdʒə/", vi: "quản lý" },
+    { en: "mechanic", ipa: "/mɪˈkænɪk/", vi: "thợ máy" },
+    { en: "model", ipa: "/ˈmɒdəl/", vi: "người mẫu" },
+    { en: "nurse", ipa: "/nɜːs/", vi: "y tá" },
+    { en: "photographer", ipa: "/fəˈtɒɡrəfə/", vi: "nhiếp ảnh gia" },
+    { en: "pilot", ipa: "/ˈpaɪlət/", vi: "phi công" },
+    { en: "police officer", ipa: "/pəˈliːs ˈɒfɪsə/", vi: "cảnh sát" },
+    { en: "shop assistant", ipa: "/ʃɒp əˈsɪstənt/", vi: "nhân viên bán hàng" },
+    { en: "sports coach", ipa: "/spɔːts kəʊtʃ/", vi: "huấn luyện viên thể thao" }
+  ];
+  function jobBy(en) { for (var i = 0; i < JOBS.length; i++) if (JOBS[i].en === en) return JOBS[i]; return null; }
+
+  /* Mục 2: 3 things the job does + 1 thing it does NOT do (ok:false). Verb phrases, so "doesn't + phrase" works. */
+  var ODD = [
+    { job: "nurse", items: [
+      { en: "look after sick people", vi: "chăm sóc người bệnh", ok: true },
+      { en: "work in a hospital", vi: "làm việc ở bệnh viện", ok: true },
+      { en: "help doctors", vi: "giúp bác sĩ", ok: true },
+      { en: "fix cars", vi: "sửa xe ô tô", ok: false }] },
+    { job: "pilot", items: [
+      { en: "fly a plane", vi: "lái máy bay", ok: true },
+      { en: "work at an airport", vi: "làm việc ở sân bay", ok: true },
+      { en: "travel to different countries", vi: "đi đến nhiều nước khác nhau", ok: true },
+      { en: "grow vegetables", vi: "trồng rau", ok: false }] },
+    { job: "farmer", items: [
+      { en: "grow vegetables", vi: "trồng rau", ok: true },
+      { en: "look after animals", vi: "chăm sóc động vật", ok: true },
+      { en: "work outside", vi: "làm việc ngoài trời", ok: true },
+      { en: "check people’s teeth", vi: "khám răng cho mọi người", ok: false }] },
+    { job: "mechanic", items: [
+      { en: "fix cars", vi: "sửa xe ô tô", ok: true },
+      { en: "use tools", vi: "dùng dụng cụ", ok: true },
+      { en: "work in a garage", vi: "làm việc trong gara", ok: true },
+      { en: "cook food for customers", vi: "nấu ăn cho khách", ok: false }] },
+    { job: "dentist", items: [
+      { en: "check people’s teeth", vi: "khám răng cho mọi người", ok: true },
+      { en: "clean teeth", vi: "làm sạch răng", ok: true },
+      { en: "talk to patients", vi: "nói chuyện với bệnh nhân", ok: true },
+      { en: "build bridges", vi: "xây cầu", ok: false }] },
+    { job: "photographer", items: [
+      { en: "take photos", vi: "chụp ảnh", ok: true },
+      { en: "use a camera", vi: "dùng máy ảnh", ok: true },
+      { en: "work at weddings", vi: "làm việc ở đám cưới", ok: true },
+      { en: "cut people’s hair", vi: "cắt tóc cho mọi người", ok: false }] },
+    { job: "cook", items: [
+      { en: "make food", vi: "nấu đồ ăn", ok: true },
+      { en: "work in a kitchen", vi: "làm việc trong bếp", ok: true },
+      { en: "use ingredients", vi: "dùng nguyên liệu", ok: true },
+      { en: "fly a helicopter", vi: "lái trực thăng", ok: false }] },
+    { job: "shop assistant", items: [
+      { en: "help customers", vi: "giúp khách hàng", ok: true },
+      { en: "sell things", vi: "bán đồ", ok: true },
+      { en: "work in a shop", vi: "làm việc trong cửa hàng", ok: true },
+      { en: "operate on patients", vi: "phẫu thuật cho bệnh nhân", ok: false }] }
+  ];
+
+  /* Mục 3: five people describe their job. */
+  var WHO = [
+    { name: "Tom", job: "police officer",
+      text: "I wear a uniform and I work in the street. I help people and I catch bad people.",
+      vi: "Mình mặc đồng phục và làm việc ngoài đường. Mình giúp mọi người và bắt kẻ xấu.",
+      others: ["nurse", "farmer", "manager"] },
+    { name: "Mia", job: "actor",
+      text: "I work in films and in the theatre. I learn lines and I act different people. Sometimes I am on TV.",
+      vi: "Mình làm việc trong phim và ở nhà hát. Mình học thoại và đóng nhiều nhân vật khác nhau. Đôi khi mình xuất hiện trên TV.",
+      others: ["artist", "model", "photographer"] },
+    { name: "Sam", job: "sports coach",
+      text: "I work at a sports club. I teach young people to play football and I help them to get fit.",
+      vi: "Mình làm việc ở một câu lạc bộ thể thao. Mình dạy các bạn trẻ chơi bóng đá và giúp họ có thể lực tốt.",
+      others: ["mechanic", "manager", "dentist"] },
+    { name: "Eva", job: "factory worker",
+      text: "I work in a big building where we make cars. I use machines all day and the work can be boring.",
+      vi: "Mình làm việc trong một tòa nhà lớn nơi chúng mình làm ô tô. Mình dùng máy móc cả ngày và công việc đôi khi chán.",
+      others: ["engineer", "shop assistant", "cook"] },
+    { name: "Ken", job: "engineer",
+      text: "I design bridges and machines. I use maths and computers, and I work with other engineers.",
+      vi: "Mình thiết kế cầu và máy móc. Mình dùng toán và máy tính, và làm việc cùng các kỹ sư khác.",
+      others: ["mechanic", "artist", "farmer"] }
+  ];
+
+  /* ---------- Helpers ---------- */
+  var SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function art(w) { return /^[aeiou]/i.test(w) ? "an " : "a "; }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function norm(s) { return s.toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim(); }
+  var LET = ["A", "B", "C", "D"];
+
+  /* ---------- Speech ---------- */
+  var synth = window.speechSynthesis || null, voices = [], voiceURI = "";
+  var VKEY = "u6-jobs-p1-voice", NKEY = "u6-jobs-p1-name";
+  try { voiceURI = localStorage.getItem(VKEY) || ""; } catch (e) {}
+  function loadVoices() {
+    voices = ((synth && synth.getVoices()) || []).filter(function (v) { return /^en/i.test(v.lang); });
+    var sel = $("#voiceSel"); if (!sel) return;
+    if (!voices.length) { sel.innerHTML = '<option>Giọng mặc định</option>'; return; }
+    if (!voiceURI || !voices.some(function (v) { return v.voiceURI === voiceURI; })) {
+      var pref = voices.filter(function (v) { return /en-GB/i.test(v.lang); })[0] || voices.filter(function (v) { return /en-US/i.test(v.lang); })[0] || voices[0];
+      voiceURI = pref.voiceURI;
+    }
+    sel.innerHTML = voices.map(function (v) { return '<option value="' + esc(v.voiceURI) + '"' + (v.voiceURI === voiceURI ? " selected" : "") + '>' + esc(v.name + " (" + v.lang + ")") + '</option>'; }).join("");
+  }
+  function curVoice() { for (var i = 0; i < voices.length; i++) if (voices[i].voiceURI === voiceURI) return voices[i]; return null; }
+  function say(text, rate) {
+    if (!synth) return;
+    try { synth.cancel(); } catch (e) {}
+    var u = new SpeechSynthesisUtterance(text), v = curVoice();
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
+    u.rate = rate || 0.9; synth.speak(u);
+  }
+  if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+  else { document.addEventListener("DOMContentLoaded", function () { var s = $("#voiceSel"); if (s) { s.innerHTML = "<option>Máy không hỗ trợ đọc</option>"; s.disabled = true; } }); }
+  $("#voiceSel").addEventListener("change", function (e) {
+    voiceURI = e.target.value; try { localStorage.setItem(VKEY, voiceURI); } catch (er) {}
+    say("Hello, let's talk about jobs.");
+  });
+  function spkBtn(text, label, big) {
+    return '<button type="button" class="ico' + (big ? " big" : "") + '" data-act="speak" data-t="' + esc(text) + '" aria-label="' + esc(label || ("Nghe: " + text)) + '">' + SPK + '</button>';
+  }
+
+  /* ---------- State ---------- */
+  var SC = [
+    { key: "intro", label: "Mở đầu" }, { key: "m1", label: "Mục 1" }, { key: "m2", label: "Mục 2" },
+    { key: "m3", label: "Mục 3" }, { key: "end", label: "Kết quả" }
+  ];
+  var S = { step: 0, max: 0, name: "" };
+  try { S.name = localStorage.getItem(NKEY) || ""; } catch (e) {}
+  var Q = {}, P = {};
+
+  function build() {
+    /* Mục 1: 16 jobs. 10 multiple-choice (half EN→VI, half VI→EN, random order) then 6 listen-and-type. */
+    var js = shuffle(JOBS), dirs = shuffle(["en2vi", "en2vi", "en2vi", "en2vi", "en2vi", "vi2en", "vi2en", "vi2en", "vi2en", "vi2en"]), q1 = [];
+    js.slice(0, 10).forEach(function (j, i) {
+      var others = shuffle(JOBS.filter(function (x) { return x.en !== j.en; })).slice(0, 3), dir = dirs[i], opts;
+      if (dir === "en2vi") opts = [{ text: j.vi, ok: true }].concat(others.map(function (o) { return { text: o.vi, ok: false }; }));
+      else opts = [{ text: j.en, ok: true, say: j.en }].concat(others.map(function (o) { return { text: o.en, ok: false, say: o.en }; }));
+      q1.push({ type: dir, part: "A", job: j, opts: shuffle(opts), rev: { en: j.en, vi: j.vi, ipa: j.ipa } });
+    });
+    js.slice(10).forEach(function (j) { q1.push({ type: "type", part: "B", job: j, rev: { en: j.en, vi: j.vi, ipa: j.ipa } }); });
+    Q.m1 = q1;
+    /* Mục 2 */
+    Q.m2 = shuffle(ODD).map(function (o) {
+      var j = jobBy(o.job);
+      var odd = o.items.filter(function (x) { return !x.ok; })[0];
+      return { type: "odd", job: j, opts: shuffle(o.items.map(function (x) { return { text: x.en, vi: x.vi, ok: !x.ok, say: x.en }; })),
+        rev: { en: cap(art(j.en).trim() + " " + j.en) + " doesn’t " + odd.en + ".", vi: cap(j.vi) + " không " + odd.vi + "." } };
+    });
+    /* Mục 3 */
+    Q.m3 = shuffle(WHO).map(function (w) {
+      var j = jobBy(w.job);
+      var opts = [j].concat(w.others.map(jobBy)).map(function (x) { return { text: x.en, vi: x.vi, ok: x.en === w.job, say: x.en }; });
+      return { type: "who", who: w, job: j, opts: shuffle(opts),
+        rev: { en: w.name + " is " + art(j.en) + j.en + ".", vi: w.name + " là " + j.vi + "." } };
+    });
+    ["m1", "m2", "m3"].forEach(function (k) { P[k] = { i: 0, ans: null, tries: 0, res: [], done: false, view: "q", showVi: false, msg: "" }; });
+  }
+  build();
+
+  function sceneDone(i) {
+    var k = SC[i].key;
+    if (k === "intro") return S.name.trim().length > 0;
+    if (k === "end") return true;
+    return P[k].done;
+  }
+  function recomputeMax() {
+    var m = 0;
+    while (m < SC.length - 1 && sceneDone(m)) m++;
+    S.max = m;
+  }
+
+  /* ---------- Rendering ---------- */
+  var stage = $("#stage");
+  function dotsHtml(k) {
+    var st = P[k], h = '<div class="dots" aria-label="Tiến độ">';
+    Q[k].forEach(function (q, i) {
+      var r = st.res[i]; h += '<i class="' + (r ? (r.ok ? "ok" : "no") : (i === st.i ? "cur" : "")) + '"></i>';
+    });
+    return h + "</div>";
+  }
+  function optRows(q, st, withVi) {
+    var h = '<div class="opts" role="group" aria-label="Các đáp án">';
+    q.opts.forEach(function (o, i) {
+      var cls = "opt";
+      if (st.ans) { if (o.ok) cls += " right"; else if (st.ans.sel === i) cls += " wrong"; }
+      var hasSay = !!o.say;
+      h += '<div class="orow' + (hasSay ? "" : " nospk") + '"><button type="button" class="' + cls + '" data-act="opt" data-i="' + i + '"' + (st.ans ? " disabled" : "") + '>' +
+        '<span class="let">' + LET[i] + '</span>' + esc(o.text) +
+        (withVi && st.ans && o.vi ? '<small>' + esc(o.vi) + '</small>' : "") + '</button>' +
+        (hasSay ? spkBtn(o.say, "Nghe đáp án " + LET[i] + ": " + o.say) : "") + '</div>';
+    });
+    return h + "</div>";
+  }
+  function feedback(q, st) {
+    if (!st.ans) return "";
+    var ok = st.ans.ok, h = '<div class="fb ' + (ok ? "ok" : "no") + '">';
+    if (q.type === "odd") {
+      h += '<p class="fbmsg">' + (ok ? "Đúng rồi!" : "Chưa đúng.") + '</p>';
+      h += '<p>' + esc(q.rev.en) + ' <span style="color:var(--muted)">(' + esc(q.rev.vi) + ')</span></p>';
+      h += '<p style="color:var(--muted);font-size:15px">Ba đáp án còn lại là việc của nghề này (xem nghĩa dưới mỗi đáp án).</p>';
+    } else if (q.type === "who") {
+      h += '<p class="fbmsg">' + (ok ? "Đúng rồi!" : "Chưa đúng.") + '</p><p>' + esc(q.rev.en) + ' <span style="color:var(--muted)">(' + esc(q.rev.vi) + ')</span></p>';
+    } else {
+      h += '<p class="fbmsg">' + (ok ? "Đúng rồi!" : "Chưa đúng.") + '</p><p><b>' + esc(q.job.en) + '</b> <span class="ipa">' + esc(q.job.ipa) + '</span> = ' + esc(q.job.vi) + '</p>';
+    }
+    return h + "</div>";
+  }
+  function nextBtn(k) {
+    var st = P[k], last = st.res.length === Q[k].length;
+    return '<div class="row-actions"><button type="button" class="btn primary" data-act="next">' + (last ? "Xem kết quả mục này" : "Câu tiếp theo →") + '</button></div>';
+  }
+  var HEADS = {
+    m1: { A: "Phần A · Chọn đáp án đúng", B: "Phần B · Nghe, đọc nghĩa tiếng Việt, rồi gõ nghề trong khung" },
+    m2: { A: "Chọn hoạt động mà nghề này KHÔNG làm" },
+    m3: { A: "Đọc và đoán nghề nghiệp" }
+  };
+  var TITLES = { m1: "Mục 1 · What do you already know?", m2: "Mục 2 · What does the job NOT do?", m3: "Mục 3 · What’s my job?" };
+
+  function rQuiz(k) {
+    var st = P[k];
+    if (st.view === "sum") return rSum(k);
+    var q = Q[k][st.i], n = Q[k].length;
+    var head = '<div class="s-kicker">' + esc(TITLES[k]) + '<span class="part">Câu ' + (st.i + 1) + '/' + n + '</span></div>' + dotsHtml(k) +
+      '<p class="instr">' + esc(HEADS[k][q.part || "A"]) + '</p>';
+    var body = "";
+    if (q.type === "en2vi") {
+      body = '<div class="wordline"><div><div class="bigword">' + esc(q.job.en) + '</div><div class="ipa">' + esc(q.job.ipa) + '</div></div>' + spkBtn(q.job.en, "Nghe: " + q.job.en, true) + '</div>' +
+        '<p class="vi">Nghĩa tiếng Việt của từ này là gì?</p>' + optRows(q, st, false) + feedback(q, st);
+    } else if (q.type === "vi2en") {
+      body = '<div class="bigvi">' + esc(q.job.vi) + '</div><p class="vi">Chọn nghề bằng tiếng Anh. Bấm loa để nghe từng đáp án.</p>' + optRows(q, st, false) + feedback(q, st);
+    } else if (q.type === "type") {
+      body = '<div class="wordline">' + spkBtn(q.job.en, "Nghe từ cần gõ", true) + '<div><div class="bigvi">' + esc(q.job.vi) + '</div><div class="ipa">' +
+        (st.ans ? esc(q.job.ipa) : "Bấm loa để nghe") + '</div></div></div>' +
+        '<div class="wordbox" aria-label="Khung từ">' + JOBS.map(function (j) { return "<span>" + esc(j.en) + "</span>"; }).join("") + '</div>';
+      if (!st.ans) {
+        body += '<form class="try" data-form="type"><label class="sr" for="ans">Gõ nghề nghiệp</label>' +
+          '<input class="field" id="ans" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Gõ nghề trong khung..." maxlength="40">' +
+          '<button type="submit" class="btn primary">Kiểm tra</button></form>';
+        if (st.msg) body += '<div class="fb try"><p class="fbmsg">' + esc(st.msg) + '</p></div>';
+      } else {
+        body += feedback(q, st);
+      }
+    } else if (q.type === "odd") {
+      body = '<div class="wordline"><div><div class="bigword">' + esc(q.job.en) + '</div><div class="ipa">' + esc(q.job.ipa) + ' · ' + esc(q.job.vi) + '</div></div>' + spkBtn(q.job.en, "Nghe: " + q.job.en, true) + '</div>' +
+        '<p class="lead">Which one does ' + art(q.job.en) + esc(q.job.en) + ' <b style="color:var(--orange-text)">NOT</b> do?</p>' +
+        '<p class="vi">' + esc(cap(q.job.vi)) + ' KHÔNG làm việc nào? Bấm loa để nghe từng đáp án.</p>' + optRows(q, st, true) + feedback(q, st);
+    } else if (q.type === "who") {
+      var w = q.who;
+      body = '<div class="bubble"><span class="who">' + esc(w.name) + ' says</span>“' + esc(w.text) + '”' +
+        (st.showVi || st.ans ? '<span class="bvi">' + esc(w.vi) + '</span>' : "") + '</div>' +
+        '<div class="row-actions" style="margin-top:0">' + spkBtn(w.text, "Nghe câu của " + w.name, true) +
+        (st.showVi || st.ans ? "" : '<button type="button" class="btn" data-act="vi">Xem nghĩa tiếng Việt</button>') + '</div>' +
+        '<p class="lead" style="margin-top:12px">What’s ' + esc(w.name) + '’s job?</p><p class="vi">Công việc của ' + esc(w.name) + ' là gì?</p>' + optRows(q, st, true) + feedback(q, st);
+    }
+    return '<section class="scene">' + head + body + (st.ans ? nextBtn(k) : "") + '</section>';
+  }
+
+  function rSum(k) {
+    var st = P[k], tot = Q[k].length, ok = st.res.filter(function (r) { return r.ok; }).length;
+    var h = '<section class="scene"><div class="s-kicker">' + esc(TITLES[k]) + '</div><h2>Xong rồi!</h2><div class="score">' + ok + '<small> / ' + tot + '</small></div>';
+    if (k === "m1") {
+      var a = st.res.filter(function (r) { return r.part === "A" && r.ok; }).length, b = st.res.filter(function (r) { return r.part === "B" && r.ok; }).length;
+      h += '<p class="sub">Phần A (chọn đáp án): ' + a + '/10 · Phần B (nghe và gõ): ' + b + '/6</p>';
+    }
+    var wrong = st.res.filter(function (r) { return !r.ok; });
+    if (wrong.length) {
+      h += '<p class="sub">Những câu cần ôn lại (bấm loa để nghe):</p><div class="review">' + wrong.map(reviewItem).join("") + '</div>';
+    } else h += '<p class="lead">Tuyệt vời, không sai câu nào!</p>';
+    h += '<p class="note">Bấm <b>Tiếp tục</b> ở góc dưới bên phải để sang bước tiếp theo.</p></section>';
+    return h;
+  }
+  function reviewItem(r) {
+    var v = r.rev;
+    return '<div class="ritem"><div><b>' + esc(v.en) + '</b>' + (v.ipa ? ' <span class="ipa">' + esc(v.ipa) + '</span>' : "") + '<div class="rvi">' + esc(v.vi) + '</div></div>' + spkBtn(v.en, "Nghe: " + v.en) + '</div>';
+  }
+
+  function rIntro() {
+    var en = "Hello there! Today we will talk about jobs. I think you all know some jobs. Now let's check what you already know.";
+    return '<section class="scene"><div class="s-kicker">Unit 6 · What a great job! · Trang 1</div><h2>Hello there!</h2>' +
+      '<p class="lead">Today we will talk about <b>jobs</b>. I think you all know some jobs. Now let’s check what you already know.</p>' +
+      '<p class="vi">Chào các em! Hôm nay chúng ta sẽ nói về các nghề nghiệp. Cô tin là các em đã biết một vài nghề rồi. Giờ cùng kiểm tra xem các em đã biết những gì nhé.</p>' +
+      '<div class="row-actions" style="margin-top:0">' + spkBtn(en, "Nghe lời chào", true) + '</div>' +
+      '<label for="nameIn" style="display:block;margin-top:16px"><b>Em tên là gì?</b></label>' +
+      '<input class="field" id="nameIn" type="text" maxlength="60" autocomplete="name" placeholder="Gõ tên của em để bắt đầu" value="' + esc(S.name) + '">' +
+      '<div class="road"><div><b>Mục 1</b><span>Chọn nghĩa tiếng Anh / tiếng Việt, rồi nghe và gõ tên nghề trong khung.</span></div>' +
+      '<div><b>Mục 2</b><span>8 nghề: chọn hoạt động mà nghề đó <b>không</b> làm. Có loa đọc từng đáp án.</span></div>' +
+      '<div><b>Mục 3</b><span>Đọc 5 người nói về công việc của họ và đoán nghề.</span></div></div></section>';
+  }
+
+  function rEnd() {
+    var secs = [["Mục 1", "m1"], ["Mục 2", "m2"], ["Mục 3", "m3"]], ok = 0, tot = 0, wrong = [];
+    var rows = secs.map(function (s) {
+      var rs = P[s[1]].res, o = rs.filter(function (r) { return r.ok; }).length, t = Q[s[1]].length;
+      ok += o; tot += t; rs.forEach(function (r) { if (!r.ok) wrong.push(r); });
+      return '<div class="sec"><b>' + s[0] + '</b><span>' + o + '/' + t + '</span><div class="bar"><i style="width:' + Math.round(100 * o / t) + '%"></i></div></div>';
+    }).join("");
+    var pct = Math.round(100 * ok / tot);
+    var msg = pct >= 90 ? "Excellent! Giỏi lắm!" : pct >= 70 ? "Great job! Làm tốt lắm!" : "Good try! Ôn lại các từ bên dưới rồi làm lại nhé.";
+    var h = '<section class="scene"><div class="s-kicker">Kết quả Trang 1</div><h2>' + esc(S.name.trim() ? "Well done, " + S.name.trim() + "!" : "Well done!") + '</h2>' +
+      '<div class="score">' + ok + '<small> / ' + tot + '</small></div><p class="lead">' + msg + '</p><div class="secs">' + rows + '</div>';
+    if (wrong.length) h += '<p class="sub">Những câu cần ôn lại (bấm loa để nghe):</p><div class="review">' + wrong.map(reviewItem).join("") + '</div>';
+    else h += '<p class="lead">Không sai câu nào, tuyệt vời!</p>';
+    h += '<div class="row-actions"><button type="button" class="btn orange" data-act="again">Làm lại từ đầu</button></div>' +
+      '<p class="note">Đây là Trang 1 của bài Unit 6. Chờ cô gửi trang tiếp theo nhé!</p></section>';
+    return h;
+  }
+
+  function renderHead() {
+    $("#steps").innerHTML = SC.map(function (s, i) {
+      var cls = "chip" + (i === S.step ? " cur" : "") + (i < S.step && sceneDone(i) ? " done" : "");
+      return '<button type="button" class="' + cls + '" data-go="' + i + '"' + (i > S.max ? " disabled" : "") + '><span class="n">' + (i + 1) + '</span>' + esc(s.label) + '</button>';
+    }).join("");
+  }
+  function renderDock() {
+    recomputeMax();
+    $("#timeline").innerHTML = SC.map(function (s, i) {
+      return '<i class="' + (i === S.step ? "cur" : (i < S.step && sceneDone(i) ? "done" : "")) + '" data-go="' + (i <= S.max ? i : "") + '"></i>';
+    }).join("");
+    $("#back").disabled = S.step === 0;
+    var nx = $("#next"), last = S.step === SC.length - 1;
+    nx.style.display = last ? "none" : "";
+    nx.disabled = !sceneDone(S.step);
+    var m = "";
+    if (!sceneDone(S.step)) m = S.step === 0 ? "Gõ tên của em để mở bước tiếp theo." : "Làm hết các câu trong mục này để tiếp tục.";
+    $("#msg").textContent = m;
+    renderHead();
+  }
+  function render(focusSel) {
+    var k = SC[S.step].key;
+    stage.innerHTML = k === "intro" ? rIntro() : k === "end" ? rEnd() : rQuiz(k);
+    renderDock();
+    if (focusSel) { var f = $(focusSel); if (f) { try { f.focus({ preventScroll: false }); } catch (e) { f.focus(); } } }
+  }
+  function go(i) { if (i < 0 || i >= SC.length || i > S.max) return; S.step = i; render(); window.scrollTo(0, 0); }
+
+  /* ---------- Actions ---------- */
+  function record(k, q, ok, sel) {
+    var st = P[k];
+    st.ans = { ok: ok, sel: sel };
+    st.res.push({ ok: ok, part: q.part || "A", rev: q.rev });
+    if (st.res.length === Q[k].length) st.done = true;
+  }
+  stage.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-act]"); if (!el) return;
+    var act = el.getAttribute("data-act"), k = SC[S.step].key, st = P[k];
+    if (act === "speak") { say(el.getAttribute("data-t"), 0.88); return; }
+    if (act === "again") { build(); S.step = 1; recomputeMax(); render(); window.scrollTo(0, 0); return; }
+    if (!st) return;
+    var q = Q[k][st.i];
+    if (act === "opt" && !st.ans) {
+      var i = +el.getAttribute("data-i"), o = q.opts[i];
+      record(k, q, !!o.ok, i);
+      render(".btn.primary[data-act=next]");
+      if (k === "m1") { var good = q.opts.filter(function (x) { return x.ok; })[0]; say(q.job.en, 0.85); }
+    } else if (act === "vi") { st.showVi = true; render(); }
+    else if (act === "next") {
+      if (st.res.length === Q[k].length) { st.view = "sum"; render(); window.scrollTo(0, 0); }
+      else { st.i++; st.ans = null; st.tries = 0; st.showVi = false; st.msg = ""; render(q.type === "type" || Q[k][st.i].type === "type" ? "#ans" : null); window.scrollTo(0, 0); }
+    }
+  });
+  stage.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var k = SC[S.step].key, st = P[k]; if (!st || st.ans) return;
+    var q = Q[k][st.i], inp = $("#ans"), v = inp ? inp.value : "";
+    if (!norm(v)) { st.msg = "Hãy gõ một nghề trong khung."; render("#ans"); return; }
+    if (norm(v) === norm(q.job.en)) { st.msg = ""; record(k, q, true, null); render(".btn.primary[data-act=next]"); say(q.job.en, 0.85); return; }
+    st.tries++;
+    if (st.tries >= 2) { st.msg = ""; record(k, q, false, null); render(".btn.primary[data-act=next]"); say(q.job.en, 0.85); return; }
+    var hint = q.job.en.split(" ").map(function (w) { return w.charAt(0) + new Array(w.length).join(" _"); }).join("  /  ");
+    st.msg = "Chưa đúng, thử lại nhé. Gợi ý: " + hint + " (" + q.job.en.length + " chữ cái, tính cả khoảng trắng)";
+    render("#ans");
+  });
+  stage.addEventListener("input", function (e) {
+    if (e.target.id === "nameIn") {
+      S.name = e.target.value; try { localStorage.setItem(NKEY, S.name); } catch (er) {}
+      renderDock();
+    }
+  });
+  $("#next").addEventListener("click", function () { go(S.step + 1); });
+  $("#back").addEventListener("click", function () { go(S.step - 1); });
+  document.addEventListener("click", function (e) {
+    var g = e.target.closest("[data-go]"); if (!g) return;
+    var v = g.getAttribute("data-go"); if (v === "") return; go(+v);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
