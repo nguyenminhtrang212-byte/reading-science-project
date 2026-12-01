@@ -114,6 +114,16 @@ textarea.field { resize: vertical; }
 .ditem { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--surface); }
 .dtop { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .mask { letter-spacing: .04em; word-break: break-word; }
+
+/* vocab review */
+.cards { display: grid; gap: 14px; margin-top: 10px; }
+@media (min-width: 700px) { .cards { grid-template-columns: 1fr 1fr; } }
+.fcard { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--bg); }
+.rvlist { display: grid; gap: 6px; margin: 10px 0; }
+.vcards { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 10px 0; }
+@media (min-width: 700px) { .vcards { grid-template-columns: 1fr 1fr; } }
+.vcard { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--bg); }
+.vcard .vbig { font-size: clamp(26px, 5vw, 34px); }
 /* vocabulary card */
 .vbig { font-family: var(--font-display); font-size: clamp(34px, 8vw, 54px); font-weight: 700; line-height: 1.1; margin: 8px 0 4px; }
 .vtop { display: flex; align-items: center; gap: 10px; }
@@ -247,7 +257,7 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
 <div class="wrap">
   <header class="top">
     <div class="kicker-row">
-      <div class="kicker">Video · Lớp 8 · Xem, trả lời, nghe và chép</div>
+      <div class="kicker">Video · Lớp 8 · Xem, trả lời, nghe chép, ôn từ</div>
       <label class="voice listen" id="voiceBox" for="voiceSel"><span>Giọng đọc</span><select id="voiceSel"></select></label>
     </div>
     <h1>Bird and Kip 1: A Perfect Tree</h1>
@@ -370,6 +380,8 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
 
 
 
+
+
   /* =====================================================================
      DATA
      ===================================================================== */
@@ -399,11 +411,13 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
   /* 5 câu hỏi. type "text": học sinh gõ; "mc": chọn 1 trong 3. check(v) trả về "" nếu đúng, hoặc lời nhắc nếu chưa đúng. */
   var QS = [
     { n: 1, type: "text", q: "What color is Bird?", vi: "Chú chim Bird có màu gì?",
-      hint: "Nhìn kỹ chú chim trong video. Trả lời bằng cả câu. Bắt đầu bằng: Bird is ...",
-      check: function (v) { return /gr[ae]y/i.test(v) ? "" : "Chưa đúng. Hãy xem lại video và nhìn kỹ màu của Bird."; },
-      ans: "Bird is grey." },
+      frame: "Bird is ______.",
+      hint: "Nhìn kỹ chú chim trong video. Bạn có thể trả lời bằng một từ chỉ màu sắc, nhưng viết cả câu thì càng tốt.",
+      check: function (v) { return /blue/i.test(v) ? "" : "Chưa đúng. Hãy xem lại video và nhìn kỹ màu của Bird."; },
+      ans: "Bird is blue." },
     { n: 2, type: "text", q: "Where does Bird live? What is near her home?", vi: "Bird sống ở đâu? Gần nhà của cô ấy có gì đặc biệt?",
-      hint: "near hoặc close to = gần. Bắt đầu bằng: Bird lives in ... Her home is near / close to ...",
+      frame: "Bird lives in ______. Her home is near / close to ______.",
+      hint: "near hoặc close to = gần.",
       check: function (v) {
         var a = /tree|park/i.test(v), b = /ocean/i.test(v);
         if (a && b) return "";
@@ -414,11 +428,13 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
     { n: 3, type: "mc", q: "Do you know what animal Kip is?", vi: "Bạn có biết Kip là con vật gì không?",
       opts: ["A mouse", "A chipmunk", "A squirrel"], ans: "A chipmunk", hint: "Nghe lại: Bird looked up and saw a ..." },
     { n: 4, type: "text", q: "Do you know what fell on Bird's head?", vi: "Bạn có biết cái gì đã rơi xuống đầu Bird không?",
+      frame: "______ fell on Bird's head.",
       hint: "Đó là quả của cây sồi. Từ này bắt đầu bằng chữ a.",
       check: function (v) { return /acorn/i.test(v) ? "" : "Chưa đúng. Hãy nghe lại điều Bird kêu lên sau khi bị đau."; },
       ans: "Acorns fell on Bird's head." },
     { n: 5, type: "text", q: "Where is Kip moving into?", vi: "Kip đang chuyển vào đâu?",
-      hint: "Nghe lại phần cuối video. Bắt đầu bằng: Kip is moving into ...",
+      frame: "Kip is moving into ______.",
+      hint: "Nghe lại phần cuối video.",
       check: function (v) { return /hole|tree/i.test(v) ? "" : "Chưa đúng. Hãy nghe lại lời Kip nói ở cuối video."; },
       ans: "Kip is moving into a hole." }
   ];
@@ -441,7 +457,7 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
   /* =====================================================================
      SCENES
      ===================================================================== */
-  var STEPS = ["Giới thiệu", "Xem video", "Nghe và chép", "Nộp bài"];
+  var STEPS = ["Giới thiệu", "Xem video", "Nghe và chép", "Ôn từ vựng", "Nộp bài"];
   var SC = [];
   function add(o) { SC.push(o); }
   function head(el, kicker, title) { el.innerHTML = '<div class="s-kicker">' + esc(kicker) + '</div><h2>' + esc(title) + '</h2>'; }
@@ -450,7 +466,10 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
       '<p class="sub" style="margin-top:8px">Nếu video không chạy, <a href="https://drive.google.com/file/d/' + VID_ID + '/view" target="_blank" rel="noopener">mở video trong tab mới</a>.</p>';
   }
   function toks(s) { return s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean); }
-  function tryMark(r) { return (r.first ? "✅ Đúng lần đầu" : "❌ Sai lần đầu") + (r.tries > 1 ? " (" + r.tries + " lần thử)" : "") + (r.revealed ? ", đã xem đáp án" : ""); }
+  function tryMark(r) {
+    if (!r || (!r.tries && !r.revealed && !r.skipped)) return "Chưa làm";
+    return (r.first ? "✅ Đúng lần đầu" : "❌ Chưa đúng lần đầu") + (r.tries > 1 ? " (" + r.tries + " lần thử)" : "") + (r.revealed ? ", đã xem đáp án" : "") + (r.skipped ? ", bỏ qua" : "");
+  }
 
   /* ---- Trang 1: giới thiệu ---- */
   add({ step: 0, title: "Giới thiệu", render: function (el) {
@@ -483,32 +502,36 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
         '<div class="qhead"><span class="num">Câu ' + q.n + '</span><span class="spacer"></span><button type="button" class="ico listen" aria-label="Nghe câu hỏi ' + q.n + '">' + SPK + '</button></div>' +
         '<p class="qtext">' + esc(q.q) + '</p><p class="qvi">' + esc(q.vi) + '</p>' +
         (q.type === "text"
-          ? '<label class="sr" for="ans' + q.n + '">Câu trả lời cho câu ' + q.n + '</label><textarea class="field" id="ans' + q.n + '" rows="2" placeholder="Viết câu trả lời bằng tiếng Anh..."></textarea><div class="qacts"><button type="button" class="btn quiet hintBtn">Gợi ý</button><button type="button" class="btn primary chkBtn">Kiểm tra</button></div>'
-          : '<div class="opts mc"></div><div class="qacts"><button type="button" class="btn quiet hintBtn">Gợi ý</button></div>') +
+          ? '<p class="starter">Bạn hãy giúp mình trả lời bằng câu hoàn chỉnh (chủ ngữ + động từ + ...) theo mẫu: <b>' + esc(q.frame) + '</b> để tiếng Anh của bạn hoàn hảo hơn nhé! Bạn cũng có thể trả lời theo cách của riêng mình.</p>' +
+            '<label class="sr" for="ans' + q.n + '">Câu trả lời cho câu ' + q.n + '</label><textarea class="field" id="ans' + q.n + '" rows="2" placeholder="Viết câu trả lời bằng tiếng Anh..."></textarea>' +
+            '<div class="qacts"><button type="button" class="btn quiet hintBtn">Gợi ý</button><button type="button" class="btn quiet showAns">Xem đáp án</button><button type="button" class="btn primary chkBtn">Kiểm tra</button></div>'
+          : '<div class="opts mc"></div><div class="qacts"><button type="button" class="btn quiet hintBtn">Gợi ý</button><button type="button" class="btn quiet showAns">Xem đáp án</button></div>') +
         '<p class="hint" hidden>' + esc(q.hint) + '</p><div class="fb" hidden></div>';
-      var hint = $(".hint", card), fb = $(".fb", card);
+      var hint = $(".hint", card), fb = $(".fb", card), ta = q.type === "text" ? $("textarea", card) : null;
       $(".listen", card).addEventListener("click", function () { sayText(q.q); });
       $(".hintBtn", card).addEventListener("click", function () { hint.hidden = !hint.hidden; });
-      function good() {
-        r.done = true; fb.hidden = false; fb.className = "fb ok";
-        fb.innerHTML = '<p class="fbmsg">' + (r.first ? "Tốt lắm! Đúng rồi." : "Đúng rồi! Lần sau em sẽ nhớ.") + '</p><p><b>Đáp án gợi ý:</b> ' + esc(q.ans) + '</p>';
-        var ta = $("textarea", card); if (ta) ta.disabled = true;
+      function lock() {
+        if (ta) ta.disabled = true;
         var cb = $(".chkBtn", card); if (cb) cb.disabled = true;
+        $(".showAns", card).hidden = true;
         card.querySelectorAll(".opt").forEach(function (o) { o.disabled = true; if (o.textContent === q.ans) o.classList.add("right"); });
       }
-      function bad(msg) {
-        fb.hidden = false; fb.className = "fb try";
-        fb.innerHTML = '<p class="fbmsg">' + esc(msg) + '</p>' + (r.tries >= 3 ? '<div class="qacts"><button type="button" class="btn quiet showAns">Xem đáp án</button></div>' : '');
-        var sa = $(".showAns", card);
-        if (sa) sa.addEventListener("click", function () {
-          r.done = true; r.revealed = true; fb.className = "fb"; fb.innerHTML = '<p><b>Đáp án:</b> ' + esc(q.ans) + '</p>';
-          var ta = $("textarea", card); if (ta) ta.disabled = true;
-          var cb = $(".chkBtn", card); if (cb) cb.disabled = true;
-          card.querySelectorAll(".opt").forEach(function (o) { o.disabled = true; if (o.textContent === q.ans) o.classList.add("right"); });
-        });
+      function good(v) {
+        r.done = true; fb.hidden = false; fb.className = "fb ok";
+        fb.innerHTML = '<p class="fbmsg">' + (r.first ? "Tốt lắm! Đúng rồi." : "Đúng rồi! Lần sau em sẽ nhớ.") + '</p><p><b>Đáp án gợi ý:</b> ' + esc(q.ans) + '</p>' +
+          (ta && words(v || r.text) < 3 ? '<p>Mẹo: thử viết thành câu hoàn chỉnh như đáp án gợi ý để tiếng Anh của bạn hoàn hảo hơn nhé.</p>' : '');
+        lock();
       }
+      function reveal() {
+        if (r.done) return;
+        r.done = true; r.revealed = true; if (r.first === null) r.first = false;
+        fb.hidden = false; fb.className = "fb"; fb.innerHTML = '<p><b>Đáp án:</b> ' + esc(q.ans) + '</p>';
+        lock();
+      }
+      $(".showAns", card).addEventListener("click", reveal);
+      function bad(msg) { fb.hidden = false; fb.className = "fb try"; fb.innerHTML = '<p class="fbmsg">' + esc(msg) + '</p>'; }
       if (q.type === "text") {
-        var ta = $("textarea", card); ta.value = r.text;
+        ta.value = r.text;
         ta.addEventListener("input", function () { r.text = ta.value; });
         $(".chkBtn", card).addEventListener("click", function () {
           if (r.done) return;
@@ -516,9 +539,9 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
           if (!v) { fb.hidden = false; fb.className = "fb"; fb.innerHTML = '<p class="fbmsg">Hãy viết câu trả lời trước nhé.</p>'; return; }
           r.tries++; if (r.tries === 1) { r.first = false; r.ans = v; }
           var m = q.check(v);
-          if (!m) { if (r.tries === 1) r.first = true; good(); } else bad(m);
+          if (!m) { if (r.tries === 1) r.first = true; good(v); } else bad(m);
         });
-        if (r.done) { if (r.revealed) { ta.disabled = true; } else good(); }
+        if (r.done) { if (r.revealed) { r.done = false; reveal(); } else good(r.text); }
       } else {
         var box = $(".mc", card), opts = r.opts || (r.opts = shuffle(q.opts));
         opts.forEach(function (o) {
@@ -530,7 +553,7 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
           });
           box.appendChild(b);
         });
-        if (r.done) good();
+        if (r.done) { if (r.revealed) { r.done = false; reveal(); } else good(); }
       }
       host.appendChild(card);
     });
@@ -542,7 +565,7 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
         '<div class="wg-text"><div class="toolbar2"><button class="btn primary listen" id="playAll" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span id="playLabel">Nghe lời thoại</span></button>' +
         '<div class="speed listen" role="group" aria-label="Tốc độ đọc"><button type="button" data-rate="0.7" aria-pressed="false">Chậm</button><button type="button" data-rate="0.9" aria-pressed="true">Vừa</button><button type="button" data-rate="1.1" aria-pressed="false">Nhanh</button></div></div>' +
         '<div class="tr" id="tr" aria-label="Lời thoại song ngữ"></div></div></div>' +
-      '<h3 class="qh">Trả lời 5 câu hỏi nhé</h3><div id="qList"></div>';
+      '<h3 class="qh">Trả lời 5 câu hỏi nhé</h3><p class="sub">Câu nào khó, bạn có thể xem đáp án hoặc bấm Tiếp tục để đi tiếp.</p><div id="qList"></div>';
     buildTranscript($("#tr")); buildQuestions($("#qList"));
     $("#playAll").addEventListener("click", function () { if (playing) { stopAll(); return; } playSentences(Array.prototype.slice.call(document.querySelectorAll("#tr .s"))); });
     document.querySelectorAll(".speed button").forEach(function (b) {
@@ -553,10 +576,7 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
         toast("Tốc độ đọc: " + b.textContent);
       });
     });
-  }, need: function () {
-    var miss = QS.filter(function (q) { return !(S.qa[q.n] && S.qa[q.n].done); }).map(function (q) { return q.n; });
-    return miss.length ? "Còn câu " + miss.join(", ") + " chưa xong. Trả lời đúng hoặc xem đáp án để tiếp tục." : "";
-  } });
+  }, need: function () { return ""; } });
 
   /* ---- Trang 3: nghe và chép ---- */
   function maskWords(exp, got) {
@@ -571,17 +591,17 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
     head(el, "Phần 3 · Nghe và chép", "Chúng ta khám phá tiếp nhé!");
     el.insertAdjacentHTML("beforeend",
       '<p class="lead">Bạn nghe và thử đánh lại các chữ bạn nghe nhé. Bấm nút loa để nghe (có thể nghe chậm), rồi gõ lại câu em nghe được và bấm Kiểm tra.</p>' +
-      '<p class="sub">Có ' + DICT.length + ' câu. Em không cần gõ dấu chấm, dấu phẩy hay dấu nháy.</p><div id="dlist" class="dlist"></div>');
+      '<p class="sub">Có ' + DICT.length + ' câu. Em không cần gõ dấu chấm, dấu phẩy hay dấu nháy. Nếu khó quá, em có thể bấm Xem đáp án hoặc đi tiếp.</p><div id="dlist" class="dlist"></div>');
     var host = $("#dlist");
     DICT.forEach(function (d, i) {
       var r = S.dic[i] || (S.dic[i] = { tries: 0, first: null, done: false, revealed: false, ans: "" });
       var it = document.createElement("div"); it.className = "ditem";
       it.innerHTML = '<div class="dtop"><span class="num">Câu ' + (i + 1) + '</span><span class="spacer"></span><button type="button" class="btn primary listen dplay">' + SPK + ' Nghe</button><button type="button" class="btn listen dslow">Nghe chậm</button></div>' +
-        '<div class="try"><input class="field din" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Câu ' + (i + 1) + ' em nghe được"><button type="button" class="btn primary dchk">Kiểm tra</button></div><div class="dfb" role="status"></div>';
+        '<div class="try"><input class="field din" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Câu ' + (i + 1) + ' em nghe được"><button type="button" class="btn primary dchk">Kiểm tra</button></div><div class="dfb" role="status"></div><div class="qacts"><button type="button" class="btn quiet dshow0">Xem đáp án</button></div>';
       var inp = $(".din", it), fb = $(".dfb", it);
       $(".dplay", it).addEventListener("click", function () { if (synth) { stopAll(); synth.speak(utter(d[0], 0.9)); } });
       $(".dslow", it).addEventListener("click", function () { if (synth) { stopAll(); synth.speak(utter(d[0], 0.6)); } });
-      function show() { inp.value = d[0]; inp.disabled = true; $(".dchk", it).disabled = true; }
+      function show() { inp.value = d[0]; inp.disabled = true; $(".dchk", it).disabled = true; $(".dshow0", it).hidden = true; }
       function ok() { r.done = true; show(); fb.innerHTML = '<div class="note ok">' + (r.first ? "Đúng rồi! " : "Đúng rồi! Lần sau em sẽ nhớ. ") + '<b>' + esc(d[0]) + '</b><br>' + esc(d[1]) + '</div>'; }
       if (r.done) { show(); fb.innerHTML = '<div class="note ' + (r.revealed ? "" : "ok") + '"><b>' + esc(d[0]) + '</b><br>' + esc(d[1]) + '</div>'; }
       function check() {
@@ -594,34 +614,171 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
         var good = 0, have = {}; a.forEach(function (w) { have[w] = (have[w] || 0) + 1; });
         b.forEach(function (w) { if (have[w]) { have[w]--; good++; } });
         var h = '<div class="note err">Em đúng ' + good + '/' + b.length + ' từ. Nghe lại và sửa những chỗ còn trống:<br><b class="mask">' + esc(maskWords(d[0], v)) + '</b></div>';
-        if (r.tries >= 3) h += '<div class="row-actions"><button type="button" class="btn quiet dshow">Xem đáp án</button></div>';
         fb.innerHTML = h;
-        var sh = $(".dshow", it); if (sh) sh.addEventListener("click", function () { r.done = true; r.revealed = true; show(); fb.innerHTML = '<div class="note"><b>' + esc(d[0]) + '</b><br>' + esc(d[1]) + '</div>'; });
       }
       $(".dchk", it).addEventListener("click", check);
+      $(".dshow0", it).addEventListener("click", function () { if (r.done) return; r.done = true; r.revealed = true; if (r.first === null) r.first = false; show(); fb.innerHTML = '<div class="note"><b>' + esc(d[0]) + '</b><br>' + esc(d[1]) + '</div>'; });
       inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); check(); } });
       host.appendChild(it);
     });
-  }, need: function () {
-    var miss = DICT.map(function (d, i) { return i; }).filter(function (i) { return !(S.dic[i] && S.dic[i].done); }).map(function (i) { return i + 1; });
-    return miss.length ? "Còn câu " + miss.join(", ") + " chưa xong." : "";
-  } });
+  }, need: function () { return ""; } });
 
-  /* ---- Trang 4: nộp bài ---- */
+  /* ---- Trang 4: ôn từ vựng (thẻ 1-2 từ, rồi kiểm tra mỗi từ 2 lần với hình thức ngẫu nhiên) ---- */
+  var RV = [
+    { id: "lookup", en: "look up", vi: "nhìn lên", ipa: "/lʊk ʌp/", ex: "Bird looked up but she didn't see anything.", exvi: "Bird nhìn lên nhưng cô không thấy gì cả." },
+    { id: "movein", en: "move in", vi: "chuyển đến ở", ipa: "/muːv ɪn/", ex: "I'm moving in.", exvi: "Tôi đang chuyển đến ở." },
+    { id: "acorn", en: "acorn", vi: "quả sồi", ipa: "/ˈeɪkɔːn/", ex: "“Acorns!” said Bird.", exvi: "“Quả sồi!” Bird nói." },
+    { id: "doing", en: "What are you doing?", vi: "Bạn đang làm gì vậy?", ipa: "/wɒt ɑː juː ˈduːɪŋ/", ex: "What are you doing with all these acorns?", exvi: "Bạn đang làm gì với tất cả những quả sồi này vậy?" },
+    { id: "chipmunk", en: "chipmunk", vi: "sóc chuột", ipa: "/ˈtʃɪpmʌŋk/", ex: "Bird looked up and saw a chipmunk.", exvi: "Bird nhìn lên và thấy một chú sóc chuột." },
+    { id: "neighbor", en: "neighbor", vi: "hàng xóm", ipa: "/ˈneɪbə/", ex: "I'm your new neighbor.", exvi: "Tôi là hàng xóm mới của bạn." },
+    { id: "hole", en: "hole", vi: "cái hốc, cái lỗ", ipa: "/həʊl/", ex: "I'm moving into this hole.", exvi: "Tôi đang chuyển vào cái hốc này." },
+    { id: "okay", en: "That's okay.", vi: "Không sao đâu.", ipa: "/ðæts ˌəʊˈkeɪ/", ex: "“Oh, that's okay,” said Bird.", exvi: "“Ồ, không sao đâu,” Bird nói." },
+    { id: "backagain", en: "go back to sleep again", vi: "lại ngủ tiếp", ipa: "/ɡəʊ bæk tə sliːp əˈɡen/", ex: "Bird went back to sleep again.", exvi: "Bird lại ngủ tiếp." }
+  ];
+  var FMT_NAME = { meaning: "Chọn nghĩa", type: "Nghe và gõ", pick: "Nghe và chọn từ" };
+  function buildPlan() {
+    var order = shuffle(RV), plan = [];
+    for (var c = 0; c < order.length; c += 2) {
+      var ch = order.slice(c, c + 2);
+      plan.push({ kind: "cards", items: ch });
+      var qs = [];
+      ch.forEach(function (it) { var f = shuffle(["meaning", "type", "pick"]).slice(0, 2); qs.push({ it: it, f: f[0] }); qs.push({ it: it, f: f[1] }); });
+      if (ch.length > 1) {
+        for (var t = 0; t < 40; t++) {
+          qs = shuffle(qs);
+          if (qs.every(function (q, i) { return i === 0 || q.it.id !== qs[i - 1].it.id; })) break;
+        }
+      }
+      qs.forEach(function (q) { plan.push({ kind: "q", it: q.it, f: q.f }); });
+    }
+    return plan;
+  }
+  S.rplan = buildPlan(); S.ri = 0; S.rres = {};
+  function totalQ() { return S.rplan.filter(function (p) { return p.kind === "q"; }).length; }
+  function qNumber(ri) { var n = 0; for (var i = 0; i <= ri; i++) if (S.rplan[i].kind === "q") n++; return n; }
+  function others(it, key, n) { return shuffle(RV.filter(function (x) { return x.id !== it.id && x[key] !== it[key]; })).slice(0, n).map(function (x) { return x[key]; }); }
+  function mkBtn(text, cls) { var b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = text; return b; }
+
+  function drawCards(el, p) {
+    head(el, "Phần 4 · Ôn từ vựng", "Ôn lại một số từ cùng nhé!");
+    var h = '<p class="lead">Xem ' + (p.items.length > 1 ? "2 thẻ từ" : "thẻ từ") + ' này, nghe và đọc theo. Sau đó mình kiểm tra nhé.</p><div class="vcards">';
+    p.items.forEach(function (it, k) {
+      h += '<div class="vcard"><div class="vtop"><button type="button" class="ico listen csay" data-k="' + k + '" aria-label="Nghe ' + esc(it.en) + '">' + SPK + '</button><button type="button" class="btn quiet listen cslow" data-k="' + k + '">Nghe chậm</button></div>' +
+        '<div class="vbig">' + esc(it.en) + '</div><div class="ipa">' + esc(it.ipa) + '</div><div class="vvi">' + esc(it.vi) + '</div>' +
+        '<p class="vex">' + esc(it.ex) + '<small>' + esc(it.exvi) + '</small></p><div class="row-actions"><button type="button" class="ico listen cex" data-k="' + k + '" aria-label="Nghe câu ví dụ">' + SPK + '</button></div></div>';
+    });
+    el.insertAdjacentHTML("beforeend", h + '</div><div class="row-actions"><button type="button" class="btn primary" id="rgo">Bắt đầu kiểm tra</button></div>');
+    el.querySelectorAll(".csay").forEach(function (b) { b.addEventListener("click", function () { sayText(p.items[+b.getAttribute("data-k")].en); }); });
+    el.querySelectorAll(".cslow").forEach(function (b) { b.addEventListener("click", function () { if (synth) { stopAll(); synth.speak(utter(p.items[+b.getAttribute("data-k")].en, 0.6)); } }); });
+    el.querySelectorAll(".cex").forEach(function (b) { b.addEventListener("click", function () { sayText(p.items[+b.getAttribute("data-k")].ex); }); });
+    $("#rgo").addEventListener("click", function () { S.ri++; window.scrollTo({ top: 0 }); drawReview(el); });
+    setTimeout(function () { sayText(p.items.map(function (x) { return x.en; }).join(". ")); }, 250);
+  }
+
+  function drawQ(el, p) {
+    var it = p.it, f = p.f;
+    var res = S.rres[S.ri] || (S.rres[S.ri] = { id: it.id, f: f, en: it.en, first: null, tries: 0, done: false, skipped: false, revealed: false, ans: "" });
+    var correct = f === "meaning" ? it.vi : it.en;
+    el.innerHTML = '<div class="s-kicker">Phần 4 · Ôn từ vựng · Câu ' + qNumber(S.ri) + '/' + totalQ() + ' · ' + FMT_NAME[f] + '</div>';
+    var body = document.createElement("div"); el.appendChild(body);
+    var audio = f !== "meaning";
+    body.innerHTML =
+      '<div class="vtop"><button type="button" class="ico listen" id="qsay" aria-label="Nghe">' + SPK + '</button><button type="button" class="btn quiet listen" id="qslow">Nghe chậm</button></div>' +
+      (f === "meaning" ? '<div class="vbig">' + esc(it.en) + '</div><p class="sub">Từ hoặc cụm từ này có nghĩa là gì?</p>' :
+       f === "pick" ? '<p class="lead">Nghe và chọn từ hoặc cụm từ em vừa nghe.</p>' :
+       '<p class="lead">Nghe máy đọc và gõ lại từ hoặc cụm từ em nghe được (tiếng Anh).</p>') +
+      '<div id="rbody"></div><div id="rfb" role="status"></div><div class="row-actions" id="ract"></div>';
+    $("#qsay").addEventListener("click", function () { sayText(it.en); });
+    $("#qslow").addEventListener("click", function () { if (synth) { stopAll(); synth.speak(utter(it.en, 0.6)); } });
+    var fb = $("#rfb"), act = $("#ract"), rb = $("#rbody"), inp = null;
+    function lockAll() {
+      rb.querySelectorAll("button").forEach(function (x) { x.disabled = true; if (x.textContent === correct) x.classList.add("right"); });
+      if (inp) { inp.disabled = true; var c = $("#rchk"); if (c) c.disabled = true; }
+    }
+    function showEnd(ok) {
+      lockAll();
+      fb.innerHTML = '<div class="note ' + (ok ? "ok" : "") + '">' + (ok ? (res.first ? "Đúng rồi! " : "Đúng rồi! Lần sau em sẽ nhớ. ") : "Đáp án: ") + '<b>' + esc(correct) + '</b>' + (f === "meaning" ? "" : " = " + esc(it.vi)) + '</div>';
+      drawAct();
+    }
+    function drawAct() {
+      act.innerHTML = "";
+      if (res.done) {
+        var nb = mkBtn("Tiếp theo", "btn primary"); nb.addEventListener("click", function () { S.ri++; window.scrollTo({ top: 0 }); drawReview(el); }); act.appendChild(nb);
+        return;
+      }
+      if (f === "type") {
+        var sb = mkBtn("Xem đáp án", "btn quiet"); sb.addEventListener("click", function () { res.done = true; res.revealed = true; if (res.first === null) res.first = false; showEnd(false); }); act.appendChild(sb);
+      }
+      var kb = mkBtn("Bỏ qua", "btn quiet"); kb.addEventListener("click", function () { res.done = true; res.skipped = true; if (res.first === null) res.first = false; showEnd(false); }); act.appendChild(kb);
+    }
+    if (f === "type") {
+      rb.innerHTML = '<div class="try"><input class="field" id="rin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Từ em nghe được"><button type="button" class="btn primary" id="rchk">Kiểm tra</button></div>';
+      inp = $("#rin");
+      function check() {
+        if (res.done) return;
+        var v = inp.value; if (!v.trim()) { fb.innerHTML = '<div class="note">Hãy gõ từ em nghe được.</div>'; return; }
+        res.tries++; if (res.tries === 1) { res.first = false; res.ans = v.trim(); }
+        var a = toks(v).join(" "), b = toks(it.en).join(" ");
+        if (a === b) { if (res.tries === 1) res.first = true; res.done = true; showEnd(true); }
+        else fb.innerHTML = '<div class="note err">Chưa đúng. Hãy nghe lại, nghe chậm nếu cần. Em cũng có thể bấm Xem đáp án hoặc Bỏ qua.</div>';
+      }
+      $("#rchk").addEventListener("click", check);
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); check(); } });
+      setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
+    } else {
+      rb.className = "opts";
+      var opts = res.opts || (res.opts = shuffle([correct].concat(others(it, f === "meaning" ? "vi" : "en", 2))));
+      opts.forEach(function (o) {
+        var b = mkBtn(o, "opt");
+        b.addEventListener("click", function () {
+          if (res.done) return;
+          res.tries++; if (res.tries === 1) { res.first = (o === correct); res.ans = o; }
+          if (o === correct) { res.done = true; showEnd(true); }
+          else { b.disabled = true; b.classList.add("wrong"); fb.innerHTML = '<div class="note err">Chưa đúng. Hãy thử đáp án khác hoặc bấm Bỏ qua.</div>'; }
+        });
+        rb.appendChild(b);
+      });
+    }
+    if (res.done) { if (inp) inp.value = res.ans; showEnd(!!res.first && !res.skipped && !res.revealed); } else drawAct();
+    setTimeout(function () { if (!res.done) sayText(it.en); }, 250);
+  }
+
+  function reviewScore() { var q = 0, n = 0; Object.keys(S.rres).forEach(function (k) { if (S.rres[k].first) q++; n++; }); return q; }
+  function drawResult(el) {
+    head(el, "Phần 4 · Ôn từ vựng", "Kết quả ôn từ vựng");
+    var h = '<div class="score">' + reviewScore() + '/' + totalQ() + '</div><p class="sub">Số câu đúng ngay ở lần thử đầu tiên.</p><div class="reslist">';
+    RV.forEach(function (it) {
+      var rs = Object.keys(S.rres).map(function (k) { return S.rres[k]; }).filter(function (r) { return r.id === it.id; });
+      var g = rs.filter(function (r) { return r.first; }).length;
+      h += '<div class="res"><span><b>' + esc(it.en) + '</b> = ' + esc(it.vi) + '</span><span class="' + (g === rs.length && rs.length ? "ok" : "no") + '">' + g + '/' + rs.length + '</span></div>';
+    });
+    el.insertAdjacentHTML("beforeend", h + '</div><p class="note">Bấm Tiếp tục để nộp bài, hoặc ôn lại từ đầu nếu em muốn.</p><div class="row-actions"><button type="button" class="btn" id="rredo">Ôn lại từ đầu</button></div>');
+    $("#rredo").addEventListener("click", function () { S.rplan = buildPlan(); S.ri = 0; S.rres = {}; drawReview(el); });
+  }
+  function drawReview(el) {
+    stopAll();
+    if (S.ri >= S.rplan.length) { drawResult(el); return; }
+    var p = S.rplan[S.ri];
+    if (p.kind === "cards") drawCards(el, p); else drawQ(el, p);
+  }
+  add({ step: 3, title: "Ôn từ vựng", render: function (el) { drawReview(el); }, need: function () { return ""; } });
+
+  /* ---- Trang 5: nộp bài ---- */
   function totals() {
     var q = QS.filter(function (x) { return S.qa[x.n] && S.qa[x.n].first; }).length;
     var d = DICT.filter(function (x, i) { return S.dic[i] && S.dic[i].first; }).length;
-    return { q: q, d: d };
+    return { q: q, d: d, v: reviewScore() };
   }
-  add({ step: 3, title: "Nộp bài", render: function (el) {
+  add({ step: 4, title: "Nộp bài", render: function (el) {
     head(el, "Nộp bài", "Em đã hoàn thành! Nộp bài cho cô nhé.");
     var t = totals();
     var sum = '<div class="sum"><div class="sumrow"><h4>Học sinh</h4><p id="sumName"></p></div>' +
       '<div class="sumrow"><h4>Phần 2 · 5 câu hỏi</h4><p>Đúng ngay lần đầu: ' + t.q + '/' + QS.length + '</p><div id="sumQ"></div></div>' +
-      '<div class="sumrow"><h4>Phần 3 · Nghe và chép</h4><p>Đúng ngay lần đầu: ' + t.d + '/' + DICT.length + '</p></div></div>';
+      '<div class="sumrow"><h4>Phần 3 · Nghe và chép</h4><p>Đúng ngay lần đầu: ' + t.d + '/' + DICT.length + '</p></div>' +
+      '<div class="sumrow"><h4>Phần 4 · Ôn từ vựng</h4><p>Đúng ngay lần đầu: ' + t.v + '/' + totalQ() + '</p></div></div>';
     el.insertAdjacentHTML("beforeend", sum + '<div class="row-actions"><button type="button" class="btn primary" id="subBtn">Nộp bài cho cô</button></div><div id="subMsg" role="status"></div>');
     $("#sumName").textContent = S.name;
-    QS.forEach(function (q) { var p = document.createElement("p"); p.textContent = q.n + ". " + (S.qa[q.n] && S.qa[q.n].ans ? S.qa[q.n].ans : "(đã xem đáp án)"); $("#sumQ").appendChild(p); });
+    QS.forEach(function (q) { var p = document.createElement("p"); p.textContent = q.n + ". " + (S.qa[q.n] && S.qa[q.n].ans ? S.qa[q.n].ans : "(chưa trả lời)"); $("#sumQ").appendChild(p); });
     $("#subBtn").addEventListener("click", submitAll);
     if (S.submitted) markSubmitted();
   }, need: function () { return ""; } });
@@ -648,8 +805,13 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
       var details = [];
       QS.forEach(function (q) { var r = S.qa[q.n] || {}; details.push({ part: "5 câu hỏi", question: q.q, answer: r.ans || "", correct: q.ans, result: tryMark(r) }); });
       DICT.forEach(function (d, i) { var r = S.dic[i] || {}; details.push({ part: "Nghe và chép", question: "Câu " + (i + 1), answer: r.ans || "", correct: d[0], result: tryMark(r) }); });
+      S.rplan.forEach(function (p, i) {
+        if (p.kind !== "q") return;
+        var r = S.rres[i];
+        details.push({ part: "Ôn từ vựng", question: FMT_NAME[p.f] + ": " + p.it.en, answer: r && r.ans ? r.ans : "", correct: p.f === "meaning" ? p.it.vi : p.it.en, result: tryMark(r) });
+      });
       var t = totals();
-      var okSub = await post({ type: "submit", name: S.name.trim(), lesson: LESSON, summary: { recordings: 0, avg: null, full: null, writes: QS.length + " câu hỏi, " + DICT.length + " câu chép", quiz: (t.q + t.d) + "/" + (QS.length + DICT.length) }, details: details });
+      var okSub = await post({ type: "submit", name: S.name.trim(), lesson: LESSON, summary: { recordings: 0, avg: null, full: null, writes: QS.length + " câu hỏi, " + DICT.length + " câu chép, " + totalQ() + " câu ôn từ", quiz: (t.q + t.d + t.v) + "/" + (QS.length + DICT.length + totalQ()) }, details: details });
       if (!okSub) throw new Error("submit");
       S.submitted = true; markSubmitted();
     } catch (e) {
