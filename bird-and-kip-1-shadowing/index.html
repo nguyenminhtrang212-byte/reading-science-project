@@ -138,7 +138,8 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
   "use strict";
   var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnf8X3_Xfk9F_8HQtBwSFU_s28sRjxKb0aFaHCA4ybmMJvgaztBAbdvaFzITdbVXBt/exec";
   var LESSON = "Video shadowing - Bird and Kip 1 - A Perfect Tree";
-  var VIDEO = "video.mp4";
+  var VIDEO = "video.mp4";          /* bản đã tắt tiếng người kể: dùng khi ghi âm */
+  var VIDEO_ORIG = "original.mp4";  /* bản gốc có giọng người kể: dùng khi xem */
   var SPK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
 
   /* ---- Lời thoại: [bắt đầu(s), kết thúc(s), tiếng Anh, tiếng Việt]. Cô chỉnh thời gian ở đây nếu cần. ---- */
@@ -276,8 +277,8 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
       render: function (host) {
         var el = scene(0, "Chào em", "Cùng luyện nói với Bird và Kip");
         el.insertAdjacentHTML("beforeend",
-          '<p class="lead">Hôm nay em sẽ xem một đoạn phim ngắn, rồi <b>tự đọc lại lời của người kể chuyện</b> trong lúc nhạc nền vẫn chạy.</p>' +
-          '<div class="kv"><b>1</b><span>Xem video (chọn phụ đề English, Tiếng Việt hoặc song ngữ)</span><b>2</b><span>Ghi âm giọng đọc của em cùng nhạc nền</span><b>3</b><span>Chọn từ vựng em biết, rồi luyện khoảng 5–10 phút</span><b>4</b><span>Nộp bài cho cô</span></div>' +
+          '<p class="lead">Hôm nay em sẽ xem một đoạn phim ngắn, rồi <b>tự đọc lại lời của người kể chuyện</b> trên bản đã tắt tiếng người kể, trong lúc nhạc nền vẫn chạy.</p>' +
+          '<div class="kv"><b>1</b><span>Xem video gốc (chọn phụ đề English, Tiếng Việt hoặc song ngữ)</span><b>2</b><span>Ghi âm giọng đọc của em trên video đã tắt tiếng người kể, chỉ còn nhạc nền</span><b>3</b><span>Chọn từ vựng em biết, rồi luyện khoảng 5–10 phút</span><b>4</b><span>Nộp bài cho cô</span></div>' +
           '<div class="note">🎧 Em nên <b>đeo tai nghe</b> khi ghi âm để bản thu rõ giọng em và nhạc nền không bị dội.</div>' +
           '<label for="nameIn" style="display:block;margin-top:14px;font-weight:500">Tên của em</label>' +
           '<input class="field" id="nameIn" autocomplete="name" placeholder="Ví dụ: Nguyễn Minh Anh" value="' + esc(S.name) + '">');
@@ -293,10 +294,10 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
       g: 1, done: function () { return S.watched; }, need: "Em xem hết video một lần để mở bước tiếp theo.",
       render: function (host) {
         var el = scene(1, "Bước 1", "Xem video");
-        el.insertAdjacentHTML("beforeend", '<p class="sub">Lời người kể chuyện đã được tắt tiếng, chỉ còn nhạc nền. Em đọc phụ đề để biết lời thoại.</p>');
+        el.insertAdjacentHTML("beforeend", '<p class="sub">Đây là <b>video gốc</b> có giọng người kể chuyện. Em vừa nghe vừa đọc phụ đề, chú ý cách người kể đọc từng câu. Ở bước sau em sẽ tự đọc lại.</p>');
         var mb = document.createElement("div"); mb.className = "row"; mb.style.marginTop = "0"; mb.style.marginBottom = "10px";
         var box = document.createElement("div"); box.className = "vbox";
-        box.classList.add("hasctl"); var v = document.createElement("video"); v.src = VIDEO; v.controls = true; v.preload = "metadata"; v.setAttribute("playsinline", "");
+        box.classList.add("hasctl"); var v = document.createElement("video"); v.src = VIDEO_ORIG; v.controls = true; v.preload = "metadata"; v.setAttribute("playsinline", "");
         var subs = document.createElement("div"); subs.className = "subs"; subs.setAttribute("aria-live", "off");
         box.appendChild(v); box.appendChild(subs);
         var upd = bindSubs(v, subs);
@@ -317,7 +318,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
       g: 2, done: function () { return !!(S.rec && S.rec.dur >= 20); }, need: "Em ghi âm hết video (hoặc ít nhất 20 giây) để tiếp tục.",
       render: function (host) {
         var el = scene(2, "Bước 2", "Đọc theo người kể chuyện");
-        el.insertAdjacentHTML("beforeend", '<p class="sub">Bấm <b>Bắt đầu ghi âm</b>. Sau khi đếm 3, 2, 1, video sẽ chạy và em <b>đọc to lời thoại</b> hiện trên màn hình. Bản ghi gồm giọng em và nhạc nền của video.</p>');
+        el.insertAdjacentHTML("beforeend", '<p class="sub">Ở video này <b>giọng người kể chuyện đã được tắt</b>, chỉ còn nhạc nền. Bấm <b>Bắt đầu ghi âm</b>, sau khi đếm 3, 2, 1 video sẽ chạy và em <b>đọc to lời thoại</b> hiện trên màn hình. Bản ghi gồm giọng em và nhạc nền.</p>');
         var mb = document.createElement("div"); mb.className = "row"; mb.style.marginTop = "0"; mb.style.marginBottom = "10px";
         var box = document.createElement("div"); box.className = "vbox";
         var v = document.createElement("video"); v.src = VIDEO; v.controls = false; v.preload = "auto"; v.setAttribute("playsinline", "");
