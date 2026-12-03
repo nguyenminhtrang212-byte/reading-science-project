@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map/Plan Labelling từ gốc rễ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap">
+<style>:root{--accent:#2E799E;--bg:#F9FCFD;--soft:#E3F0F7;--head:#D1E5F0;--card:#FFFFFF;--ink:#18242F;--muted:#56636E;--rule:#D8E1E6;
+--ok:#2B7A4B;--ok-soft:#E1F3E8;--bad:#B3373A;--bad-soft:#FAE4E3;--warn:#8F5600;--warn-soft:#FDF0DC;--mark:#FFE98A;
+--ui:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;--word:"Gentium Book Plus",Georgia,serif;--shadow:0 1px 2px rgba(20,40,60,.06),0 6px 18px rgba(20,40,60,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#7CC0E3;--bg:#111A20;--soft:#1B2C36;--head:#1F3542;--card:#18242C;--ink:#E6EDF1;--muted:#9EADB7;--rule:#2B3B45;--ok:#6CCB93;--ok-soft:#173326;--bad:#F2928E;--bad-soft:#3B1F21;--warn:#EDB767;--warn-soft:#3A2C14;--mark:#5E5418;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--accent:#7CC0E3;--bg:#111A20;--soft:#1B2C36;--head:#1F3542;--card:#18242C;--ink:#E6EDF1;--muted:#9EADB7;--rule:#2B3B45;--ok:#6CCB93;--ok-soft:#173326;--bad:#F2928E;--bad-soft:#3B1F21;--warn:#EDB767;--warn-soft:#3A2C14;--mark:#5E5418;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:17px;line-height:1.65;padding:0 0 90px}
+.top{background:var(--head);padding:14px 16px 12px}
+.top-in{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+.top h1{margin:0;font-family:var(--word);font-size:clamp(24px,4.6vw,32px);line-height:1.2}
+.meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--muted)}
+.meta .pill{background:var(--card);color:var(--accent);border-radius:999px;padding:1px 10px;font-weight:700}
+.linkbtn{border:0;background:none;color:var(--accent);text-decoration:underline;padding:0;font:inherit;cursor:pointer}
+.prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}.prog .bar{flex:1;height:8px;border-radius:99px;background:var(--card);overflow:hidden}.prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+main{max-width:760px;margin:0 auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+h2{margin:0;font-size:clamp(21px,4vw,26px);line-height:1.3;text-wrap:balance}h3{margin:0;font-size:18px}p{margin:0}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:12px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted)}
+.note{background:var(--soft);border-radius:10px;padding:12px 14px}
+.warnbox{background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:0 10px 10px 0;padding:12px 14px}
+.okbox{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:12px 14px}
+.badbox{background:var(--bad-soft);border-left:4px solid var(--bad);border-radius:0 10px 10px 0;padding:12px 14px}
+ul.l,ol.l{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.en{font-family:var(--word);font-size:1.06em}
+b.k{background:var(--mark);padding:0 3px;border-radius:3px;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--rule);padding:8px 6px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600;font-size:13px}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:13px 22px;font-weight:700;font-size:17px;min-height:48px}
+.btn:disabled{opacity:.45;cursor:not-allowed}.btn.sec{background:var(--card);color:var(--accent);border:2px solid var(--accent)}
+.nav{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.say{border:2px solid var(--rule);background:var(--card);border-radius:999px;height:40px;min-width:40px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 10px;vertical-align:middle}
+.say svg{width:20px;height:20px;fill:var(--accent)}.say span{font-size:13px;font-weight:700;color:var(--accent)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:2px solid var(--rule);background:var(--card);border-radius:12px;padding:12px 14px;width:100%;font-size:16px;line-height:1.5}
+.opt .lt{flex:none;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--accent)}.opt.right{border-color:var(--ok);background:var(--ok-soft)}.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}.opt:disabled{cursor:default}
+input.t{font:inherit;font-size:18px;border:2px solid var(--rule);border-radius:10px;padding:10px 12px;width:100%;background:var(--card);color:var(--ink)}input.t:focus{border-color:var(--accent);outline:none}
+.mapwrap{border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:#FBFAF4}.mapwrap svg{display:block;width:100%;height:auto}
+.gate{position:fixed;inset:0;background:rgba(10,18,24,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}
+.gate-box{background:var(--card);border-radius:16px;padding:22px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:40;max-width:90vw}
+.modal{position:fixed;inset:0;background:rgba(10,18,24,.55);z-index:25;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}
+.modal .card{max-width:760px;width:100%;margin:20px 0}
+@media (max-width:520px){body{font-size:16px}.card{padding:15px}}
+
+:root{--on:#FFFFFF}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--on:#0E1A20}}:root[data-theme="dark"]{--on:#0E1A20}
+.btn{color:var(--on)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input.t{flex:1;min-width:180px}
+.word{font-size:clamp(34px,8vw,48px);font-weight:700;line-height:1.1;margin:4px 0 0;color:var(--ink)}
+.wmeta{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.pos{font-style:italic;color:var(--muted);font-size:15px}.ipa{font-family:var(--word);color:var(--accent);font-size:20px}
+.vi{font-size:20px;font-weight:700}
+.exbox{background:var(--soft);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.figbox{display:flex;flex-direction:column;gap:4px}.fig{width:100%;max-width:340px;border:1px solid var(--rule);border-radius:10px}
+.qbox{border-top:1px dashed var(--rule);padding-top:12px;display:flex;flex-direction:column;gap:10px}.qbox:first-of-type{border-top:0;padding-top:0}
+p.gap{font-size:19px;background:var(--soft);border-radius:8px;padding:10px 12px}
+.chips{display:flex;flex-direction:column;gap:6px}.chip{display:flex;align-items:center;gap:8px}
+.pilltag{background:var(--warn-soft);color:var(--warn);font-weight:700;font-size:13px;border-radius:999px;padding:2px 10px}
+</style></head><body>
+<div class="top"><div class="top-in">
+ <div class="meta"><span class="pill">Map/Plan Labelling · Link 1/10</span><span>Học sinh: <b id="nameShow">…</b> · <button class="linkbtn" id="changeName">đổi tên</button></span></div>
+ <h1>Map/Plan Labelling từ gốc rễ</h1><p class="muted">Link 1 · Hiểu dạng bài và quy trình 6 việc · 12 trang bài giảng + 24 câu kiểm tra (đạt từ 80%)</p>
+ <div class="prog"><div class="bar"><i id="bar" style="width:0"></i></div><span id="progT"></span></div>
+</div></div>
+<main id="main"></main>
+<div class="modal" id="modal" hidden></div>
+<div class="gate" id="gate" hidden><div class="gate-box" role="dialog" aria-modal="true" aria-labelledby="gT">
+ <h2 id="gT">Chào em!</h2><p>Em gõ <b>họ và tên</b> để cô nhận đúng kết quả của em.</p>
+ <input class="t" id="gateName" autocomplete="name" placeholder="Ví dụ: Nguyễn Văn Sáng" aria-label="Họ và tên">
+ <p class="warnbox" id="gateErr" hidden>Em cần nhập họ tên trước khi bắt đầu.</p>
+ <button class="btn" id="gateGo">Bắt đầu</button>
+</div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+// ===== Dùng chung cho chuỗi 10 link Map/Plan Labelling =====
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwnf8X3_Xfk9F_8HQtBwSFU_s28sRjxKb0aFaHCA4ybmMJvgaztBAbdvaFzITdbVXBt/exec';
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function store(k, v){ try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY + k)); localStorage.setItem(KEY + k, JSON.stringify(v)); } catch(e){ return null; } }
+function gname(v){ try { if (v === undefined) return (localStorage.getItem("sang-name") || "").replace(/^"|"$/g, ""); localStorage.setItem("sang-name", JSON.stringify(v)); } catch(e){ return ""; } }
+function toast(t){ const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 3000); }
+function shuffle(a){ const b = a.slice(); for (let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+
+// ---- giọng đọc (Anh – Anh ưu tiên) ----
+const synth = window.speechSynthesis || null; let VOICE = null;
+function pickVoice(){ if (!synth) return; const vs = synth.getVoices().filter(v => /^en/i.test(v.lang)); if (!vs.length) return;
+  const sc = v => (/en-GB/i.test(v.lang) ? 3 : 0) + (/natural|online|google|neural/i.test(v.name) ? 4 : 0) + (/libby|sonia|serena|kate|hazel|female/i.test(v.name) ? 1 : 0);
+  VOICE = vs.sort((a, b) => sc(b) - sc(a))[0]; }
+if (synth){ pickVoice(); synth.onvoiceschanged = pickVoice; }
+function say(text, slow, onend){ if (!synth){ toast("Máy chưa đọc được. Em mở bằng Chrome, Edge hoặc Safari."); return; }
+  synth.cancel(); const u = new SpeechSynthesisUtterance(String(text)); if (VOICE){ u.voice = VOICE; u.lang = VOICE.lang; } else u.lang = "en-GB";
+  u.rate = (slow ? 0.68 : 0.9); if (onend) u.onend = onend; synth.speak(u); }
+function sayQueue(list, gap){ if (!synth) return; synth.cancel(); let i = 0; const next = () => { if (i >= list.length) return; const [t, s] = list[i++]; setTimeout(() => say(t, s, next), i === 1 ? 0 : (gap || 350)); }; next(); }
+const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const sayBtn = (t, lab, slow) => `<button class="say${slow ? " sl" : ""}" data-say="${esc(t)}" ${slow ? "data-slow" : ""} aria-label="Nghe ${esc(lab || t)}">${SPK}${slow ? "<span>Chậm</span>" : ""}</button>`;
+
+// ---- gửi kết quả cho cô ----
+async function postJSON(obj){ const body = JSON.stringify(obj);
+  try { const r = await fetch(SCRIPT_URL, {method:"POST", body, headers:{"Content-Type":"text/plain;charset=utf-8"}, redirect:"follow"}); const j = await r.json(); if (!j.ok) throw new Error(j.error || "fail"); return j; }
+  catch(err){ if (err instanceof TypeError){ await fetch(SCRIPT_URL, {method:"POST", body, mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}}); return {ok:true}; } throw err; } }
+
+// ---- tên học sinh ----
+function initGate(onReady){ const show = () => { $("#gate").hidden = false; $("#gateName").value = gname(); setTimeout(() => $("#gateName").focus(), 50); };
+  $("#gateGo").onclick = () => { const v = $("#gateName").value.trim(); if (v.length < 2){ $("#gateErr").hidden = false; return; } gname(v); $("#nameShow").textContent = v; $("#gate").hidden = true; onReady && onReady(); };
+  $("#gateName").onkeydown = e => { if (e.key === "Enter") $("#gateGo").click(); };
+  $("#changeName").onclick = show;
+  if (gname()){ $("#nameShow").textContent = gname(); onReady && onReady(); } else show(); }
+document.addEventListener("click", e => { const b = e.target.closest("[data-say]"); if (b){ e.preventDefault(); say(b.dataset.say, b.dataset.slow != null); } });
+
+// ===== Bản đồ minh họa (tự vẽ, không lấy từ sách) =====
+// Greenfield Farm: dùng cho Link 1 và các link sau
+function farmMap(o){ o = o || {};
+  const hi = o.hi || [], q = o.q || {}, route = o.route;
+  const box = (L, x, y, w, h) => { const on = hi.includes(L), lab = q[L] || L;
+    return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${on ? "#FFE98A" : "#FFFFFF"}" stroke="${on ? "#B8860B" : "#6B7C86"}" stroke-width="${on ? 3 : 1.6}"/>
+      <text x="${x + w/2}" y="${y + h/2 + 8}" text-anchor="middle" font-size="${lab.length > 2 ? 15 : 24}" font-weight="700" fill="#1F3542">${lab}</text></g>`; };
+  const named = (t, x, y, w, h, fill) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="#6B7C86" stroke-width="1.4"/><text x="${x + w/2}" y="${y + h/2 + 5}" text-anchor="middle" font-size="15" font-weight="600" fill="#1F3542">${t}</text></g>`;
+  return `<svg viewBox="0 0 600 450" role="img" aria-label="Bản đồ Greenfield Farm" font-family="Be Vietnam Pro, Segoe UI, sans-serif">
+  <rect width="600" height="450" fill="#F4F1E4"/>
+  <text x="300" y="22" text-anchor="middle" font-size="17" font-weight="700" fill="#1F3542">Greenfield Farm</text>
+  <!-- đường -->
+  <path d="M250 450 V95" stroke="#DCCDA8" stroke-width="26" fill="none"/>
+  <path d="M250 300 H420 V95" stroke="#DCCDA8" stroke-width="20" fill="none"/>
+  <path d="M250 95 C300 60 370 60 420 95" stroke="#8A6D3B" stroke-width="3" stroke-dasharray="8 6" fill="none"/>
+  <text x="243" y="250" font-size="13" fill="#5E4A22" font-weight="700" transform="rotate(-90 243 250)" text-anchor="middle">Main Path</text>
+  <text x="335" y="304" font-size="13" fill="#5E4A22" font-weight="700" text-anchor="middle">Side Path</text>
+  <text x="335" y="60" font-size="13" fill="#5E4A22" font-weight="700" text-anchor="middle">Footpath</text>
+  <!-- địa danh có tên -->
+  <ellipse cx="135" cy="115" rx="72" ry="38" fill="#BFDDEB" stroke="#5A8FA8" stroke-width="1.6"/><text x="135" y="120" text-anchor="middle" font-size="15" font-weight="600" fill="#1F3542">Fish Pool</text>
+  ${named("New Barn", 285, 120, 105, 55, "#E9D9C3")}
+  ${named("Car Park", 100, 335, 118, 80, "#E1E5E8")}
+  ${named("Farm Yard", 450, 350, 135, 70, "#E5EBD3")}
+  <!-- chữ cái -->
+  ${box("A", 20, 200, 70, 70)}${box("B", 470, 30, 105, 55)}${box("C", 15, 345, 75, 60)}
+  ${box("D", 450, 105, 95, 65)}${box("E", 450, 180, 95, 65)}${box("H", 450, 255, 95, 65)}
+  ${box("F", 110, 205, 105, 70)}${box("G", 290, 210, 95, 60)}${box("I", 280, 345, 100, 60)}
+  <!-- lối vào -->
+  <g><polygon points="250,428 258,442 242,442" fill="#B3373A"/><text x="268" y="440" font-size="13" font-weight="700" fill="#B3373A">Entrance · You are here</text></g>
+  <!-- la bàn -->
+  <g transform="translate(577 215)"><circle r="17" fill="#fff" stroke="#6B7C86"/><polygon points="0,-14 5,2 -5,2" fill="#1F3542"/><text y="-20" text-anchor="middle" font-size="12" font-weight="700">N</text></g>
+  ${route ? `<path d="${route}" stroke="#B3373A" stroke-width="4" fill="none" stroke-dasharray="2 7" stroke-linecap="round"/>` : ""}
+  </svg>`; }
+
+// Sơ đồ mặt bằng nhỏ cho Dạng 1 (điền từ)
+function sportsPlan(){ return `<svg viewBox="0 0 560 300" role="img" aria-label="Sơ đồ Riverside Sports Centre" font-family="Be Vietnam Pro, Segoe UI, sans-serif">
+  <rect width="560" height="300" fill="#F4F1E4"/><text x="280" y="22" text-anchor="middle" font-size="16" font-weight="700" fill="#1F3542">Riverside Sports Centre · Ground floor</text>
+  <rect x="30" y="40" width="500" height="230" fill="#fff" stroke="#1F3542" stroke-width="3"/>
+  <rect x="30" y="40" width="200" height="110" fill="#BFDDEB" stroke="#1F3542"/><text x="130" y="100" text-anchor="middle" font-size="15" font-weight="600">Swimming Pool</text>
+  <rect x="230" y="40" width="150" height="110" fill="#fff" stroke="#1F3542"/><text x="305" y="92" text-anchor="middle" font-size="16" font-weight="700" fill="#B3373A">11 ________</text>
+  <rect x="380" y="40" width="150" height="110" fill="#fff" stroke="#1F3542"/><text x="455" y="100" text-anchor="middle" font-size="15" font-weight="600">Café</text>
+  <rect x="30" y="190" width="150" height="80" fill="#fff" stroke="#1F3542"/><text x="105" y="236" text-anchor="middle" font-size="16" font-weight="700" fill="#B3373A">12 ________</text>
+  <rect x="380" y="190" width="150" height="80" fill="#fff" stroke="#1F3542"/><text x="455" y="236" text-anchor="middle" font-size="15" font-weight="600">Reception</text>
+  <text x="280" y="175" text-anchor="middle" font-size="13" fill="#56636E">corridor</text>
+  <polygon points="280,262 290,278 270,278" fill="#B3373A"/><text x="298" y="290" font-size="12" font-weight="700" fill="#B3373A">Main entrance</text>
+  </svg>`; }
+
+// ===== LINK 1 · Map/Plan Labelling từ gốc rễ: bài giảng + kiểm tra =====
+const KEY = "map-L1-", LESSON = "Map Labelling · Link 1";
+const PASS = 0.8;
+const placeNames = ["Car Park", "New Barn", "Fish Pool", "Farm Yard", "Main Path", "Side Path", "Footpath", "Entrance"];
+
+const PAGES = [
+{t:"Map/Plan Labelling là gì?", h:`
+ <p><b>Map/Plan Labelling</b> là dạng bài cho em một <b>bản đồ (map)</b> hoặc một <b>sơ đồ mặt bằng (plan)</b>. Em nghe rồi xác định các vị trí còn trống trên hình.</p>
+ <div class="note"><p><b>Hay gặp ở đâu?</b> Thường ở <b>Part 2</b> của IELTS Listening: một người nói giới thiệu một địa điểm (hướng dẫn viên, quản lý, nhân viên…). Thỉnh thoảng cũng xuất hiện ở Part 1 hoặc Part 3.</p></div>
+ <table><tr><th>Từ trong đề</th><th>Nghĩa đúng</th><th>Ví dụ</th></tr>
+ <tr><td class="en"><b>map</b></td><td>bản đồ một khu vực <b>ngoài trời</b></td><td>công viên, nông trại, thị trấn, khu bảo tồn</td></tr>
+ <tr><td class="en"><b>plan</b></td><td>sơ đồ mặt bằng <b>bên trong</b> một tòa nhà (không phải “kế hoạch”)</td><td>bảo tàng, thư viện, nhà thi đấu, văn phòng</td></tr></table>
+ <p class="muted">Mỗi bài thường có khoảng <b>4–6 câu</b> (ví dụ câu 11–15). Câu hỏi đi theo <b>đúng thứ tự</b> em nghe.</p>`},
+{t:"Hai dạng đề bài", h:`
+ <h3>Dạng 1 · Điền tên vào chỗ trống trên bản đồ</h3>
+ <p>Trên hình có các ô trống đánh số (11, 12…). Em nghe rồi <b>viết tên địa điểm</b> vào ô. Có hai kiểu:</p>
+ <ul class="l"><li>Đề cho sẵn một <b>danh sách tên</b> (A–G): em chọn tên phù hợp và ghi chữ cái của tên đó.</li><li>Đề không cho danh sách: em <b>viết từ nghe được</b>, đúng <b>giới hạn số từ</b> (trang 3).</li></ul>
+ <div class="mapwrap">${sportsPlan()}</div>
+ <h3 style="margin-top:6px">Dạng 2 · Ghi chữ cái đúng vào câu hỏi</h3>
+ <p>Bản đồ có sẵn các <b>chữ cái A, B, C…</b>; đề cho danh sách địa điểm (câu 11–15). Em nghe để biết mỗi địa điểm ở chữ cái nào, rồi <b>chỉ ghi chữ cái</b>.</p>
+ <div class="mapwrap">${farmMap()}</div>
+ <table><tr><th>Câu</th><th>Địa điểm</th><th>Đáp án</th></tr><tr><td>11</td><td>Café</td><td>____</td></tr><tr><td>12</td><td>Gift shop</td><td>____</td></tr><tr><td>13</td><td>Toilets</td><td>____</td></tr></table>`},
+{t:"Đọc kỹ yêu cầu: được viết mấy từ?", h:`
+ <p>Với <b>Dạng 1 khi phải tự viết từ</b>, đề luôn có câu giới hạn số từ. Viết thừa một từ là <b>mất điểm</b>, dù nghĩa đúng.</p>
+ <table><tr><th>Yêu cầu</th><th>Nghĩa</th><th>Ví dụ đáp án hợp lệ</th></tr>
+ <tr><td class="en">ONE WORD ONLY</td><td>chỉ một từ</td><td class="en">barn</td></tr>
+ <tr><td class="en">ONE WORD AND/OR A NUMBER</td><td>một từ, hoặc một số, hoặc một từ + một số</td><td class="en">gate 3</td></tr>
+ <tr><td class="en">NO MORE THAN THREE WORDS</td><td>tối đa ba từ</td><td class="en">old stone bridge</td></tr>
+ <tr><td class="en">NO MORE THAN TWO WORDS AND/OR A NUMBER</td><td>tối đa hai từ, có thể thêm một số</td><td class="en">gift shop</td></tr></table>
+ <div class="warnbox"><p><b>Bẫy hay gặp:</b> nghe “<span class="en">the old barn</span>” nhưng đề yêu cầu ONE WORD ONLY → chỉ viết <b class="en">barn</b>. Mạo từ <i>the</i> cũng tính là một từ, nên bỏ đi.</p></div>
+ <div class="badbox"><p><b>Chính tả:</b> viết sai chính tả (ví dụ <s>resepsion</s> thay vì <b class="en">reception</b>) bị chấm <b>sai</b>.</p></div>
+ <div class="okbox"><p><b>Dạng 2 (ghi chữ cái) thì sao?</b> Em chỉ ghi chữ cái (A, B, C…). Bước đếm số từ <b>không cần</b>.</p></div>`},
+{t:"Trọng tâm: nghiên cứu bản đồ TRƯỚC khi nghe", h:`
+ <p>Trước mỗi phần nghe, băng sẽ nói <span class="en">“You now have some time to look at questions 11 to 15.”</span> Em có khoảng <b>30 giây đến 1 phút</b>. Đây là lúc quyết định em làm đúng hay sai.</p>
+ <div class="note"><p><b>5 việc làm trong thời gian đọc đề</b> (sẽ học từng việc ở các trang sau):</p>
+ <ol class="l"><li>Đọc <b>tiêu đề</b>: đây là khu vực gì?</li><li>Ghi nhớ <b>tên các địa danh</b> và <b>tuyến đường</b> có sẵn.</li><li>Xem <b>vị trí tương quan</b> giữa các địa danh.</li><li><b>Đọc thầm hoặc đọc nhỏ</b> tên địa danh để nhận ra khi nghe.</li><li>Tìm <b>điểm xuất phát</b> và <b>la bàn</b>.</li></ol></div>
+ <p>Khi nghe, em <b>dùng bút chì hoặc ngón tay</b> đi theo lời người nói (trang 11).</p>`},
+{t:"Việc 1 · Đọc tiêu đề của bản đồ", h:`
+ <p>Tiêu đề cho em biết <b>loại khu vực</b>. Từ đó em <b>đoán trước</b> những từ có thể nghe thấy.</p>
+ <table><tr><th>Tiêu đề</th><th>Khu vực</th><th>Từ có thể nghe</th></tr>
+ <tr><td class="en">Greenfield Farm</td><td>nông trại</td><td class="en">barn, farm yard, pond, orchard, picnic area</td></tr>
+ <tr><td class="en">Riverside Sports Centre</td><td>trung tâm thể thao</td><td class="en">reception, changing rooms, swimming pool, gym</td></tr>
+ <tr><td class="en">City Museum – Ground Floor</td><td>bảo tàng (sơ đồ tầng)</td><td class="en">gallery, gift shop, cloakroom, staircase, lift</td></tr>
+ <tr><td class="en">Town Centre</td><td>trung tâm thị trấn</td><td class="en">library, post office, bus station, roundabout</td></tr></table>
+ <div class="okbox"><p>Đọc tiêu đề mất 2 giây, nhưng giúp não em “bật” đúng nhóm từ vựng. Vì vậy em nghe nhanh hơn.</p></div>`},
+{t:"Việc 2 · Ghi nhớ tên địa danh và tuyến đường", h:`
+ <div class="mapwrap">${farmMap()}</div>
+ <p>Trên bản đồ có hai nhóm thông tin đã in sẵn:</p>
+ <ul class="l"><li><b>Địa danh:</b> <span class="en">Car Park, New Barn, Fish Pool, Farm Yard, Entrance</span></li>
+ <li><b>Tuyến đường:</b> <span class="en">Main Path</span> (đường chính), <span class="en">Side Path</span> (đường nhánh), <span class="en">Footpath</span> (đường mòn đi bộ)</li></ul>
+ <div class="note"><p><b>Vì sao phải nhớ?</b> Người nói sẽ dùng chính những tên này làm <b>mốc</b> để chỉ vị trí đáp án. Ví dụ: <i class="en">“The café is <b class="k">opposite the car park</b>.”</i> Nếu em chưa biết Car Park ở đâu thì không tìm được café.</p></div>
+ <div class="warnbox"><p>Nếu có hai địa danh tên giống nhau (ví dụ <i class="en">New Barn</i> và <i class="en">Old Barn</i>), em cần nghe thêm chi tiết để phân biệt.</p></div>`},
+{t:"Việc 3 · Quan sát vị trí tương quan", h:`
+ <p>Sau khi biết tên, em xem <b>mỗi chữ cái nằm ở đâu so với các mốc</b>. Hãy tự “nói” vị trí trong đầu bằng tiếng Anh.</p>
+ <table><tr><th>Cụm</th><th>Nghĩa</th></tr>
+ <tr><td class="en">opposite / in front of</td><td>đối diện / ở phía trước</td></tr>
+ <tr><td class="en">next to / beside</td><td>bên cạnh</td></tr>
+ <tr><td class="en">between A and B</td><td>ở giữa A và B</td></tr>
+ <tr><td class="en">on the left / right of …</td><td>ở bên trái / phải của …</td></tr>
+ <tr><td class="en">at the end of …</td><td>ở cuối …</td></tr>
+ <tr><td class="en">just past / just before …</td><td>ngay sau khi đi qua / ngay trước khi tới …</td></tr></table>
+ <div class="warnbox"><p><b>Trái hay phải?</b> “<span class="en">On your left</span>” là bên trái <b>của người đang đi</b>. Nếu đường đi hướng <b>xuống phía dưới</b> tờ giấy, thì bên trái của người đi là <b>bên phải tờ giấy</b>. Hãy xoay bản đồ hoặc tưởng tượng mình đang đi trên đường.</p></div>`},
+{t:"Luyện: mô tả vị trí trên bản đồ", h:`
+ <div class="mapwrap">${farmMap({hi:["D","E","F","G","H","I"]})}</div>
+ <p>Đọc 4 mô tả dưới đây. Với mỗi câu, <b>chạm vào chữ cái đúng</b>. Làm đúng cả 4 câu mới mở khóa trang tiếp.</p>
+ <div id="p8task"></div>`, task:"p8"},
+{t:"Việc 4 · Đọc to tên các địa danh", h:`
+ <p>Khi nghiên cứu bản đồ, hãy <b>đọc nhỏ</b> tên các địa danh. Cách đọc có thể khác cách em tưởng, nên nếu chỉ nhìn chữ, lúc nghe em dễ không nhận ra.</p>
+ <p><b>Bấm nghe từng tên</b> và đọc theo (bấm đủ tất cả để mở khóa):</p>
+ <div id="p9task"></div>
+ <div class="note"><p><b>Mẹo phát âm:</b> các cụm như <span class="en">car park, farm yard, footpath</span> thường nhấn mạnh <b>từ đầu</b>: <span class="en"><b>CAR</b> park, <b>FOOT</b>path</span>. Âm cuối thường bị nuốt khi nói nhanh: <span class="en">“main path”</span> nghe gần như <span class="en">“mai’ path”</span>.</p></div>`, task:"p9"},
+{t:"Việc 5 · Xác định điểm xuất phát và la bàn", h:`
+ <div class="mapwrap">${farmMap()}</div>
+ <p>Đây là bước <b>quan trọng</b>: em phải biết người nói đang đứng ở đâu thì mới đi theo được.</p>
+ <ul class="l"><li>Tìm ký hiệu <b>“You are here”</b>, <b>Entrance</b> (lối vào) hoặc <b>Reception</b>.</li>
+ <li>Nghe câu mở đầu, ví dụ: <i class="en">“We're now standing at the main entrance…”</i> → đặt bút vào lối vào.</li>
+ <li>Xem <b>la bàn</b> (chữ N). Đừng mặc định phía trên tờ giấy luôn là hướng bắc. Nếu la bàn xoay, em xoay theo.</li></ul>
+ <div class="okbox"><p>Trên bản đồ này: điểm xuất phát là <b>Entrance</b> (tam giác đỏ, dưới cùng), mũi tên N chỉ lên trên.</p></div>`},
+{t:"Việc 6 · Dùng bút chì đi theo bài nghe", h:`
+ <p>Trong lúc nghe, đặt <b>đầu bút chì (hoặc ngón tay)</b> ở điểm xuất phát và <b>di chuyển theo lời người nói</b>. Khi người nói dừng ở một địa điểm, đó thường là đáp án.</p>
+ <ul class="l"><li>Câu hỏi đi theo <b>đúng thứ tự</b> bài nghe: câu 11 trước, rồi câu 12…</li>
+ <li><b>Lỡ một câu?</b> Bỏ qua ngay, tập trung vào câu tiếp theo. Cuối bài, em <b>đoán</b> câu bị lỡ (bài thi không trừ điểm khi sai).</li>
+ <li>Sau mỗi đáp án, <b>giữ bút ở đó</b>: vị trí vừa tìm thường là mốc cho câu sau.</li></ul>
+ <p><b>Thử ngay:</b> bấm nghe đoạn ngắn rồi dùng ngón tay đi theo trên bản đồ. Café ở chữ nào?</p>
+ <div class="mapwrap">${farmMap()}</div>
+ <p>${sayBtn("We're standing at the entrance. Walk up the main path. On your right, just opposite the car park, you'll see the café.", "đoạn nghe")} ${sayBtn("We're standing at the entrance. Walk up the main path. On your right, just opposite the car park, you'll see the café.", "đoạn nghe chậm", true)}</p>
+ <div id="p11task"></div>`, task:"p11"},
+{t:"Tóm tắt quy trình trước khi kiểm tra", h:`
+ <ol class="l"><li><b>Đọc yêu cầu:</b> dạng điền từ (đếm số từ) hay dạng ghi chữ cái.</li>
+ <li><b>Đọc tiêu đề</b> → đoán khu vực và từ vựng.</li>
+ <li><b>Ghi nhớ tên địa danh và tuyến đường</b> → đây là các mốc.</li>
+ <li><b>Quan sát vị trí tương quan</b> → tự nói <i class="en">opposite, next to, between…</i></li>
+ <li><b>Đọc nhỏ tên địa danh</b> → nhận ra khi nghe.</li>
+ <li><b>Tìm điểm xuất phát và la bàn.</b></li>
+ <li><b>Nghe:</b> bút chì đi theo lời người nói, giữ đúng thứ tự câu hỏi, lỡ thì bỏ qua.</li></ol>
+ <div class="note"><p>Tiếp theo là <b>24 câu kiểm tra</b>, mỗi câu một trang. Em cần đúng <b>ít nhất 80% (20/24 câu)</b> để đạt. Nếu sai, máy chỉ cho em trang cần đọc lại.</p></div>`}
+];
+
+const M = () => `<div class="mapwrap">${farmMap()}</div>`;
+const QUIZ = [
+ {p:0, q:"Dạng Map/Plan Labelling thường xuất hiện ở phần nào của IELTS Listening?", o:["Part 1","Part 2","Part 4","Writing Task 1"], a:1, why:"Thường ở Part 2: một người giới thiệu một địa điểm."},
+ {p:0, q:"Trong đề, từ “<b>plan</b>” có nghĩa là gì?", o:["Kế hoạch học tập","Sơ đồ mặt bằng bên trong một tòa nhà","Lịch trình chuyến đi","Biểu đồ số liệu"], a:1, why:"Plan = sơ đồ mặt bằng (bảo tàng, thư viện…), không phải “kế hoạch”."},
+ {p:0, q:"Các câu hỏi 11–15 được sắp xếp thế nào so với bài nghe?", o:["Ngẫu nhiên","Theo đúng thứ tự em nghe","Theo thứ tự chữ cái A–Z","Từ trên xuống dưới bản đồ"], a:1, why:"Câu hỏi luôn đi theo thứ tự thông tin trong bài nghe."},
+ {p:1, q:"Bản đồ có chữ A–I. Câu 13 là “Toilets”. Em ghi gì vào phiếu trả lời?", o:["Toilets","Chữ cái của vị trí đó, ví dụ: E","Cả tên và chữ cái","Số 13"], a:1, why:"Dạng 2 chỉ cần ghi chữ cái."},
+ {p:1, q:"Trên sơ đồ có ô trống “11 ______”, đề không cho danh sách. Em cần làm gì?", o:["Ghi một chữ cái bất kỳ","Viết từ nghe được vào ô, đúng giới hạn số từ","Bỏ trống","Vẽ lại sơ đồ"], a:1, why:"Dạng 1 tự viết từ: phải theo giới hạn số từ của đề."},
+ {p:2, q:"Đề yêu cầu <b>ONE WORD ONLY</b>. Em nghe: “<span class='en'>it's in the old barn</span>”. Em viết:", o:["the old barn","old barn","barn","in the barn"], a:2, why:"ONE WORD ONLY → chỉ một từ: barn. “the”, “old” đều tính là từ."},
+ {p:2, q:"Đề yêu cầu <b>NO MORE THAN TWO WORDS AND/OR A NUMBER</b>. Đáp án nào <b>hợp lệ</b>?", o:["the gift shop area","gift shop","shop for gifts","small gift shop area"], a:1, why:"gift shop = 2 từ. Các đáp án còn lại vượt quá 2 từ."},
+ {p:2, q:"Em viết “<b>resepsion</b>” thay cho “reception”. Kết quả?", o:["Vẫn được điểm vì nghe đúng","Bị chấm sai vì sai chính tả","Được nửa điểm","Giám khảo tự sửa"], a:1, why:"Listening chấm chính tả: sai chính tả là sai."},
+ {p:2, q:"Ở Dạng 2 (ghi chữ cái), em có cần đếm số từ không?", o:["Có, tối đa 3 từ","Không, chỉ ghi chữ cái","Có, phải viết cả tên địa điểm","Tùy giám khảo"], a:1, why:"Dạng chữ cái không có giới hạn số từ: chỉ ghi A, B, C…"},
+ {p:3, q:"Băng nói: “You now have some time to look at questions 11 to 15.” Em nên làm gì?", o:["Nghỉ ngơi chờ bài nghe","Đọc trước Part 3","Nghiên cứu bản đồ: tiêu đề, địa danh, vị trí, điểm xuất phát","Viết sẵn đáp án đoán"], a:2, why:"Thời gian đọc đề là lúc nghiên cứu bản đồ: bước quyết định."},
+ {p:4, q:"Tiêu đề là “<span class='en'>City Museum – Ground Floor</span>”. Nhóm từ nào em nên chuẩn bị nghe?", o:["barn, pond, orchard","gallery, gift shop, staircase, lift","runway, gate, terminal","classroom, playground"], a:1, why:"Bảo tàng (sơ đồ tầng) → gallery, gift shop, staircase, lift…"},
+ {p:5, map:1, q:"Trên bản đồ Greenfield Farm, thành phần nào là <b>tuyến đường</b> (không phải địa điểm)?", o:["Car Park","New Barn","Footpath","Fish Pool"], a:2, why:"Main Path, Side Path, Footpath là tuyến đường."},
+ {p:5, q:"Vì sao phải nhớ tên các địa danh in sẵn trên bản đồ?", o:["Vì chúng là đáp án","Vì người nói dùng chúng làm mốc để chỉ vị trí đáp án","Để chép vào bài","Không cần nhớ"], a:1, why:"Ví dụ: “opposite the car park”: không biết Car Park ở đâu thì không tìm được đáp án."},
+ {p:5, q:"Bản đồ có “New Barn” và “Old Barn”. Người nói chỉ nói “the barn”. Em làm gì?", o:["Chọn New Barn","Nghe thêm chi tiết để phân biệt","Bỏ qua cả bài","Chọn Old Barn"], a:1, why:"Hai địa danh giống tên → cần nghe thêm thông tin (new/old, vị trí…)."},
+ {p:7, map:1, q:"Nhìn bản đồ: địa điểm nào nằm <b>đối diện Car Park</b>?", o:["F","G","I","D"], a:2, why:"I nằm bên kia Main Path, đối diện Car Park."},
+ {p:7, map:1, q:"Địa điểm nào ở <b>gần New Barn</b> và <b>giữa Main Path và Side Path</b>?", o:["G","F","H","A"], a:0, why:"G nằm ngay dưới New Barn, giữa hai con đường."},
+ {p:7, map:1, q:"D, E, H nằm ở đâu?", o:["Bên trái Main Path","Sát cạnh nhau, bên phải Side Path","Quanh Fish Pool","Trong Car Park"], a:1, why:"D, E, H xếp liền nhau bên phải Side Path."},
+ {p:7, map:1, q:"Nghe: “<span class='en'>It's on the left of the main path, just past the building opposite the car park.</span>” Đó là chữ nào?", o:["I","F","C","G"], a:1, why:"Đi lên Main Path, qua I (đối diện Car Park), bên trái là F."},
+ {p:6, q:"Người nói đang đi <b>từ trên xuống dưới</b> bản đồ và nói “<span class='en'>on your left</span>”. Trên tờ giấy, đó là:", o:["Bên trái tờ giấy","Bên phải tờ giấy","Phía trên","Không xác định được"], a:1, why:"Đi xuống dưới thì trái của người đi là phải của tờ giấy."},
+ {p:8, q:"Vì sao nên đọc nhỏ tên các địa danh khi nghiên cứu bản đồ?", o:["Để nhớ chính tả","Để nhận ra tên đó khi nghe, vì cách đọc có thể khác em tưởng","Để giám khảo nghe","Không có tác dụng"], a:1, why:"Nghe quen âm trước → nhận ra nhanh khi băng nói."},
+ {p:9, q:"Câu “<span class='en'>We're now standing at the main entrance</span>” cho em biết điều gì?", o:["Đáp án câu 11","Điểm xuất phát","Hướng bắc","Số từ được viết"], a:1, why:"Đó là điểm xuất phát: đặt bút ở lối vào."},
+ {p:9, q:"La bàn trên bản đồ có chữ N chỉ <b>sang phải</b>. Em làm gì?", o:["Vẫn coi phía trên là bắc","Xác định hướng theo la bàn: bắc là phía bên phải","Bỏ qua la bàn","Hỏi giám thị"], a:1, why:"Không mặc định phía trên là bắc: luôn xem la bàn."},
+ {p:10, q:"Trong lúc nghe, cách tốt nhất để không lạc là:", o:["Nhắm mắt nghe","Dùng bút chì hoặc ngón tay đi theo lời người nói","Đọc trước Part 3","Viết lại toàn bộ lời nói"], a:1, why:"Bút đi theo lời nói → biết mình đang ở đâu."},
+ {p:10, q:"Em lỡ mất câu 12, người nói đã chuyển sang câu 13. Em nên:", o:["Cố nhớ lại câu 12 và bỏ lỡ câu 13","Bỏ qua câu 12, tập trung câu 13, cuối bài đoán câu 12","Bỏ trống cả hai","Dừng làm bài"], a:1, why:"Bỏ qua ngay, đoán sau: sai không bị trừ điểm."}
+];
+
+// ---------- trạng thái ----------
+const S = Object.assign({stage:"learn", pg:0, read:{}, task:{}, qi:0, ans:{}, order:null, attempt:1, hist:[], review:{}, sent:{}}, store("S") || {});
+const save = () => store("S", S);
+const TOTAL = PAGES.length + QUIZ.length;
+function prog(){ const n = S.stage === "learn" ? S.pg : PAGES.length + (S.stage === "quiz" ? S.qi : QUIZ.length); $("#bar").style.width = Math.round(n / TOTAL * 100) + "%";
+  $("#progT").textContent = S.stage === "learn" ? `Bài giảng ${S.pg + 1}/${PAGES.length}` : S.stage === "quiz" ? `Kiểm tra ${S.qi + 1}/${QUIZ.length}` : "Kết quả"; }
+
+// ---------- trang bài giảng ----------
+function pageHTML(i, inModal){ const P = PAGES[i];
+  return `<section class="card"><p class="kicker">Trang ${i + 1}/${PAGES.length}</p><h2>${P.t}</h2>${P.h}
+   ${inModal ? `<div class="nav"><span></span><button class="btn" data-closem>Đã đọc lại ✓</button></div>` : `<div class="nav">${i ? `<button class="btn sec" data-prev>← Trang trước</button>` : "<span></span>"}<button class="btn" id="nextBtn" data-next ${P.task && !S.task[P.task] ? "disabled" : ""}>${i === PAGES.length - 1 ? "Bắt đầu kiểm tra →" : "Tiếp tục →"}</button></div>`}</section>`; }
+function renderLearn(){ $("#main").innerHTML = pageHTML(S.pg); S.read[S.pg] = 1; save(); setupTask(PAGES[S.pg].task); prog(); window.scrollTo(0, 0); }
+function unlock(id){ S.task[id] = 1; save(); const b = $("#nextBtn"); if (b) b.disabled = false; }
+const P8 = [["Địa điểm đối diện / ở trước Car Park", "I"], ["Nằm bên trái Main Path và ở phía trên I", "F"], ["Gần New Barn, giữa Main Path và Side Path", "G"], ["Ba địa điểm sát cạnh nhau, bên phải Side Path: địa điểm ở giữa", "E"]];
+function setupTask(t){ if (!t) return;
+  if (t === "p8"){ const box = $("#p8task"); if (!box) return; const st = {}; box.innerHTML = P8.map(([d, a], k) => `<div class="note" style="margin-top:8px"><p>${k + 1}. ${d}</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${["D","E","F","G","H","I"].map(L => `<button class="opt" style="width:auto;padding:6px 14px" data-p8="${k}" data-l="${L}">${L}</button>`).join("")}</div><p class="muted" id="p8m${k}"></p></div>`).join("");
+    box.onclick = e => { const b = e.target.closest("[data-p8]"); if (!b) return; const k = +b.dataset.p8, ok = b.dataset.l === P8[k][1];
+      $$(`[data-p8="${k}"]`).forEach(x => x.classList.remove("right", "wrong")); b.classList.add(ok ? "right" : "wrong"); st[k] = ok;
+      $("#p8m" + k).textContent = ok ? "✓ Đúng" : "Chưa đúng, nhìn lại bản đồ nhé."; if (P8.every((x, j) => st[j])) unlock("p8"); }; if (S.task.p8) unlock("p8"); }
+  if (t === "p9"){ const box = $("#p9task"); if (!box) return; const heard = {}; box.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px">${placeNames.map((n, k) => `<button class="opt" style="width:auto" data-p9="${k}">${SPK.replace("<svg", '<svg width="18" height="18" fill="currentColor"')} <span class="en">${n}</span></button>`).join("")}</div>`;
+    box.onclick = e => { const b = e.target.closest("[data-p9]"); if (!b) return; const k = +b.dataset.p9; say(placeNames[k]); heard[k] = 1; b.classList.add("right"); if (placeNames.every((x, j) => heard[j])) unlock("p9"); }; if (S.task.p9) unlock("p9"); }
+  if (t === "p11"){ const box = $("#p11task"); if (!box) return; box.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap">${["F","G","I","C"].map(L => `<button class="opt" style="width:auto;padding:6px 16px" data-p11="${L}">${L}</button>`).join("")}</div><p class="muted" id="p11m"></p>`;
+    box.onclick = e => { const b = e.target.closest("[data-p11]"); if (!b) return; const ok = b.dataset.p11 === "I"; $$("[data-p11]").forEach(x => x.classList.remove("right", "wrong")); b.classList.add(ok ? "right" : "wrong");
+      $("#p11m").textContent = ok ? "✓ Đúng: đi lên Main Path, bên phải, đối diện Car Park là I." : "Chưa đúng. Đặt ngón tay ở Entrance, đi lên và nhìn bên phải."; if (ok) unlock("p11"); }; if (S.task.p11) unlock("p11"); } }
+
+// ---------- kiểm tra ----------
+function newOrder(){ return QUIZ.map((q, i) => ({i, o: shuffle(q.o.map((x, j) => j))})); }
+function renderQuiz(){ if (!S.order) { S.order = newOrder(); save(); } const it = S.order[S.qi], Q = QUIZ[it.i], v = S.ans[S.qi];
+  $("#main").innerHTML = `<section class="card"><p class="kicker">Câu ${S.qi + 1}/${QUIZ.length}${S.attempt > 1 ? " · lần " + S.attempt : ""}</p><h2 style="font-size:20px">${Q.q}</h2>${Q.map ? M() : ""}
+   <div class="opts">${it.o.map((j, k) => `<button class="opt ${v != null ? (j === Q.a ? "right" : (v === j ? "wrong" : "")) : ""}" data-pick="${j}" ${v != null ? "disabled" : ""}><span class="lt">${"ABCD"[k]}</span><span>${Q.o[j]}</span></button>`).join("")}</div>
+   <div id="fb">${v != null ? fbHTML(Q, v) : ""}</div>
+   <div class="nav"><span class="muted">Đúng ${score()}/${Object.keys(S.ans).length}</span><button class="btn" data-qnext ${v == null ? "disabled" : ""}>${S.qi === QUIZ.length - 1 ? "Xem kết quả →" : "Câu tiếp →"}</button></div></section>`; prog(); window.scrollTo(0, 0); }
+function fbHTML(Q, v){ return v === Q.a ? `<div class="okbox"><p><b>✓ Đúng.</b> ${Q.why}</p></div>`
+  : `<div class="badbox"><p><b>✗ Chưa đúng.</b> ${Q.why}</p><p style="margin-top:6px">📖 Mục cần đọc lại: <b>Trang ${Q.p + 1} · ${PAGES[Q.p].t}</b></p><p style="margin-top:8px"><button class="btn sec" data-open="${Q.p}">Mở trang ${Q.p + 1} để đọc lại</button></p></div>`; }
+function score(){ return Object.keys(S.ans).filter(k => S.ans[k] === QUIZ[S.order[k].i].a).length; }
+function wrongPages(){ const s = new Set(); Object.keys(S.ans).forEach(k => { const Q = QUIZ[S.order[k].i]; if (S.ans[k] !== Q.a) s.add(Q.p); }); return [...s].sort((a, b) => a - b); }
+
+// ---------- kết quả ----------
+function renderResult(){ const sc = score(), pct = Math.round(sc / QUIZ.length * 100), pass = sc / QUIZ.length >= PASS, wp = wrongPages(), need = Math.ceil(PASS * QUIZ.length);
+  if (!S.hist[S.attempt - 1]) { S.hist[S.attempt - 1] = {score:sc, pct, wrong:wp.map(p => p + 1), at:Date.now()}; save(); sendResult(sc, pct, pass, wp); }
+  const allRead = wp.every(p => S.review[p]);
+  $("#main").innerHTML = `<section class="card"><p class="kicker">Kết quả lần ${S.attempt}</p>
+   <h2>${pass ? "🎉 Đạt!" : "Chưa đạt"} · ${sc}/${QUIZ.length} câu (${pct}%)</h2>
+   ${pass ? `<div class="okbox"><p>Em đã nắm được cách làm dạng Map/Plan Labelling. Kết quả đã gửi cho cô. Em chuyển sang <b>Link 2 · Từ vựng chỉ hướng và địa điểm</b>.</p></div>`
+   : `<div class="badbox"><p>Cần đúng ít nhất <b>${need}/${QUIZ.length}</b> câu (80%). Em đọc lại các mục dưới đây (bấm mở từng mục), sau đó làm lại bài kiểm tra.</p></div>`}
+   ${wp.length ? `<h3>Mục cần đọc lại</h3><div class="opts">${wp.map(p => `<button class="opt ${S.review[p] ? "right" : ""}" data-open="${p}"><span class="lt">${p + 1}</span><span>${PAGES[p].t} ${S.review[p] ? "· đã đọc lại ✓" : ""}</span></button>`).join("")}</div>` : ""}
+   ${S.hist.length > 1 ? `<p class="muted">Các lần làm: ${S.hist.map((h, k) => `lần ${k + 1}: ${h.score}/${QUIZ.length}`).join(" · ")}</p>` : ""}
+   <p id="sendMsg" class="muted">${S.sent[S.attempt] ? "✓ Đã gửi kết quả cho cô." : "Đang gửi kết quả cho cô…"}</p>
+   <div class="nav"><button class="btn sec" data-restart>Xem lại bài giảng từ đầu</button>${pass ? "" : `<button class="btn" data-retry ${allRead ? "" : "disabled"}>${allRead ? "Làm lại bài kiểm tra →" : "Đọc lại đủ các mục để làm lại"}</button>`}</div></section>`; prog(); window.scrollTo(0, 0); }
+async function sendResult(sc, pct, pass, wp){ const det = S.order.map((it, k) => { const Q = QUIZ[it.i], v = S.ans[k]; return {part:`Map L1 · lần ${S.attempt} · câu ${k + 1}`, question:Q.q.replace(/<[^>]+>/g, ""), answer:v == null ? "(bỏ trống)" : Q.o[v], correct:Q.o[Q.a], result:v === Q.a ? "Đúng" : "Sai (đọc lại trang " + (Q.p + 1) + ")"}; });
+  try { await postJSON({type:"submit", name:gname(), lesson:LESSON, summary:{recordings:0, avg:null, full:"", writes:"", quiz:`Map/Plan Labelling · Link 1 · lần ${S.attempt}: ${sc}/${QUIZ.length} (${pct}%) · ${pass ? "ĐẠT" : "CHƯA ĐẠT"}${wp.length ? " · cần đọc lại trang " + wp.map(p => p + 1).join(", ") : ""}`}, details:det});
+    S.sent[S.attempt] = 1; save(); const m = $("#sendMsg"); if (m) m.textContent = "✓ Đã gửi kết quả cho cô."; }
+  catch(e){ const m = $("#sendMsg"); if (m) m.innerHTML = 'Chưa gửi được. <button class="linkbtn" data-resend>Gửi lại</button>'; } }
+
+// ---------- điều hướng ----------
+function render(){ if (S.stage === "learn") renderLearn(); else if (S.stage === "quiz") renderQuiz(); else renderResult(); }
+function openModal(p){ const m = $("#modal"); m.innerHTML = pageHTML(p, true); m.hidden = false; setupTask(PAGES[p].task); m.scrollTop = 0; m.dataset.p = p; }
+document.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.next != null){ if (S.pg < PAGES.length - 1){ S.pg++; save(); renderLearn(); } else { if (Object.keys(S.ans).length >= QUIZ.length){ S.attempt++; S.ans = {}; S.order = newOrder(); S.review = {}; } S.stage = "quiz"; S.qi = Object.keys(S.ans).length; save(); renderQuiz(); } return; }
+  if (d.prev != null){ S.pg = Math.max(0, S.pg - 1); save(); renderLearn(); return; }
+  if (d.pick != null){ if (S.ans[S.qi] != null) return; S.ans[S.qi] = +d.pick; save(); renderQuiz(); if (S.ans[S.qi] === QUIZ[S.order[S.qi].i].a) toast("✓ Đúng"); return; }
+  if (d.qnext != null){ if (S.qi < QUIZ.length - 1){ S.qi++; save(); renderQuiz(); } else { S.stage = "result"; save(); renderResult(); } return; }
+  if (d.open != null){ openModal(+d.open); return; }
+  if (d.closem != null){ const p = +$("#modal").dataset.p; S.review[p] = 1; save(); $("#modal").hidden = true; synth && synth.cancel(); if (S.stage === "result") renderResult(); return; }
+  if (d.retry != null){ S.attempt++; S.ans = {}; S.qi = 0; S.order = newOrder(); S.review = {}; S.stage = "quiz"; save(); renderQuiz(); return; }
+  if (d.restart != null){ S.stage = "learn"; S.pg = 0; save(); renderLearn(); return; }
+  if (d.resend != null){ const h = S.hist[S.attempt - 1]; sendResult(h.score, h.pct, h.score / QUIZ.length >= PASS, h.wrong.map(x => x - 1)); return; }
+});
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal"){ $("#modal").hidden = true; } });
+initGate(render);
+
+</script></body></html>

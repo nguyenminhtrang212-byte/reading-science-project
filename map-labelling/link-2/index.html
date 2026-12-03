@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Từ vựng chỉ hướng & địa điểm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap">
+<style>:root{--accent:#2A7498;--bg:#F8FBFC;--soft:#E0EFF6;--head:#C4DFEC;--card:#FFFFFF;--ink:#18242F;--muted:#56636E;--rule:#D8E1E6;
+--ok:#2B7A4B;--ok-soft:#E1F3E8;--bad:#B3373A;--bad-soft:#FAE4E3;--warn:#8F5600;--warn-soft:#FDF0DC;--mark:#FFE98A;
+--ui:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;--word:"Gentium Book Plus",Georgia,serif;--shadow:0 1px 2px rgba(20,40,60,.06),0 6px 18px rgba(20,40,60,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#7CC0E3;--bg:#111A20;--soft:#1B2C36;--head:#1F3542;--card:#18242C;--ink:#E6EDF1;--muted:#9EADB7;--rule:#2B3B45;--ok:#6CCB93;--ok-soft:#173326;--bad:#F2928E;--bad-soft:#3B1F21;--warn:#EDB767;--warn-soft:#3A2C14;--mark:#5E5418;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--accent:#7CC0E3;--bg:#111A20;--soft:#1B2C36;--head:#1F3542;--card:#18242C;--ink:#E6EDF1;--muted:#9EADB7;--rule:#2B3B45;--ok:#6CCB93;--ok-soft:#173326;--bad:#F2928E;--bad-soft:#3B1F21;--warn:#EDB767;--warn-soft:#3A2C14;--mark:#5E5418;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:17px;line-height:1.65;padding:0 0 90px}
+.top{background:var(--head);padding:14px 16px 12px}
+.top-in{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+.top h1{margin:0;font-family:var(--word);font-size:clamp(24px,4.6vw,32px);line-height:1.2}
+.meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--muted)}
+.meta .pill{background:var(--card);color:var(--accent);border-radius:999px;padding:1px 10px;font-weight:700}
+.linkbtn{border:0;background:none;color:var(--accent);text-decoration:underline;padding:0;font:inherit;cursor:pointer}
+.prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}.prog .bar{flex:1;height:8px;border-radius:99px;background:var(--card);overflow:hidden}.prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+main{max-width:760px;margin:0 auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+h2{margin:0;font-size:clamp(21px,4vw,26px);line-height:1.3;text-wrap:balance}h3{margin:0;font-size:18px}p{margin:0}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:12px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted)}
+.note{background:var(--soft);border-radius:10px;padding:12px 14px}
+.warnbox{background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:0 10px 10px 0;padding:12px 14px}
+.okbox{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:12px 14px}
+.badbox{background:var(--bad-soft);border-left:4px solid var(--bad);border-radius:0 10px 10px 0;padding:12px 14px}
+ul.l,ol.l{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.en{font-family:var(--word);font-size:1.06em}
+b.k{background:var(--mark);padding:0 3px;border-radius:3px;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--rule);padding:8px 6px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600;font-size:13px}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:13px 22px;font-weight:700;font-size:17px;min-height:48px}
+.btn:disabled{opacity:.45;cursor:not-allowed}.btn.sec{background:var(--card);color:var(--accent);border:2px solid var(--accent)}
+.nav{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.say{border:2px solid var(--rule);background:var(--card);border-radius:999px;height:40px;min-width:40px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 10px;vertical-align:middle}
+.say svg{width:20px;height:20px;fill:var(--accent)}.say span{font-size:13px;font-weight:700;color:var(--accent)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:2px solid var(--rule);background:var(--card);border-radius:12px;padding:12px 14px;width:100%;font-size:16px;line-height:1.5}
+.opt .lt{flex:none;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--accent)}.opt.right{border-color:var(--ok);background:var(--ok-soft)}.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}.opt:disabled{cursor:default}
+input.t{font:inherit;font-size:18px;border:2px solid var(--rule);border-radius:10px;padding:10px 12px;width:100%;background:var(--card);color:var(--ink)}input.t:focus{border-color:var(--accent);outline:none}
+.mapwrap{border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:#FBFAF4}.mapwrap svg{display:block;width:100%;height:auto}
+.gate{position:fixed;inset:0;background:rgba(10,18,24,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}
+.gate-box{background:var(--card);border-radius:16px;padding:22px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:40;max-width:90vw}
+.modal{position:fixed;inset:0;background:rgba(10,18,24,.55);z-index:25;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}
+.modal .card{max-width:760px;width:100%;margin:20px 0}
+@media (max-width:520px){body{font-size:16px}.card{padding:15px}}
+
+:root{--on:#FFFFFF}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--on:#0E1A20}}:root[data-theme="dark"]{--on:#0E1A20}
+.btn{color:var(--on)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input.t{flex:1;min-width:180px}
+.word{font-size:clamp(34px,8vw,48px);font-weight:700;line-height:1.1;margin:4px 0 0;color:var(--ink)}
+.wmeta{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.pos{font-style:italic;color:var(--muted);font-size:15px}.ipa{font-family:var(--word);color:var(--accent);font-size:20px}
+.vi{font-size:20px;font-weight:700}
+.exbox{background:var(--soft);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.figbox{display:flex;flex-direction:column;gap:4px}.fig{width:100%;max-width:340px;border:1px solid var(--rule);border-radius:10px}
+.qbox{border-top:1px dashed var(--rule);padding-top:12px;display:flex;flex-direction:column;gap:10px}.qbox:first-of-type{border-top:0;padding-top:0}
+p.gap{font-size:19px;background:var(--soft);border-radius:8px;padding:10px 12px}
+.chips{display:flex;flex-direction:column;gap:6px}.chip{display:flex;align-items:center;gap:8px}
+.pilltag{background:var(--warn-soft);color:var(--warn);font-weight:700;font-size:13px;border-radius:999px;padding:2px 10px}
+</style></head><body>
+<div class="top"><div class="top-in">
+ <div class="meta"><span class="pill">Map/Plan Labelling · Link 2/10</span><span>Học sinh: <b id="nameShow">…</b> · <button class="linkbtn" id="changeName">đổi tên</button></span></div>
+ <h1>Từ vựng chỉ hướng & địa điểm</h1><p class="muted">Link 2 · 30 từ chỉ hướng, vị trí + 20 danh từ địa điểm · học, nghe chọn nghĩa, nghe chép, nghe điền từ</p>
+ <div class="prog"><div class="bar"><i id="bar" style="width:0"></i></div><span id="progT"></span></div>
+</div></div>
+<main id="main"></main>
+<div class="modal" id="modal" hidden></div>
+<div class="gate" id="gate" hidden><div class="gate-box" role="dialog" aria-modal="true" aria-labelledby="gT">
+ <h2 id="gT">Chào em!</h2><p>Em gõ <b>họ và tên</b> để cô nhận đúng kết quả của em.</p>
+ <input class="t" id="gateName" autocomplete="name" placeholder="Ví dụ: Nguyễn Văn Sáng" aria-label="Họ và tên">
+ <p class="warnbox" id="gateErr" hidden>Em cần nhập họ tên trước khi bắt đầu.</p>
+ <button class="btn" id="gateGo">Bắt đầu</button>
+</div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+// ===== Dùng chung cho chuỗi 10 link Map/Plan Labelling =====
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwnf8X3_Xfk9F_8HQtBwSFU_s28sRjxKb0aFaHCA4ybmMJvgaztBAbdvaFzITdbVXBt/exec';
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function store(k, v){ try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY + k)); localStorage.setItem(KEY + k, JSON.stringify(v)); } catch(e){ return null; } }
+function gname(v){ try { if (v === undefined) return (localStorage.getItem("sang-name") || "").replace(/^"|"$/g, ""); localStorage.setItem("sang-name", JSON.stringify(v)); } catch(e){ return ""; } }
+function toast(t){ const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 3000); }
+function shuffle(a){ const b = a.slice(); for (let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+
+// ---- giọng đọc (Anh – Anh ưu tiên) ----
+const synth = window.speechSynthesis || null; let VOICE = null;
+function pickVoice(){ if (!synth) return; const vs = synth.getVoices().filter(v => /^en/i.test(v.lang)); if (!vs.length) return;
+  const sc = v => (/en-GB/i.test(v.lang) ? 3 : 0) + (/natural|online|google|neural/i.test(v.name) ? 4 : 0) + (/libby|sonia|serena|kate|hazel|female/i.test(v.name) ? 1 : 0);
+  VOICE = vs.sort((a, b) => sc(b) - sc(a))[0]; }
+if (synth){ pickVoice(); synth.onvoiceschanged = pickVoice; }
+function say(text, slow, onend){ if (!synth){ toast("Máy chưa đọc được. Em mở bằng Chrome, Edge hoặc Safari."); return; }
+  synth.cancel(); const u = new SpeechSynthesisUtterance(String(text)); if (VOICE){ u.voice = VOICE; u.lang = VOICE.lang; } else u.lang = "en-GB";
+  u.rate = (slow ? 0.68 : 0.9); if (onend) u.onend = onend; synth.speak(u); }
+function sayQueue(list, gap){ if (!synth) return; synth.cancel(); let i = 0; const next = () => { if (i >= list.length) return; const [t, s] = list[i++]; setTimeout(() => say(t, s, next), i === 1 ? 0 : (gap || 350)); }; next(); }
+const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const sayBtn = (t, lab, slow) => `<button class="say${slow ? " sl" : ""}" data-say="${esc(t)}" ${slow ? "data-slow" : ""} aria-label="Nghe ${esc(lab || t)}">${SPK}${slow ? "<span>Chậm</span>" : ""}</button>`;
+
+// ---- gửi kết quả cho cô ----
+async function postJSON(obj){ const body = JSON.stringify(obj);
+  try { const r = await fetch(SCRIPT_URL, {method:"POST", body, headers:{"Content-Type":"text/plain;charset=utf-8"}, redirect:"follow"}); const j = await r.json(); if (!j.ok) throw new Error(j.error || "fail"); return j; }
+  catch(err){ if (err instanceof TypeError){ await fetch(SCRIPT_URL, {method:"POST", body, mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}}); return {ok:true}; } throw err; } }
+
+// ---- tên học sinh ----
+function initGate(onReady){ const show = () => { $("#gate").hidden = false; $("#gateName").value = gname(); setTimeout(() => $("#gateName").focus(), 50); };
+  $("#gateGo").onclick = () => { const v = $("#gateName").value.trim(); if (v.length < 2){ $("#gateErr").hidden = false; return; } gname(v); $("#nameShow").textContent = v; $("#gate").hidden = true; onReady && onReady(); };
+  $("#gateName").onkeydown = e => { if (e.key === "Enter") $("#gateGo").click(); };
+  $("#changeName").onclick = show;
+  if (gname()){ $("#nameShow").textContent = gname(); onReady && onReady(); } else show(); }
+document.addEventListener("click", e => { const b = e.target.closest("[data-say]"); if (b){ e.preventDefault(); say(b.dataset.say, b.dataset.slow != null); } });
+
+// ===== LINK 2 · Từ vựng: 30 từ/cụm chỉ hướng + 20 danh từ địa điểm =====
+const KEY = "map-L2-", LESSON = "Map Labelling · Link 2";
+// g: "dir" (chỉ hướng/vị trí) | "place" (địa điểm) · fig: hình minh họa
+const W = [
+ {w:"opposite", t:"giới từ", ipa:"/ˈɒpəzɪt/", vi:"đối diện", ex:"The café is opposite the car park.", exvi:"Quán cà phê ở đối diện bãi đỗ xe.", g:"dir", fig:"opp"},
+ {w:"next to", t:"cụm giới từ", ipa:"/ˈnekst tə/", vi:"bên cạnh", ex:"The toilets are next to the gift shop.", exvi:"Nhà vệ sinh ở bên cạnh cửa hàng quà.", g:"dir", fig:"next"},
+ {w:"beside", t:"giới từ", ipa:"/bɪˈsaɪd/", vi:"sát bên, bên cạnh", ex:"There's a bench beside the pond.", exvi:"Có một băng ghế sát bên ao.", g:"dir", fig:"next"},
+ {w:"adjacent to", t:"cụm tính từ", ipa:"/əˈdʒeɪsnt tə/", vi:"liền kề, sát cạnh", ex:"The library is adjacent to the main hall.", exvi:"Thư viện nằm liền kề hội trường chính.", g:"dir", fig:"next"},
+ {w:"between", t:"giới từ", ipa:"/bɪˈtwiːn/", vi:"ở giữa (hai vật)", ex:"The shop is between the bank and the bakery.", exvi:"Cửa hàng ở giữa ngân hàng và tiệm bánh.", g:"dir", fig:"between"},
+ {w:"behind", t:"giới từ", ipa:"/bɪˈhaɪnd/", vi:"phía sau", ex:"The barn is behind the farmhouse.", exvi:"Nhà kho ở phía sau nhà chính của nông trại.", g:"dir", fig:"behind"},
+ {w:"in front of", t:"cụm giới từ", ipa:"/ɪn ˈfrʌnt əv/", vi:"phía trước", ex:"There's a fountain in front of the museum.", exvi:"Có một đài phun nước phía trước bảo tàng.", g:"dir", fig:"front"},
+ {w:"across from", t:"cụm giới từ", ipa:"/əˈkrɒs frəm/", vi:"đối diện (bên kia đường)", ex:"The bus stop is across from the post office.", exvi:"Trạm xe buýt ở bên kia đường, đối diện bưu điện.", g:"dir", fig:"opp"},
+ {w:"at the end of", t:"cụm giới từ", ipa:"/ət ði ˈend əv/", vi:"ở cuối (đường, hành lang)", ex:"The office is at the end of the corridor.", exvi:"Văn phòng ở cuối hành lang.", g:"dir", fig:"end"},
+ {w:"on the corner of", t:"cụm giới từ", ipa:"/ɒn ðə ˈkɔːnər əv/", vi:"ở góc (chỗ hai đường gặp nhau)", ex:"The bank is on the corner of Hill Street and Park Road.", exvi:"Ngân hàng ở góc đường Hill và đường Park.", g:"dir", fig:"corner"},
+ {w:"in the middle of", t:"cụm giới từ", ipa:"/ɪn ðə ˈmɪdl əv/", vi:"ở chính giữa (một khu vực)", ex:"There's a statue in the middle of the square.", exvi:"Có một bức tượng ở chính giữa quảng trường.", g:"dir", fig:"middle"},
+ {w:"alongside", t:"giới từ", ipa:"/əˌlɒŋˈsaɪd/", vi:"dọc theo, chạy bên cạnh", ex:"The path runs alongside the river.", exvi:"Con đường chạy dọc theo bờ sông.", g:"dir", fig:"along"},
+ {w:"beyond", t:"giới từ", ipa:"/bɪˈjɒnd/", vi:"ở phía bên kia, xa hơn (một mốc)", ex:"The picnic area is just beyond the bridge.", exvi:"Khu dã ngoại ở ngay phía bên kia cây cầu.", g:"dir", fig:"beyond"},
+ {w:"past", t:"giới từ", ipa:"/pɑːst/", vi:"đi qua, vượt qua (một mốc)", ex:"Go past the shop and turn left.", exvi:"Đi qua cửa hàng rồi rẽ trái.", g:"dir", fig:"past"},
+ {w:"towards", t:"giới từ", ipa:"/təˈwɔːdz/", vi:"về phía", ex:"Walk towards the lake.", exvi:"Đi bộ về phía hồ.", g:"dir", fig:"towards"},
+ {w:"on the left-hand side", t:"cụm giới từ", ipa:"/ɒn ðə ˌleft hænd ˈsaɪd/", vi:"ở phía bên tay trái", ex:"The gift shop is on the left-hand side of the entrance.", exvi:"Cửa hàng quà ở phía bên trái lối vào.", g:"dir", fig:"leftside"},
+ {w:"in the top right-hand corner", t:"cụm giới từ", ipa:"/ɪn ðə ˌtɒp ˌraɪt hænd ˈkɔːnə/", vi:"ở góc trên bên phải", ex:"The car park is in the top right-hand corner of the map.", exvi:"Bãi đỗ xe ở góc trên bên phải bản đồ.", g:"dir", fig:"topright"},
+ {w:"junction", t:"danh từ", ipa:"/ˈdʒʌŋkʃn/", vi:"ngã ba, chỗ các đường giao nhau", ex:"Turn right at the junction.", exvi:"Rẽ phải ở ngã ba.", g:"dir", fig:"junction"},
+ {w:"crossroads", t:"danh từ", ipa:"/ˈkrɒsrəʊdz/", vi:"ngã tư", ex:"Go straight on at the crossroads.", exvi:"Đến ngã tư thì đi thẳng.", g:"dir", fig:"cross"},
+ {w:"bend", t:"danh từ", ipa:"/bend/", vi:"khúc cua", ex:"The café is just after the bend in the road.", exvi:"Quán cà phê ở ngay sau khúc cua.", g:"dir", fig:"bend"},
+ {w:"turning", t:"danh từ", ipa:"/ˈtɜːnɪŋ/", vi:"lối rẽ", ex:"Take the second turning on the left.", exvi:"Rẽ vào lối thứ hai bên trái.", g:"dir", fig:"turning"},
+ {w:"corner", t:"danh từ", ipa:"/ˈkɔːnə/", vi:"góc (phòng, khu vực)", ex:"The toilets are in the corner of the room.", exvi:"Nhà vệ sinh ở góc phòng.", g:"dir", fig:"cornern"},
+ {w:"the far end", t:"cụm danh từ", ipa:"/ðə ˌfɑːr ˈend/", vi:"đầu xa nhất, tận cùng", ex:"The lift is at the far end of the hall.", exvi:"Thang máy ở tận cuối sảnh.", g:"dir", fig:"farend"},
+ {w:"north-east", t:"danh từ / tính từ", ipa:"/ˌnɔːθ ˈiːst/", vi:"phía đông bắc", ex:"The farmyard is in the north-east of the site.", exvi:"Sân nông trại nằm ở phía đông bắc khu đất.", g:"dir", fig:"ne", acc:["north east","northeast"]},
+ {w:"parallel to", t:"cụm tính từ", ipa:"/ˈpærəlel tə/", vi:"song song với", ex:"The footpath is parallel to the main road.", exvi:"Đường mòn chạy song song với đường chính.", g:"dir", fig:"parallel"},
+ {w:"circular", t:"tính từ", ipa:"/ˈsɜːkjələ/", vi:"hình tròn", ex:"The circular building is the theatre.", exvi:"Tòa nhà hình tròn là nhà hát.", g:"dir", fig:"circle"},
+ {w:"rectangular", t:"tính từ", ipa:"/rekˈtæŋɡjələ/", vi:"hình chữ nhật", ex:"The rectangular area is for parking.", exvi:"Khu vực hình chữ nhật dùng để đỗ xe.", g:"dir", fig:"rect"},
+ {w:"L-shaped", t:"tính từ", ipa:"/ˈel ʃeɪpt/", vi:"hình chữ L", ex:"The L-shaped building is the school.", exvi:"Tòa nhà hình chữ L là trường học.", g:"dir", fig:"L", acc:["l shaped","lshaped"]},
+ {w:"curved", t:"tính từ", ipa:"/kɜːvd/", vi:"cong", ex:"Follow the curved path to the lake.", exvi:"Đi theo con đường cong đến hồ.", g:"dir", fig:"curved"},
+ {w:"nearby", t:"tính từ / trạng từ", ipa:"/ˌnɪəˈbaɪ/", vi:"gần đó", ex:"There's a small café nearby.", exvi:"Có một quán cà phê nhỏ gần đó.", g:"dir"},
+ {w:"car park", t:"danh từ", ipa:"/ˈkɑː pɑːk/", vi:"bãi đỗ xe", ex:"Visitors can leave their cars in the car park.", exvi:"Khách có thể để xe ở bãi đỗ.", g:"place", acc:["carpark"]},
+ {w:"main entrance", t:"danh từ", ipa:"/ˌmeɪn ˈentrəns/", vi:"lối vào chính", ex:"Let's meet at the main entrance.", exvi:"Gặp nhau ở lối vào chính nhé.", g:"place"},
+ {w:"reception", t:"danh từ", ipa:"/rɪˈsepʃn/", vi:"quầy lễ tân", ex:"Please sign in at reception.", exvi:"Vui lòng ký tên ở quầy lễ tân.", g:"place"},
+ {w:"footpath", t:"danh từ", ipa:"/ˈfʊtpɑːθ/", vi:"đường mòn đi bộ", ex:"The footpath leads to the woods.", exvi:"Đường mòn dẫn tới khu rừng.", g:"place", acc:["foot path"]},
+ {w:"bridge", t:"danh từ", ipa:"/brɪdʒ/", vi:"cây cầu", ex:"Cross the bridge over the river.", exvi:"Đi qua cây cầu bắc ngang sông.", g:"place"},
+ {w:"pond", t:"danh từ", ipa:"/pɒnd/", vi:"cái ao", ex:"There are ducks on the pond.", exvi:"Có vịt bơi trên ao.", g:"place"},
+ {w:"barn", t:"danh từ", ipa:"/bɑːn/", vi:"nhà kho (nông trại)", ex:"The animals sleep in the barn.", exvi:"Các con vật ngủ trong nhà kho.", g:"place"},
+ {w:"farmyard", t:"danh từ", ipa:"/ˈfɑːmjɑːd/", vi:"sân nông trại", ex:"Children can feed the chickens in the farmyard.", exvi:"Trẻ em có thể cho gà ăn ở sân nông trại.", g:"place", acc:["farm yard"]},
+ {w:"picnic area", t:"danh từ", ipa:"/ˈpɪknɪk ˌeəriə/", vi:"khu dã ngoại", ex:"The picnic area is next to the lake.", exvi:"Khu dã ngoại ở cạnh hồ.", g:"place"},
+ {w:"playground", t:"danh từ", ipa:"/ˈpleɪɡraʊnd/", vi:"sân chơi (trẻ em)", ex:"The playground is behind the café.", exvi:"Sân chơi ở phía sau quán cà phê.", g:"place", acc:["play ground"]},
+ {w:"gift shop", t:"danh từ", ipa:"/ˈɡɪft ʃɒp/", vi:"cửa hàng quà lưu niệm", ex:"You can buy postcards in the gift shop.", exvi:"Bạn có thể mua bưu thiếp ở cửa hàng quà.", g:"place"},
+ {w:"toilets", t:"danh từ", ipa:"/ˈtɔɪləts/", vi:"nhà vệ sinh", ex:"The toilets are next to reception.", exvi:"Nhà vệ sinh ở cạnh quầy lễ tân.", g:"place"},
+ {w:"information centre", t:"danh từ", ipa:"/ˌɪnfəˈmeɪʃn ˌsentə/", vi:"trung tâm thông tin", ex:"Ask for a map at the information centre.", exvi:"Hãy xin bản đồ ở trung tâm thông tin.", g:"place"},
+ {w:"greenhouse", t:"danh từ", ipa:"/ˈɡriːnhaʊs/", vi:"nhà kính (trồng cây)", ex:"Tomatoes grow in the greenhouse.", exvi:"Cà chua được trồng trong nhà kính.", g:"place", acc:["green house"]},
+ {w:"orchard", t:"danh từ", ipa:"/ˈɔːtʃəd/", vi:"vườn cây ăn quả", ex:"The orchard is full of apple trees.", exvi:"Vườn cây đầy cây táo.", g:"place"},
+ {w:"fountain", t:"danh từ", ipa:"/ˈfaʊntən/", vi:"đài phun nước", ex:"Let's meet by the fountain.", exvi:"Gặp nhau cạnh đài phun nước nhé.", g:"place"},
+ {w:"corridor", t:"danh từ", ipa:"/ˈkɒrɪdɔː/", vi:"hành lang", ex:"Walk along the corridor.", exvi:"Đi dọc hành lang.", g:"place"},
+ {w:"staircase", t:"danh từ", ipa:"/ˈsteəkeɪs/", vi:"cầu thang", ex:"Take the staircase to the first floor.", exvi:"Đi cầu thang lên tầng một.", g:"place"},
+ {w:"lift", t:"danh từ", ipa:"/lɪft/", vi:"thang máy", ex:"The lift is opposite the stairs.", exvi:"Thang máy ở đối diện cầu thang bộ.", g:"place"},
+ {w:"viewpoint", t:"danh từ", ipa:"/ˈvjuːpɔɪnt/", vi:"điểm ngắm cảnh", ex:"From the viewpoint, you can see the whole lake.", exvi:"Từ điểm ngắm cảnh, bạn nhìn thấy cả hồ.", g:"place", acc:["view point"]}
+];
+const GROUP = 5, NG = Math.ceil(W.length / GROUP);
+
+// ---------- hình minh họa vị trí ----------
+function fig(c){ if (!c) return ""; const B = (x, y, w, h, t, hi) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${hi ? "#FFE98A" : "#E7ECEF"}" stroke="${hi ? "#B8860B" : "#6B7C86"}" stroke-width="${hi ? 2.5 : 1.4}"/><text x="${x + w/2}" y="${y + h/2 + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#1F3542">${t}</text>`;
+  const road = (d, w) => `<path d="${d}" stroke="#D9CBA5" stroke-width="${w || 18}" fill="none" stroke-linecap="round"/>`;
+  const arrow = d => `<path d="${d}" stroke="#B3373A" stroke-width="3" fill="none" marker-end="url(#ah)"/>`;
+  const S = {
+   opp: road("M10 60 H230") + B(85, 8, 70, 34, "bank") + B(85, 78, 70, 34, "★", 1),
+   next: B(50, 40, 70, 40, "bank") + B(122, 40, 70, 40, "★", 1),
+   between: B(10, 40, 62, 40, "bank") + B(80, 40, 62, 40, "★", 1) + B(150, 40, 62, 40, "bakery"),
+   behind: road("M10 105 H230", 14) + B(80, 50, 80, 38, "house") + B(90, 8, 60, 34, "★", 1) + `<text x="200" y="98" font-size="11" fill="#56636E">road</text>`,
+   front: road("M10 105 H230", 14) + B(80, 20, 80, 40, "museum") + B(95, 68, 50, 24, "★", 1),
+   end: road("M10 60 H200", 22) + B(196, 38, 40, 44, "★", 1) + `<text x="30" y="98" font-size="11" fill="#56636E">corridor</text>`,
+   corner: road("M10 75 H230") + road("M150 5 V115") + B(165, 15, 60, 40, "★", 1),
+   middle: `<rect x="40" y="12" width="160" height="96" fill="#F4F1E4" stroke="#6B7C86"/>` + B(95, 42, 50, 36, "★", 1) + `<text x="120" y="26" text-anchor="middle" font-size="11" fill="#56636E">square</text>`,
+   along: `<path d="M10 85 C80 70 160 100 230 85" stroke="#7FB4D0" stroke-width="16" fill="none"/>` + road("M10 55 C80 40 160 70 230 55", 8) + `<text x="200" y="110" font-size="11" fill="#2D6A8A">river</text>`,
+   beyond: road("M10 60 H230") + B(70, 44, 40, 32, "bridge") + B(165, 44, 55, 32, "★", 1) + `<text x="18" y="96" font-size="11" fill="#B3373A">you →</text>`,
+   past: road("M10 60 H230") + B(90, 18, 60, 30, "shop") + arrow("M20 72 H200"),
+   towards: B(170, 40, 60, 40, "lake") + arrow("M20 60 H160"),
+   leftside: B(85, 70, 70, 40, "entrance") + B(20, 70, 58, 40, "★", 1) + `<text x="120" y="25" text-anchor="middle" font-size="11" fill="#56636E">(nhìn từ cửa ra)</text>`,
+   topright: `<rect x="20" y="8" width="200" height="104" fill="#F4F1E4" stroke="#6B7C86"/>` + B(160, 12, 56, 30, "★", 1),
+   junction: road("M10 60 H230") + road("M120 60 V115") + `<circle cx="120" cy="60" r="12" fill="none" stroke="#B3373A" stroke-width="3"/>`,
+   cross: road("M10 60 H230") + road("M120 5 V115") + `<circle cx="120" cy="60" r="12" fill="none" stroke="#B3373A" stroke-width="3"/>`,
+   bend: road("M10 90 H120 Q170 90 175 40 V5") + `<circle cx="160" cy="80" r="14" fill="none" stroke="#B3373A" stroke-width="3"/>`,
+   turning: road("M10 90 H230") + road("M70 90 V10", 12) + road("M150 90 V10", 12) + `<text x="66" y="112" font-size="11">1st</text><text x="144" y="112" font-size="11" fill="#B3373A" font-weight="700">2nd</text>`,
+   cornern: `<rect x="40" y="12" width="160" height="96" fill="#fff" stroke="#1F3542" stroke-width="2"/>` + B(155, 70, 42, 36, "★", 1),
+   farend: road("M10 60 H230", 26) + B(196, 40, 36, 40, "★", 1) + `<text x="16" y="100" font-size="11" fill="#B3373A">you are here</text>`,
+   ne: `<rect x="20" y="8" width="200" height="104" fill="#F4F1E4" stroke="#6B7C86"/>` + B(158, 12, 58, 30, "★", 1) + `<text x="120" y="66" text-anchor="middle" font-size="12" fill="#56636E">N ↑</text>`,
+   parallel: road("M10 40 H230", 14) + road("M10 85 H230", 6) + `<text x="16" y="30" font-size="11">main road</text><text x="16" y="105" font-size="11" fill="#B3373A">footpath</text>`,
+   circle: `<circle cx="120" cy="60" r="40" fill="#FFE98A" stroke="#B8860B" stroke-width="2.5"/>`,
+   rect: `<rect x="50" y="30" width="140" height="60" fill="#FFE98A" stroke="#B8860B" stroke-width="2.5"/>`,
+   L: `<path d="M70 15 H110 V75 H170 V105 H70 Z" fill="#FFE98A" stroke="#B8860B" stroke-width="2.5"/>`,
+   curved: road("M10 100 C60 10 170 10 230 90", 12) + B(190, 85, 45, 28, "lake")
+  };
+  return S[c] ? `<svg viewBox="0 0 240 120" class="fig" role="img" aria-label="Hình minh họa vị trí"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#B3373A"/></marker></defs><rect width="240" height="120" fill="#FBFAF4"/>${S[c]}</svg>` : ""; }
+
+// ---------- trạng thái ----------
+const S = Object.assign({stage:"intro", i:0, later:[], known:{}, chk:{}, laterI:0, laterChk:{}, test:null, tans:{}, ti:0, sent:0, wrong:{}}, store("S") || {});
+const save = () => store("S", S);
+const norm = s => String(s).toLowerCase().replace(/[’']/g, "'").replace(/[.,!?]/g, "").replace(/\s+/g, " ").trim();
+const okType = (w, v) => { const n = norm(v); return n === norm(w.w) || (w.acc || []).some(a => n === norm(a)); };
+const gapSent = w => w.ex.replace(new RegExp(w.w.replace(/[-]/g, "\\-"), "i"), "_____");
+function hl(w){ return esc(w.ex).replace(new RegExp("(" + w.w.replace(/[-]/g, "\\-") + ")", "i"), '<b class="k">$1</b>'); }
+
+// lịch trình: thẻ học xen kẽ kiểm tra sau mỗi 5 từ
+const STEPS = []; for (let g = 0; g < NG; g++){ for (let k = g * GROUP; k < Math.min(W.length, (g + 1) * GROUP); k++) STEPS.push({k:"card", w:k}); STEPS.push({k:"check", g}); }
+function prog(){ let n, tot = STEPS.length + 2 + 15, t = "";
+  if (S.stage === "intro"){ n = 0; t = "Giới thiệu"; } else if (S.stage === "learn"){ n = S.i; const st = STEPS[S.i]; t = st.k === "card" ? `Từ ${st.w + 1}/${W.length}` : `Kiểm tra nhanh nhóm ${st.g + 1}/${NG}`; }
+  else if (S.stage === "later"){ n = STEPS.length + 1; t = `Ôn từ “Học sau” ${Math.min(S.laterI + 1, S.later.length)}/${S.later.length}`; }
+  else if (S.stage === "test"){ n = STEPS.length + 2 + S.ti; t = `Bài kiểm tra cuối ${S.ti + 1}/15`; } else { n = tot; t = "Kết quả"; }
+  $("#bar").style.width = Math.round(n / tot * 100) + "%"; $("#progT").textContent = t; }
+
+// ---------- thẻ học ----------
+function cardHTML(k, extra){ const w = W[k], later = S.later.includes(k);
+  return `<section class="card wcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><p class="kicker">${w.g === "dir" ? "Chỉ hướng · vị trí" : "Địa điểm"} · từ ${k + 1}/${W.length}</p>${later ? '<span class="pilltag">⟲ Học sau</span>' : ""}</div>
+   <p class="word en">${esc(w.w)}</p>
+   <p class="wmeta"><span class="pos">${esc(w.t)}</span> <span class="ipa">${esc(w.ipa)}</span></p>
+   <div class="row">${sayBtn(w.w, w.w)} ${sayBtn(w.w, w.w + " chậm", true)}</div>
+   ${fig(w.fig) ? `<div class="figbox">${fig(w.fig)}<p class="muted" style="font-size:13px">★ = vị trí của địa điểm cần tìm</p></div>` : ""}
+   <p class="vi">${esc(w.vi)}</p>
+   <div class="exbox"><p class="en">${hl(w)} ${sayBtn(w.ex, "câu ví dụ")}</p><p class="muted">${esc(w.exvi)}</p></div>
+   ${extra || ""}</section>`; }
+function autoRead(w){ sayQueue([[w.w, false], [w.w, true], [w.ex, false]], 450); }
+
+// ---------- 3 kiểu câu hỏi ----------
+function qMake(k, type){ const w = W[k];
+  if (type === "mean"){ const pool = W.map((x, j) => j).filter(j => j !== k && W[j].g === w.g); const o = shuffle([k, ...shuffle(pool).slice(0, 3)]); return {type, k, o}; }
+  return {type, k}; }
+function qHTML(q, id, done){ const w = W[q.k], v = done ? done.v : null;
+  const head = {mean:"🎧 Nghe và chọn nghĩa đúng", dict:"🎧 Nghe và gõ lại từ / cụm em nghe được", gap:"🎧 Nghe câu và điền từ còn thiếu"}[q.type];
+  const audio = q.type === "gap" ? w.ex : w.w;
+  let body = "";
+  if (q.type === "mean") body = `<div class="opts">${q.o.map((j, n) => `<button class="opt ${done ? (j === q.k ? "right" : (v === j ? "wrong" : "")) : ""}" data-qa="${id}" data-v="${j}" ${done ? "disabled" : ""}><span class="lt">${"ABCD"[n]}</span><span>${esc(W[j].vi)}</span></button>`).join("")}</div>`;
+  else body = `${q.type === "gap" ? `<p class="en gap">${esc(gapSent(w))}</p>` : ""}<div class="row"><input class="t" id="in-${id}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gõ ${q.type === "gap" ? "từ còn thiếu" : "từ em nghe"}…" value="${done ? esc(v) : ""}" ${done ? "disabled" : ""}><button class="btn" data-qt="${id}" ${done ? "disabled" : ""}>Kiểm tra</button></div>`;
+  const fb = done ? (done.ok ? `<div class="okbox"><p><b>✓ Đúng:</b> <span class="en">${esc(w.w)}</span> · ${esc(w.vi)}</p></div>` : `<div class="badbox"><p><b>✗ Đáp án:</b> <span class="en">${esc(w.w)}</span> ${esc(w.ipa)} · ${esc(w.vi)}</p><p class="muted">Từ này được thêm vào danh sách “Học sau” để em ôn lại.</p></div>`) : "";
+  return `<div class="qbox" id="q-${id}"><p><b>${head}</b></p><div class="row">${sayBtn(audio, "câu hỏi")} ${sayBtn(audio, "câu hỏi chậm", true)}</div>${body}<div>${fb}</div></div>`; }
+function answer(store_, id, q, v){ const ok = q.type === "mean" ? +v === q.k : okType(W[q.k], v);
+  store_[id] = {v: q.type === "mean" ? +v : v, ok}; if (!ok){ S.wrong[q.k] = (S.wrong[q.k] || 0) + 1; if (!S.later.includes(q.k)) S.later.push(q.k); } save(); return ok; }
+
+// ---------- màn hình ----------
+function renderIntro(){ $("#main").innerHTML = `<section class="card"><p class="kicker">Link 2 · Từ vựng trung cấp</p><h2>Từ vựng chỉ hướng và địa điểm cho Map/Plan</h2>
+  <p>Hôm nay em học <b>50 từ và cụm từ</b>: <b>30 từ chỉ hướng, vị trí</b> (giới từ, danh từ, tính từ) và <b>20 danh từ địa điểm</b> hay gặp trên bản đồ.</p>
+  <ul class="l"><li>Mỗi trang <b>1 từ</b>: máy <b>tự đọc</b> từ 2 lần (thường, chậm) và đọc câu ví dụ. Em đọc theo.</li>
+  <li>Từ nào chưa nhớ, bấm <b>⟲ Học sau</b>: cuối bài em sẽ gặp lại.</li>
+  <li>Cứ <b>5 từ</b> có một lượt <b>kiểm tra nhanh</b>: nghe chọn nghĩa, nghe chép lại, nghe điền từ.</li>
+  <li>Cuối bài: ôn các từ “Học sau” → <b>bài kiểm tra 15 câu</b> → gửi kết quả cho cô.</li></ul>
+  <div class="note"><p>🎧 Em nên đeo tai nghe. Nếu máy không tự đọc, bấm nút loa.</p></div>
+  <div class="nav"><span class="muted">Khoảng 35–40 phút, không tính giờ</span><button class="btn" data-start>Bắt đầu →</button></div></section>`; prog(); }
+function renderLearn(){ const st = STEPS[S.i]; prog(); window.scrollTo(0, 0);
+  if (st.k === "card"){ const w = W[st.w];
+    $("#main").innerHTML = cardHTML(st.w, `<div class="nav"><button class="btn sec" data-later="${st.w}">⟲ Học sau</button><button class="btn" data-know="${st.w}">Đã nhớ → Tiếp</button></div>`);
+    setTimeout(() => autoRead(w), 250); return; }
+  // kiểm tra nhanh: 3 câu, 3 kiểu, 3 từ khác nhau của nhóm vừa học
+  const g = st.g, idx = W.map((x, j) => j).slice(g * GROUP, (g + 1) * GROUP);
+  if (!S.chk[g]){ const pick = shuffle(idx); S.chk[g] = {qs:[qMake(pick[0], "mean"), qMake(pick[1], "dict"), qMake(pick[2] ?? pick[0], "gap")], a:{}}; save(); }
+  const C = S.chk[g], all = C.qs.every((q, n) => C.a[n]);
+  $("#main").innerHTML = `<section class="card"><p class="kicker">Kiểm tra nhanh · nhóm ${g + 1}/${NG}</p><h2 style="font-size:20px">Em còn nhớ 5 từ vừa học không?</h2>
+   ${C.qs.map((q, n) => qHTML(q, "c" + g + "-" + n, C.a[n])).join("")}
+   <div class="nav"><span class="muted">${all ? `Đúng ${C.qs.filter((q, n) => C.a[n].ok).length}/3` : "Làm đủ 3 câu để đi tiếp"}</span><button class="btn" data-go ${all ? "" : "disabled"}>Tiếp →</button></div></section>`; }
+function renderLater(){ prog(); window.scrollTo(0, 0);
+  if (!S.later.length || S.laterI >= S.later.length){ $("#main").innerHTML = `<section class="card"><p class="kicker">Ôn từ “Học sau”</p><h2>${S.later.length ? "Em đã ôn xong các từ “Học sau” 👍" : "Em không có từ nào để ôn lại 👍"}</h2><p>Tiếp theo là <b>bài kiểm tra cuối: 15 câu</b> (5 nghe chọn nghĩa, 5 nghe chép, 5 nghe điền từ).</p><div class="nav"><span></span><button class="btn" data-test>Làm bài kiểm tra →</button></div></section>`; return; }
+  const k = S.later[S.laterI], id = "L" + S.laterI, d = S.laterChk[S.laterI];
+  $("#main").innerHTML = cardHTML(k, `<p class="kicker" style="margin-top:6px">Ôn lại ${S.laterI + 1}/${S.later.length}: đọc lại thẻ, rồi nghe và gõ lại</p>${qHTML({type:"dict", k}, id, d)}<div class="nav"><span></span><button class="btn" data-lnext ${d ? "" : "disabled"}>Tiếp →</button></div>`);
+  if (!d) setTimeout(() => autoRead(W[k]), 250); }
+function buildTest(){ const pri = shuffle(S.later.slice()), rest = shuffle(W.map((x, j) => j).filter(j => !pri.includes(j))), pool = [...pri, ...rest].slice(0, 15), types = shuffle(["mean","mean","mean","mean","mean","dict","dict","dict","dict","dict","gap","gap","gap","gap","gap"]);
+  return shuffle(pool).map((k, n) => qMake(k, types[n])); }
+function renderTest(){ prog(); window.scrollTo(0, 0); const q = S.test[S.ti], d = S.tans[S.ti];
+  $("#main").innerHTML = `<section class="card"><p class="kicker">Bài kiểm tra cuối · câu ${S.ti + 1}/15</p>${qHTML(q, "t" + S.ti, d)}
+   <div class="nav"><span class="muted">Đúng ${Object.values(S.tans).filter(x => x.ok).length}/${Object.keys(S.tans).length}</span><button class="btn" data-tnext ${d ? "" : "disabled"}>${S.ti === 14 ? "Xem kết quả →" : "Câu tiếp →"}</button></div></section>`;
+  if (!d) setTimeout(() => say(q.type === "gap" ? W[q.k].ex : W[q.k].w), 300); }
+function renderResult(){ prog(); window.scrollTo(0, 0); const sc = Object.values(S.tans).filter(x => x.ok).length, pct = Math.round(sc / 15 * 100), pass = pct >= 80;
+  const byType = t => { const n = S.test.map((q, i) => i).filter(i => S.test[i].type === t); return `${n.filter(i => S.tans[i] && S.tans[i].ok).length}/${n.length}`; };
+  const weak = Object.keys(S.wrong).map(Number).sort((a, b) => S.wrong[b] - S.wrong[a]);
+  $("#main").innerHTML = `<section class="card"><p class="kicker">Kết quả</p><h2>${pass ? "🎉 Đạt" : "Cần ôn thêm"} · ${sc}/15 (${pct}%)</h2>
+   <table><tr><th>Phần</th><th>Đúng</th></tr><tr><td>Nghe chọn nghĩa</td><td>${byType("mean")}</td></tr><tr><td>Nghe chép</td><td>${byType("dict")}</td></tr><tr><td>Nghe điền từ</td><td>${byType("gap")}</td></tr></table>
+   ${weak.length ? `<h3>Từ em hay sai (ôn lại trước Link 3)</h3><div class="chips">${weak.map(k => `<span class="chip">${sayBtn(W[k].w)} <span class="en">${esc(W[k].w)}</span> · ${esc(W[k].vi)}</span>`).join("")}</div>` : `<div class="okbox"><p>Em không sai từ nào. Xuất sắc!</p></div>`}
+   <p id="sendMsg" class="muted">${S.sent ? "✓ Đã gửi kết quả cho cô." : "Đang gửi kết quả cho cô…"}</p>
+   <div class="nav"><button class="btn sec" data-again>Làm lại bài kiểm tra</button><button class="btn sec" data-review>Xem lại 50 từ</button></div></section>`;
+  if (!S.sent) sendResult(sc, pct, pass); }
+function renderReview(){ $("#main").innerHTML = `<section class="card"><p class="kicker">Danh sách 50 từ</p><h2>Ôn nhanh</h2><table><tr><th>Từ</th><th>Nghĩa</th></tr>${W.map(w => `<tr><td>${sayBtn(w.w)} <span class="en"><b>${esc(w.w)}</b></span><br><span class="muted">${esc(w.ipa)} · ${esc(w.t)}</span></td><td>${esc(w.vi)}</td></tr>`).join("")}</table><div class="nav"><span></span><button class="btn" data-back>← Về kết quả</button></div></section>`; window.scrollTo(0, 0); }
+async function sendResult(sc, pct, pass){ const det = S.test.map((q, i) => { const d = S.tans[i] || {}; return {part:`Map L2 · ${({mean:"Nghe chọn nghĩa", dict:"Nghe chép", gap:"Nghe điền từ"})[q.type]} · câu ${i + 1}`, question:q.type === "gap" ? gapSent(W[q.k]) : W[q.k].w, answer:d.v == null ? "(bỏ trống)" : (q.type === "mean" ? W[d.v].vi : d.v), correct:q.type === "mean" ? W[q.k].vi : W[q.k].w, result:d.ok ? "Đúng" : "Sai"}; });
+  det.push({part:"Map L2 · Từ Học sau", question:"Các từ em bấm Học sau hoặc làm sai", answer:S.later.map(k => W[k].w).join(", ") || "(không có)", correct:"", result:""});
+  try { await postJSON({type:"submit", name:gname(), lesson:LESSON, summary:{recordings:0, avg:null, full:"", writes:"", quiz:`Map/Plan Labelling · Link 2 từ vựng: ${sc}/15 (${pct}%) · ${pass ? "ĐẠT" : "CẦN ÔN"} · Học sau: ${S.later.length} từ`}, details:det});
+    S.sent = 1; save(); const m = $("#sendMsg"); if (m) m.textContent = "✓ Đã gửi kết quả cho cô."; }
+  catch(e){ const m = $("#sendMsg"); if (m) m.innerHTML = 'Chưa gửi được. <button class="linkbtn" data-resend>Gửi lại</button>'; } }
+function render(){ ({intro:renderIntro, learn:renderLearn, later:renderLater, test:renderTest, result:renderResult})[S.stage](); }
+
+// ---------- sự kiện ----------
+function nextStep(){ if (S.i < STEPS.length - 1){ S.i++; save(); renderLearn(); } else { S.stage = "later"; S.laterI = 0; save(); renderLater(); } }
+function handleType(id, btn){ const inp = $("#in-" + id), v = inp.value.trim(); if (!v){ toast("Em gõ câu trả lời trước nhé."); inp.focus(); return; }
+  if (id[0] === "c"){ const [g, n] = id.slice(1).split("-").map(Number); const ok = answer(S.chk[g].a, n, S.chk[g].qs[n], v); toast(ok ? "✓ Đúng" : "Chưa đúng"); renderLearn(); }
+  else if (id[0] === "L"){ const n = +id.slice(1), k = S.later[n]; S.laterChk[n] = {v, ok:okType(W[k], v)}; save(); toast(S.laterChk[n].ok ? "✓ Đúng" : "Chưa đúng: nhìn đáp án nhé"); renderLater(); }
+  else { const n = +id.slice(1); const ok = answer(S.tans, n, S.test[n], v); toast(ok ? "✓ Đúng" : "Chưa đúng"); renderTest(); } }
+document.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.start != null){ S.stage = "learn"; S.i = 0; save(); renderLearn(); return; }
+  if (d.know != null){ S.known[d.know] = 1; nextStep(); return; }
+  if (d.later != null){ const k = +d.later; if (!S.later.includes(k)) S.later.push(k); save(); toast("⟲ Đã thêm vào Học sau"); nextStep(); return; }
+  if (d.qa != null){ const id = d.qa, v = d.v; if (id[0] === "c"){ const [g, n] = id.slice(1).split("-").map(Number); if (S.chk[g].a[n]) return; const ok = answer(S.chk[g].a, n, S.chk[g].qs[n], v); toast(ok ? "✓ Đúng" : "Chưa đúng"); renderLearn(); } else { const n = +id.slice(1); if (S.tans[n]) return; const ok = answer(S.tans, n, S.test[n], v); toast(ok ? "✓ Đúng" : "Chưa đúng"); renderTest(); } return; }
+  if (d.qt != null){ handleType(d.qt, b); return; }
+  if (d.go != null){ nextStep(); return; }
+  if (d.lnext != null){ S.laterI++; save(); renderLater(); return; }
+  if (d.test != null){ S.test = buildTest(); S.tans = {}; S.ti = 0; S.stage = "test"; save(); renderTest(); return; }
+  if (d.tnext != null){ if (S.ti < 14){ S.ti++; save(); renderTest(); } else { S.stage = "result"; save(); renderResult(); } return; }
+  if (d.again != null){ S.test = buildTest(); S.tans = {}; S.ti = 0; S.sent = 0; S.stage = "test"; save(); renderTest(); return; }
+  if (d.review != null){ renderReview(); return; }
+  if (d.back != null){ renderResult(); return; }
+  if (d.resend != null){ const sc = Object.values(S.tans).filter(x => x.ok).length; sendResult(sc, Math.round(sc / 15 * 100), sc / 15 >= .8); return; }
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input.t")){ const id = e.target.id.slice(3); const b = $(`[data-qt="${id}"]`); if (b && !b.disabled) b.click(); } });
+initGate(render);
+
+</script></body></html>
