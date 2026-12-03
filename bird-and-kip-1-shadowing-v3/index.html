@@ -148,10 +148,10 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
   var SPK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
 
   /* ---- Lời thoại: [bắt đầu(s), kết thúc(s), tiếng Anh, tiếng Việt, loại: s = lời kể, x = tiếng động, d = chú thích trong ngoặc]. ---- */
-  var CUES = [[20.0, 22.0, "Bird lived in a perfect tree.", "Bird sống trong một cái cây hoàn hảo.", "s"], [26.2, 28.8, "“I love my tree,” she said.", "“Mình yêu cái cây của mình,” cô ấy nói.", "s"], [31.5, 37.0, "“It's in a nice quiet park, and I can see the ocean.”", "“Nó nằm trong một công viên yên tĩnh dễ chịu, và mình có thể nhìn thấy đại dương.”", "s"], [45.8, 47.7, "One day, Bird was sleeping.", "Một hôm, Bird đang ngủ.", "s"], [48.3, 49.8, "Boom! Bonk!", "Bùm! Cốp!", "x"], [50.0, 54.0, "“Huh? What made that sound?” asked Bird.", "“Hả? Cái gì đã tạo ra tiếng động đó vậy?” Bird hỏi.", "s"], [54.0, 57.2, "Bird looked up, but she didn't see anything.", "Bird nhìn lên, nhưng cô không thấy gì cả.", "s"], [55.5, 58.7, "(Bird scratches her head, thinking.)", "(Bird gãi đầu suy nghĩ.)", "d"], [58.8, 60.9, "Bird went back to sleep.", "Bird ngủ tiếp.", "s"], [61.0, 62.8, "Boom! Bonk!", "Bùm! Cốp!", "x"], [63.2, 65.0, "“Ouch!” said Bird.", "“Ái!” Bird nói.", "s"], [67.4, 68.6, "Bird looked up again.", "Bird lại nhìn lên.", "s"], [69.2, 71.8, "But she still didn't see anything.", "Nhưng cô vẫn không thấy gì cả.", "s"], [72.0, 74.6, "Bird went back to sleep again.", "Bird lại ngủ tiếp.", "s"], [82.0, 84.0, "Crash! Bonk! Boom!", "Rầm! Cốp! Bùm!", "x"], [88.0, 93.0, "“Acorns!” cried Bird. “Where did these come from?”", "“Quả sồi!” Bird kêu lên. “Những thứ này từ đâu ra vậy?”", "s"], [94.4, 97.0, "Bird looked up and saw a chipmunk.", "Bird nhìn lên và thấy một chú sóc chuột.", "s"], [97.4, 100.0, "“Sorry,” said the chipmunk.", "“Xin lỗi,” chú sóc chuột nói.", "s"], [100.7, 107.0, "“Oh, that's okay,” said Bird. “What are you doing with all these acorns?”", "“Ồ, không sao đâu,” Bird nói. “Bạn đang làm gì với tất cả những quả sồi này vậy?”", "s"], [108.65, 111.4, "“I'm moving in,” said the chipmunk.", "“Tôi đang chuyển đến ở,” chú sóc chuột nói.", "s"], [111.7, 114.6, "“You're moving in?” asked Bird.", "“Bạn chuyển đến ở á?” Bird hỏi.", "s"], [115.7, 122.8, "“Yes,” said the chipmunk. “I'm moving into this hole.", "“Vâng,” chú sóc chuột nói. “Tôi đang chuyển vào cái hốc này.", "s"], [123.85, 125.9, "My name is Kip.", "Tên tôi là Kip.", "s"], [126.55, 129.2, "I'm your new neighbor.”", "Tôi là hàng xóm mới của bạn.”", "s"]];
+  var CUES = [[20.0, 22.0, "Bird lived in a perfect tree.", "Bird sống trong một cái cây hoàn hảo.", "s"], [26.2, 28.8, "“I love my tree,” she said.", "“Mình yêu cái cây của mình,” cô ấy nói.", "s"], [31.5, 37.0, "“It's in a nice quiet park, and I can see the ocean.”", "“Nó nằm trong một công viên yên tĩnh dễ chịu, và mình có thể nhìn thấy đại dương.”", "s"], [45.8, 47.7, "One day, Bird was sleeping.", "Một hôm, Bird đang ngủ.", "s"], [48.3, 49.8, "Boom! Bonk!", "Bùm! Cốp!", "x"], [50.0, 54.0, "“Huh? What made that sound?” asked Bird.", "“Hả? Cái gì đã tạo ra tiếng động đó vậy?” Bird hỏi.", "s"], [54.0, 57.2, "Bird looked up, but she didn't see anything.", "Bird nhìn lên, nhưng cô không thấy gì cả.", "s"], [55.5, 58.7, "(Bird scratches her head, thinking.)", "(Bird gãi đầu suy nghĩ.)", "d"], [58.8, 60.9, "Bird went back to sleep.", "Bird ngủ tiếp.", "s"], [61.0, 62.8, "Boom! Bonk!", "Bùm! Cốp!", "x"], [63.2, 65.0, "“Ouch!” said Bird.", "“Ái!” Bird nói.", "s"], [67.4, 68.6, "Bird looked up again.", "Bird lại nhìn lên.", "s"], [70.0, 72.4, "But she still didn't see anything.", "Nhưng cô vẫn không thấy gì cả.", "s"], [72.7, 75.1, "Bird went back to sleep again.", "Bird lại ngủ tiếp.", "s"], [81.7, 84.6, "Crash! Bonk! Boom!", "Rầm! Cốp! Bùm!", "x"], [88.0, 93.0, "“Acorns!” cried Bird. “Where did these come from?”", "“Quả sồi!” Bird kêu lên. “Những thứ này từ đâu ra vậy?”", "s"], [94.4, 97.0, "Bird looked up and saw a chipmunk.", "Bird nhìn lên và thấy một chú sóc chuột.", "s"], [97.4, 100.0, "“Sorry,” said the chipmunk.", "“Xin lỗi,” chú sóc chuột nói.", "s"], [100.7, 107.0, "“Oh, that's okay,” said Bird. “What are you doing with all these acorns?”", "“Ồ, không sao đâu,” Bird nói. “Bạn đang làm gì với tất cả những quả sồi này vậy?”", "s"], [108.65, 111.4, "“I'm moving in,” said the chipmunk.", "“Tôi đang chuyển đến ở,” chú sóc chuột nói.", "s"], [111.7, 114.6, "“You're moving in?” asked Bird.", "“Bạn chuyển đến ở á?” Bird hỏi.", "s"], [115.7, 122.8, "“Yes,” said the chipmunk. “I'm moving into this hole.", "“Vâng,” chú sóc chuột nói. “Tôi đang chuyển vào cái hốc này.", "s"], [123.85, 125.9, "My name is Kip.", "Tên tôi là Kip.", "s"], [126.55, 129.2, "I'm your new neighbor.”", "Tôi là hàng xóm mới của bạn.”", "s"]];
 
   /* ---- Điểm dừng shadowing, cùng thứ tự với CUES: [giây video dừng, số giây chờ, giây bắt đầu nói] (null = chỉ hiện chữ). ---- */
-  var PAUSES = [[21.72, 3.9, 20.0], [28.62, 4.9, 26.2], [36.77, 8.8, 31.55], [48.0, 4.2, 45.8], [49.8, 3.0, 48.3], [53.9, 6.0, 50.0], [57.4, 4.5, 54.0], null, [60.3, 3.3, 58.8], [62.9, 3.0, 61.0], [65.1, 3.5, 63.2], [68.8, 3.0, 67.4], [71.9, 5.0, 69.2], [74.9, 4.9, 72.0], [84.0, 3.5, 82.0], [93.5, 12.6, 88.0], [97.3, 5.1, 94.45], [100.45, 5.5, 97.45], [107.0, 10.8, 100.75], [111.55, 6.4, 108.35], [114.5, 5.2, 111.4], [123.45, 12.0, 115.7], [126.5, 5.4, 123.55], [128.7, 3.8, 126.25]];
+  var PAUSES = [[21.72, 3.9, 20.0], [28.62, 4.9, 26.2], [36.77, 8.8, 31.55], [48.0, 4.2, 45.8], [49.8, 3.0, 48.3], [53.9, 6.0, 50.0], [57.4, 4.5, 54.0], null, [60.3, 3.3, 58.8], [62.9, 3.0, 61.0], [65.1, 3.5, 63.2], [68.8, 3.0, 67.4], [72.6, 5.0, 70.0], [75.3, 4.9, 72.7], [84.9, 3.5, 81.7], [93.5, 12.6, 88.0], [97.3, 5.1, 94.45], [100.45, 5.5, 97.45], [107.0, 10.8, 100.75], [111.55, 6.4, 108.35], [114.5, 5.2, 111.4], [123.45, 12.0, 115.7], [126.5, 5.4, 123.55], [128.7, 3.8, 126.25]];
   /* PZ/CZ: chỉ các câu có điểm dừng (câu trong ngoặc chỉ hiện chữ, không dừng) */
   var PZ = PAUSES.filter(Boolean), CZ = CUES.filter(function (c, i) { return PAUSES[i]; });
   var LEAD = 0.35; /* phụ đề shadowing hiện sớm 0.35 giây trước lời người kể */
@@ -334,7 +334,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
         el.insertAdjacentHTML("beforeend",
           '<p class="sub"><b>Shadowing</b> là nghe một câu rồi <b>nhại lại ngay</b>, bắt chước cả giọng điệu và tốc độ của người kể. Video sẽ <b>tự dừng sau mỗi câu</b> để em nói theo.</p>' +
           '<div class="kv"><b>Bíp cao</b><span>Đến lượt em! Video dừng, em nhại lại câu vừa nghe.</span><b>Bíp thấp</b><span>Hết giờ nói, video chạy tiếp.</span></div>' +
-          '<div class="note">Em bấm <b>Luyện thử</b> vài lần cho quen. Khi sẵn sàng, bấm <b>Ghi âm bài nộp</b> và đi hết video. Bản ghi gồm ' + REC_DESC + '. 🎧 Em nên đeo tai nghe.</div>');
+          '<div class="note">Em bấm <b>Luyện thử</b> vài lần cho quen. Khi sẵn sàng, bấm <b>Ghi âm bài nộp</b> và đi hết video. Bản ghi gồm ' + REC_DESC + '.' + (BG_AUDIO ? ' Phần người kể đang nói sẽ được cắt khỏi bản ghi để video ngắn gọn.' : '') + ' 🎧 Em nên đeo tai nghe.</div>');
         var mb = document.createElement("div"); mb.className = "row"; mb.style.marginBottom = "10px";
         var box = document.createElement("div"); box.className = "vbox";
         var v = document.createElement("video"); v.src = VIDEO_ORIG; v.controls = false; v.preload = "auto"; v.setAttribute("playsinline", "");
@@ -358,7 +358,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
 
         /* âm thanh: video gốc + mic (chỉ mở mic trong lúc em nói) + tiếng bíp */
         var AC = window.AudioContext || window.webkitAudioContext, ctx = null, dest = null, micGain = null, micSrc = null, micStream = null, mr = null, chunks = [], t0 = 0;
-        var bgEl = null, vmr = null, vchunks = [], vdone = Promise.resolve(null), vtimer = 0, cv = null, c2 = null;
+        var cutN = !!BG_AUDIO, pausedMs = 0, pauseT = 0, bgEl = null, vmr = null, vchunks = [], vdone = Promise.resolve(null), vtimer = 0, cv = null, c2 = null;
         function ensureAudio() {
           if (ctx || !AC) return;
           ctx = new AC();
@@ -454,6 +454,11 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
         function tick() {
           if (!alive()) { cleanup(); return; }
           if (running && !waiting && !v.paused && PZ[pi] && v.currentTime >= PZ[pi][0] - 0.04) startWait();
+          if (cutN && recMode && running && mr && vmr && PZ[pi]) {
+            var inS = !waiting && !v.paused && v.currentTime >= PZ[pi][2] - 0.1 && v.currentTime < PZ[pi][0] - 0.04;
+            if (inS && mr.state === "recording" && vmr.state === "recording") { try { mr.pause(); vmr.pause(); pauseT = Date.now(); } catch (e) {} }
+            else if (!inS && mr.state === "paused") { try { mr.resume(); vmr.resume(); pausedMs += Date.now() - pauseT; } catch (e) {} }
+          }
           if (bgEl && !v.paused && Math.abs(bgEl.currentTime - v.currentTime) > 0.12) { try { bgEl.currentTime = v.currentTime; } catch (e) {} }
           upd(); raf = requestAnimationFrame(tick);
         }
@@ -487,7 +492,8 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
             mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
             var thisMr = mr;
             mr.onstop = async function () {
-              var dur = (Date.now() - t0) / 1000, vblob = null;
+              if (mr && mr.state === "paused") pausedMs += Date.now() - pauseT;
+              var dur = (Date.now() - t0 - pausedMs) / 1000, vblob = null; pausedMs = 0;
               try { vblob = await vdone; } catch (e) {}
               try { micStream.getTracks().forEach(function (t) { t.stop(); }); micSrc.disconnect(); } catch (e) {}
               var blob = new Blob(chunks, { type: thisMr.mimeType || mime || "audio/webm" });
@@ -496,7 +502,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
               S.rec = { blob: blob, url: URL.createObjectURL(blob), vblob: vblob, vurl: vblob ? URL.createObjectURL(vblob) : "", dur: dur, wav: null, sent: false, vsent: false, complete: !!thisMr._complete };
               v.pause(); setIdle(); v.currentTime = 0; upd(); showRec(); sync();
             };
-            mr.start(); t0 = Date.now(); startVideoRec();
+            mr.start(); t0 = Date.now(); pausedMs = 0; startVideoRec();
           }
           running = true; pi = 0; v.currentTime = 0;
           tryBtn.disabled = true; recBtn.disabled = true; stopBtn.hidden = false;
