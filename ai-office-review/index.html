@@ -145,6 +145,11 @@ select.gap.good{border-color:var(--good);color:var(--good);background:var(--good
 .final-text .part{display:block;margin-bottom:6px}
 .bank span.used{background:var(--good);color:#fff;border-color:var(--good)}
 
+.kw{color:#c62828}
+.kwsmall{display:inline-block;color:#c62828;font-weight:700;font-size:15px;margin-top:6px}
+.vsmall{color:var(--muted);font-size:15.5px;margin:8px 0 0}
+.score .words{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+
 .scene.plain{background:transparent;border:0;border-top:0;padding:0}
 
 </style>
@@ -341,6 +346,43 @@ L.makeRec = function (onReady, MAX, minDur) {
   return R;
 };
 
+
+/* ---------- pronunciation score (Web Speech API) ---------- */
+var SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
+function lcsHit(t, s) { var n = t.length, m = s.length, d = []; for (var i = 0; i <= n; i++) { d.push(new Array(m + 1).fill(0)); }
+  for (i = 1; i <= n; i++) for (var j = 1; j <= m; j++) d[i][j] = t[i - 1] === s[j - 1] ? d[i - 1][j - 1] + 1 : Math.max(d[i - 1][j], d[i][j - 1]);
+  var hit = new Array(n).fill(false); i = n; j = m; while (i > 0 && j > 0) { if (t[i - 1] === s[j - 1]) { hit[i - 1] = true; i--; j--; } else if (d[i - 1][j] >= d[i][j - 1]) i--; else j--; }
+  return hit; }
+L.scoreSpeech = function (target, said) { var t = norm(target).split(' '), s = norm(said).split(' ').filter(Boolean); var hit = lcsHit(t, s); var n = hit.filter(Boolean).length; return { pct: Math.round(n / t.length * 100), words: t, hit: hit }; };
+L.pron = function (host, P, target, part) {
+  var st = P.st, sr = null, alts = [], srErr = '', srEnded = true, R;
+  host.innerHTML = '<h3 style="margin:16px 0 6px;font-size:17px">Em đọc theo <span class="sub" style="font-weight:400">(không bắt buộc, nhưng nên làm)</span></h3><div class="rmount"></div><div class="score" role="status"></div>';
+  var box = $('.score', host);
+  function stopSR() { try { if (sr) sr.stop(); } catch (e) {} }
+  function startSR() {
+    alts = []; srErr = ''; if (!SRC) return; try {
+      sr = new SRC(); sr.lang = 'en-US'; sr.interimResults = false; sr.maxAlternatives = 3; srEnded = false;
+      sr.onresult = function (e) { for (var i = e.resultIndex; i < e.results.length; i++) for (var k = 0; k < e.results[i].length; k++) alts.push(e.results[i][k].transcript); };
+      sr.onerror = function (e) { srErr = e.error || 'error'; }; sr.onend = function () { srEnded = true; };
+      sr.start();
+    } catch (e) { srEnded = true; srErr = 'error'; }
+  }
+  function show() {
+    if (!SRC) { box.innerHTML = '<div class="note">Trình duyệt này chưa chấm điểm phát âm tự động (cần Chrome). Em nghe lại bản ghi và so sánh với bản mẫu nhé.</div>'; return; }
+    var best = null; alts.forEach(function (a) { var r = L.scoreSpeech(target, a); r.said = a; if (!best || r.pct > best.pct) best = r; });
+    if (!best) { box.innerHTML = '<div class="note err">' + (srErr === 'not-allowed' || srErr === 'service-not-allowed' ? 'Trình duyệt chưa cho phép nhận dạng giọng nói.' : 'Máy chưa nghe rõ hoặc chưa kết nối được. Em đọc lại gần micro hơn và bấm Ghi âm lại.') + '</div>'; return; }
+    st.best = Math.max(st.best || 0, best.pct); st.tries = (st.tries || 0) + 1;
+    var lvl = best.pct >= 85 ? ['Rất tốt!', 'ok'] : (best.pct >= 60 ? ['Khá tốt, luyện thêm chút nữa.', 'ok'] : ['Cần luyện thêm. Nghe mẫu và đọc chậm hơn.', 'err']);
+    box.innerHTML = '<div class="note ' + lvl[1] + '"><div style="font-size:26px;font-weight:700">' + best.pct + '% <span style="font-size:15px;font-weight:500">đọc đúng · ' + lvl[0] + '</span></div><div class="words">' + best.words.map(function (w, i) { return '<span class="' + (best.hit[i] ? 'ok' : 'bad') + '">' + esc(w) + '</span>'; }).join(' ') + '</div><div class="sub" style="margin:4px 0 0">Máy nghe được: “' + esc(best.said) + '”. Từ <b>xanh</b> = đọc đúng, từ <b>đỏ</b> = chưa rõ.</div></div>';
+    P.res = { part: part || 'Phát âm', question: target, answer: 'Điểm cao nhất ' + st.best + '% (' + st.tries + ' lần ghi)', correct: '', result: '' };
+  }
+  R = L.makeRec(function () { var t0 = Date.now(); (function wait() { if (!srEnded && Date.now() - t0 < 2500) return setTimeout(wait, 150); show(); })(); }, 30, 0.6);
+  var os = R.start, ot = R.stop;
+  R.start = function () { box.innerHTML = ''; startSR(); os(); }; R.stop = function () { ot(); stopSR(); };
+  R.mount($('.rmount', host));
+  R.ui.btn.insertAdjacentHTML('beforebegin', '');
+};
+
 /* ---------- upload ---------- */
 async function toWav(blob) {
   var AC = window.AudioContext || window.webkitAudioContext, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
@@ -414,7 +456,7 @@ L.start = function (cfg) {
     L.stopSay(); cur = i; var P = pages[i]; document.body.className = 'tone-' + (P.g % 2 ? 'o' : 'b');
     var st = $('#stage'); st.className = 'stage' + (P.wide ? ' wide' : ''); st.innerHTML = '';
     var el = document.createElement('section'); el.className = 'scene' + (P.wide ? ' plain' : ''); st.appendChild(el);
-    P.render(el, P); refresh(); window.scrollTo(0, 0); st.focus({ preventScroll: true });
+    P.say = null; P.render(el, P); if (P.say) { var _t = P.say; setTimeout(function () { if (cur === i) L.say(_t); }, 300); } refresh(); window.scrollTo(0, 0); st.focus({ preventScroll: true });
   }
   L.go = go;
   $('#next').addEventListener('click', function () { if (pages[cur].isDone && cur < pages.length - 1) go(cur + 1); });
