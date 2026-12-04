@@ -150,6 +150,18 @@ select.gap.good{border-color:var(--good);color:var(--good);background:var(--good
 .vsmall{color:var(--muted);font-size:15.5px;margin:8px 0 0}
 .score .words{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 
+.ipabox{margin-top:10px;border:1.5px solid var(--orange);background:var(--orange-soft);border-radius:12px;padding:10px 12px}
+.ipa-t{font-weight:700;font-size:14px;color:var(--orange);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.ipa-line{display:flex;gap:10px;align-items:center;font-size:16px}.ipa-line b{font-size:19px}
+.ipa-words{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ipa-w{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px 10px 3px 4px;font-size:16px}
+.ipa-w i{font-style:normal;color:var(--blue)}
+.ico.sm{width:32px;height:32px}.ico.sm svg{width:16px;height:16px}
+.ipa-small{color:var(--blue);font-size:17px;margin:6px 0 0}
+details.ipad{margin-top:12px;border:1.5px solid var(--orange);border-radius:12px;padding:8px 12px;background:var(--orange-soft)}
+details.ipad summary{cursor:pointer;font-weight:600;color:var(--orange)}
+details.ipad .ex{margin:8px 0}
+
 .scene.plain{background:transparent;border:0;border-top:0;padding:0}
 
 </style>
@@ -347,6 +359,20 @@ L.makeRec = function (onReady, MAX, minDur) {
 };
 
 
+
+/* ---------- IPA hints ---------- */
+L.IPA = {}; var ipaCache = {};
+L.ipaWord = function (w) { return L.IPA[w] || ipaCache[w] || ''; };
+L.ipaFetch = function (w, cb) {
+  var have = L.ipaWord(w); if (have) { cb(have); return; }
+  try { fetch('https://api.dictionaryapi.dev/v2/entries/en/' + encodeURIComponent(w)).then(function (r) { return r.json(); }).then(function (j) { var p = ''; try { var e = j[0]; p = e.phonetic || ''; (e.phonetics || []).forEach(function (x) { if (!p && x.text) p = x.text; }); } catch (e2) {} p = p.replace(/^\/|\/$/g, ''); if (p) ipaCache[w] = p; cb(p); }).catch(function () { cb(''); }); } catch (e) { cb(''); }
+};
+L.ipaText = function (text) {
+  var ws = text.match(/[A-Za-z][A-Za-z'-]*/g) || [], out = [];
+  for (var i = 0; i < ws.length; i++) { var ip = L.IPA[ws[i].toLowerCase()]; if (!ip) return ''; out.push(ip); }
+  return out.length ? '/' + out.join(' ') + '/' : '';
+};
+
 /* ---------- pronunciation score (Web Speech API) ---------- */
 var SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
 function lcsHit(t, s) { var n = t.length, m = s.length, d = []; for (var i = 0; i <= n; i++) { d.push(new Array(m + 1).fill(0)); }
@@ -367,13 +393,24 @@ L.pron = function (host, P, target, part) {
       sr.start();
     } catch (e) { srEnded = true; srErr = 'error'; }
   }
+  function hints(best) {
+    var miss = []; best.words.forEach(function (w, i) { if (!best.hit[i] && miss.indexOf(w) < 0) miss.push(w); });
+    var full = L.ipaText(target), h = '';
+    if (best.pct >= 100) return '';
+    h += '<div class="ipabox"><div class="ipa-t">Gợi ý phát âm (IPA) · đọc lại nhé</div>';
+    if (full) h += '<div class="ipa-line"><button type="button" class="ico listen" data-say="' + esc(target) + '" aria-label="Nghe cả cụm">' + L.SPK + '</button><span>' + esc(target) + '<br><b>' + esc(full) + '</b></span></div>';
+    if (miss.length) h += '<div class="ipa-words">' + miss.map(function (w) { var ip = L.ipaWord(w); return '<span class="ipa-w"><button type="button" class="ico listen sm" data-say="' + esc(w) + '" aria-label="Nghe ' + esc(w) + '">' + L.SPK + '</button><b>' + esc(w) + '</b> <i data-ipa="' + esc(w) + '">' + (ip ? '/' + esc(ip) + '/' : '…') + '</i></span>'; }).join('') + '</div>';
+    h += '</div>';
+    setTimeout(function () { box.querySelectorAll('i[data-ipa]').forEach(function (n) { if (n.textContent !== '…') return; L.ipaFetch(n.getAttribute('data-ipa'), function (p) { n.textContent = p ? '/' + p + '/' : ''; }); }); }, 0);
+    return h;
+  }
   function show() {
     if (!SRC) { box.innerHTML = '<div class="note">Trình duyệt này chưa chấm điểm phát âm tự động (cần Chrome). Em nghe lại bản ghi và so sánh với bản mẫu nhé.</div>'; return; }
     var best = null; alts.forEach(function (a) { var r = L.scoreSpeech(target, a); r.said = a; if (!best || r.pct > best.pct) best = r; });
     if (!best) { box.innerHTML = '<div class="note err">' + (srErr === 'not-allowed' || srErr === 'service-not-allowed' ? 'Trình duyệt chưa cho phép nhận dạng giọng nói.' : 'Máy chưa nghe rõ hoặc chưa kết nối được. Em đọc lại gần micro hơn và bấm Ghi âm lại.') + '</div>'; return; }
     st.best = Math.max(st.best || 0, best.pct); st.tries = (st.tries || 0) + 1;
     var lvl = best.pct >= 85 ? ['Rất tốt!', 'ok'] : (best.pct >= 60 ? ['Khá tốt, luyện thêm chút nữa.', 'ok'] : ['Cần luyện thêm. Nghe mẫu và đọc chậm hơn.', 'err']);
-    box.innerHTML = '<div class="note ' + lvl[1] + '"><div style="font-size:26px;font-weight:700">' + best.pct + '% <span style="font-size:15px;font-weight:500">đọc đúng · ' + lvl[0] + '</span></div><div class="words">' + best.words.map(function (w, i) { return '<span class="' + (best.hit[i] ? 'ok' : 'bad') + '">' + esc(w) + '</span>'; }).join(' ') + '</div><div class="sub" style="margin:4px 0 0">Máy nghe được: “' + esc(best.said) + '”. Từ <b>xanh</b> = đọc đúng, từ <b>đỏ</b> = chưa rõ.</div></div>';
+    box.innerHTML = '<div class="note ' + lvl[1] + '"><div style="font-size:26px;font-weight:700">' + best.pct + '% <span style="font-size:15px;font-weight:500">đọc đúng · ' + lvl[0] + '</span></div><div class="words">' + best.words.map(function (w, i) { return '<span class="' + (best.hit[i] ? 'ok' : 'bad') + '">' + esc(w) + '</span>'; }).join(' ') + '</div><div class="sub" style="margin:4px 0 0">Máy nghe được: “' + esc(best.said) + '”. Từ <b>xanh</b> = đọc đúng, từ <b>đỏ</b> = chưa rõ.</div></div>' + hints(best);
     P.res = { part: part || 'Phát âm', question: target, answer: 'Điểm cao nhất ' + st.best + '% (' + st.tries + ' lần ghi)', correct: '', result: '' };
   }
   R = L.makeRec(function () { var t0 = Date.now(); (function wait() { if (!srEnded && Date.now() - t0 < 2500) return setTimeout(wait, 150); show(); })(); }, 30, 0.6);

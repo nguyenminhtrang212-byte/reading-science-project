@@ -150,6 +150,18 @@ select.gap.good{border-color:var(--good);color:var(--good);background:var(--good
 .vsmall{color:var(--muted);font-size:15.5px;margin:8px 0 0}
 .score .words{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 
+.ipabox{margin-top:10px;border:1.5px solid var(--orange);background:var(--orange-soft);border-radius:12px;padding:10px 12px}
+.ipa-t{font-weight:700;font-size:14px;color:var(--orange);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.ipa-line{display:flex;gap:10px;align-items:center;font-size:16px}.ipa-line b{font-size:19px}
+.ipa-words{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ipa-w{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px 10px 3px 4px;font-size:16px}
+.ipa-w i{font-style:normal;color:var(--blue)}
+.ico.sm{width:32px;height:32px}.ico.sm svg{width:16px;height:16px}
+.ipa-small{color:var(--blue);font-size:17px;margin:6px 0 0}
+details.ipad{margin-top:12px;border:1.5px solid var(--orange);border-radius:12px;padding:8px 12px;background:var(--orange-soft)}
+details.ipad summary{cursor:pointer;font-weight:600;color:var(--orange)}
+details.ipad .ex{margin:8px 0}
+
 .scene.plain{background:transparent;border:0;border-top:0;padding:0}
 
 </style>
@@ -347,6 +359,20 @@ L.makeRec = function (onReady, MAX, minDur) {
 };
 
 
+
+/* ---------- IPA hints ---------- */
+L.IPA = {}; var ipaCache = {};
+L.ipaWord = function (w) { return L.IPA[w] || ipaCache[w] || ''; };
+L.ipaFetch = function (w, cb) {
+  var have = L.ipaWord(w); if (have) { cb(have); return; }
+  try { fetch('https://api.dictionaryapi.dev/v2/entries/en/' + encodeURIComponent(w)).then(function (r) { return r.json(); }).then(function (j) { var p = ''; try { var e = j[0]; p = e.phonetic || ''; (e.phonetics || []).forEach(function (x) { if (!p && x.text) p = x.text; }); } catch (e2) {} p = p.replace(/^\/|\/$/g, ''); if (p) ipaCache[w] = p; cb(p); }).catch(function () { cb(''); }); } catch (e) { cb(''); }
+};
+L.ipaText = function (text) {
+  var ws = text.match(/[A-Za-z][A-Za-z'-]*/g) || [], out = [];
+  for (var i = 0; i < ws.length; i++) { var ip = L.IPA[ws[i].toLowerCase()]; if (!ip) return ''; out.push(ip); }
+  return out.length ? '/' + out.join(' ') + '/' : '';
+};
+
 /* ---------- pronunciation score (Web Speech API) ---------- */
 var SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
 function lcsHit(t, s) { var n = t.length, m = s.length, d = []; for (var i = 0; i <= n; i++) { d.push(new Array(m + 1).fill(0)); }
@@ -367,13 +393,24 @@ L.pron = function (host, P, target, part) {
       sr.start();
     } catch (e) { srEnded = true; srErr = 'error'; }
   }
+  function hints(best) {
+    var miss = []; best.words.forEach(function (w, i) { if (!best.hit[i] && miss.indexOf(w) < 0) miss.push(w); });
+    var full = L.ipaText(target), h = '';
+    if (best.pct >= 100) return '';
+    h += '<div class="ipabox"><div class="ipa-t">Gợi ý phát âm (IPA) · đọc lại nhé</div>';
+    if (full) h += '<div class="ipa-line"><button type="button" class="ico listen" data-say="' + esc(target) + '" aria-label="Nghe cả cụm">' + L.SPK + '</button><span>' + esc(target) + '<br><b>' + esc(full) + '</b></span></div>';
+    if (miss.length) h += '<div class="ipa-words">' + miss.map(function (w) { var ip = L.ipaWord(w); return '<span class="ipa-w"><button type="button" class="ico listen sm" data-say="' + esc(w) + '" aria-label="Nghe ' + esc(w) + '">' + L.SPK + '</button><b>' + esc(w) + '</b> <i data-ipa="' + esc(w) + '">' + (ip ? '/' + esc(ip) + '/' : '…') + '</i></span>'; }).join('') + '</div>';
+    h += '</div>';
+    setTimeout(function () { box.querySelectorAll('i[data-ipa]').forEach(function (n) { if (n.textContent !== '…') return; L.ipaFetch(n.getAttribute('data-ipa'), function (p) { n.textContent = p ? '/' + p + '/' : ''; }); }); }, 0);
+    return h;
+  }
   function show() {
     if (!SRC) { box.innerHTML = '<div class="note">Trình duyệt này chưa chấm điểm phát âm tự động (cần Chrome). Em nghe lại bản ghi và so sánh với bản mẫu nhé.</div>'; return; }
     var best = null; alts.forEach(function (a) { var r = L.scoreSpeech(target, a); r.said = a; if (!best || r.pct > best.pct) best = r; });
     if (!best) { box.innerHTML = '<div class="note err">' + (srErr === 'not-allowed' || srErr === 'service-not-allowed' ? 'Trình duyệt chưa cho phép nhận dạng giọng nói.' : 'Máy chưa nghe rõ hoặc chưa kết nối được. Em đọc lại gần micro hơn và bấm Ghi âm lại.') + '</div>'; return; }
     st.best = Math.max(st.best || 0, best.pct); st.tries = (st.tries || 0) + 1;
     var lvl = best.pct >= 85 ? ['Rất tốt!', 'ok'] : (best.pct >= 60 ? ['Khá tốt, luyện thêm chút nữa.', 'ok'] : ['Cần luyện thêm. Nghe mẫu và đọc chậm hơn.', 'err']);
-    box.innerHTML = '<div class="note ' + lvl[1] + '"><div style="font-size:26px;font-weight:700">' + best.pct + '% <span style="font-size:15px;font-weight:500">đọc đúng · ' + lvl[0] + '</span></div><div class="words">' + best.words.map(function (w, i) { return '<span class="' + (best.hit[i] ? 'ok' : 'bad') + '">' + esc(w) + '</span>'; }).join(' ') + '</div><div class="sub" style="margin:4px 0 0">Máy nghe được: “' + esc(best.said) + '”. Từ <b>xanh</b> = đọc đúng, từ <b>đỏ</b> = chưa rõ.</div></div>';
+    box.innerHTML = '<div class="note ' + lvl[1] + '"><div style="font-size:26px;font-weight:700">' + best.pct + '% <span style="font-size:15px;font-weight:500">đọc đúng · ' + lvl[0] + '</span></div><div class="words">' + best.words.map(function (w, i) { return '<span class="' + (best.hit[i] ? 'ok' : 'bad') + '">' + esc(w) + '</span>'; }).join(' ') + '</div><div class="sub" style="margin:4px 0 0">Máy nghe được: “' + esc(best.said) + '”. Từ <b>xanh</b> = đọc đúng, từ <b>đỏ</b> = chưa rõ.</div></div>' + hints(best);
     P.res = { part: part || 'Phát âm', question: target, answer: 'Điểm cao nhất ' + st.best + '% (' + st.tries + ' lần ghi)', correct: '', result: '' };
   }
   R = L.makeRec(function () { var t0 = Date.now(); (function wait() { if (!srEnded && Date.now() - t0 < 2500) return setTimeout(wait, 150); show(); })(); }, 30, 0.6);
@@ -496,9 +533,11 @@ L.start = function (cfg) {
 <script>
 (function () {
 var esc = L.esc, $ = L.$, shuffle = L.shuffle;
+L.IPA = {'a': 'ə','administrative': 'ədˈmɪn.ə.streɪ.t̬ɪv','advantages': 'ədˈvæn.t̬ɪ.dʒɪz','ai': 'ˌeɪˈaɪ','ai-powered': 'ˌeɪˈaɪ ˈpaʊ.ɚd','allows': 'əˈlaʊz','almost': 'ˈɑːl.moʊst','also': 'ˈɑːl.soʊ','am': 'æm','amounts': 'əˈmaʊnts','an': 'æn','and': 'ænd','appropriate': 'əˈproʊ.pri.ət','as': 'æz','ask': 'æsk','assistant': 'əˈsɪs.tənt','at': 'æt','barriers': 'ˈbær.i.ɚz','because': 'bɪˈkɑːz','become': 'bɪˈkʌm','between': 'bɪˈtwiːn','biggest': 'ˈbɪɡ.ɪst','business': 'ˈbɪz.nɪs','can': 'kæn','choose': 'tʃuːz','clear': 'klɪr','colleagues': 'ˈkɑː.liːɡz','communicate': 'kəˈmjuː.nə.keɪt','communication': 'kəˌmjuː.nəˈkeɪ.ʃən','commuting': 'kəˈmjuː.t̬ɪŋ','computer': 'kəmˈpjuː.t̬ɚ','correct': 'kəˈrekt','countries': 'ˈkʌn.triz','creativity': 'ˌkriː.eɪˈtɪv.ə.t̬i','customers': 'ˈkʌs.tə.mɚz','data': 'ˈdeɪ.t̬ə','decision': 'dɪˈsɪʒ.ən','decision-making': 'dɪˈsɪʒ.ən ˌmeɪ.kɪŋ','discussions': 'dɪˈskʌʃ.ənz','documents': 'ˈdɑː.kjə.mənts','easier': 'ˈiː.zi.ɚ','effective': 'ɪˈfek.tɪv','effectively': 'ɪˈfek.tɪv.li','efficiently': 'ɪˈfɪʃ.ənt.li','emails': 'ˈiː.meɪlz','employees': 'ɪmˈplɔɪ.iːz','enter': 'ˈen.t̬ɚ','entering': 'ˈen.t̬ɚ.ɪŋ','every': 'ˈev.ri','example': 'ɪɡˈzæm.pəl','express': 'ɪkˈspres','expressions': 'ɪkˈspreʃ.ənz','files': 'faɪlz','focus': 'ˈfoʊ.kəs','for': 'fɔːr','foreign': 'ˈfɔːr.ən','from': 'frʌm','gives': 'ɡɪvz','grammar': 'ˈɡræm.ɚ','handle': 'ˈhæn.dəl','has': 'hæz','have': 'hæv','help': 'help','helps': 'helps','highlight': 'ˈhaɪ.laɪt','home': 'hoʊm','how': 'haʊ','i': 'aɪ','idea': 'aɪˈdiː.ə','ideas': 'aɪˈdiː.əz','important': 'ɪmˈpɔːr.tənt','improve': 'ɪmˈpruːv','in': 'ɪn','information': 'ˌɪn.fɚˈmeɪ.ʃən','into': 'ˈɪn.tuː','is': 'ɪz','it': 'ɪt','language': 'ˈlæŋ.ɡwɪdʒ','large': 'lɑːrdʒ','less': 'les','long': 'lɑːŋ','maintain': 'meɪnˈteɪn','makes': 'meɪks','making': 'ˈmeɪ.kɪŋ','many': 'ˈmen.i','me': 'miː','meeting': 'ˈmiː.t̬ɪŋ','message': 'ˈmes.ɪdʒ','mistakes': 'mɪˈsteɪks','more': 'mɔːr','my': 'maɪ','need': 'niːd','not': 'nɑːt','notes': 'noʊts','of': 'ʌv','office': 'ˈɑː.fɪs','often': 'ˈɑː.fən','on': 'ɑːn','one': 'wʌn','organize': 'ˈɔːr.ɡə.naɪz','organizing': 'ˈɔːr.ɡə.naɪ.zɪŋ','other': 'ˈʌð.ɚ','overall': 'ˌoʊ.vɚˈɑːl','overcome': 'ˌoʊ.vɚˈkʌm','partners': 'ˈpɑːrt.nɚz','play': 'pleɪ','plays': 'pleɪz','points': 'pɔɪnts','politely': 'pəˈlaɪt.li','powered': 'ˈpaʊ.ɚd','prepare': 'prɪˈper','preparing': 'prɪˈper.ɪŋ','professional': 'prəˈfeʃ.ən.əl','provide': 'prəˈvaɪd','quickly': 'ˈkwɪk.li','reduce': 'rɪˈduːs','repetitive': 'rɪˈpet̬.ə.t̬ɪv','reports': 'rɪˈpɔːrts','result': 'rɪˈzʌlt','rewrite': 'ˌriːˈraɪt','role': 'roʊl','save': 'seɪv','saves': 'seɪvz','sometimes': 'ˈsʌm.taɪmz','spend': 'spend','spent': 'spent','such': 'sʌtʃ','suggests': 'səˈdʒests','summarize': 'ˈsʌm.ə.raɪz','support': 'səˈpɔːrt','sure': 'ʃʊr','system': 'ˈsɪs.təm','tables': 'ˈteɪ.bəlz','tasks': 'tæsks','that': 'ðæt','the': 'ðə','time': 'taɪm','to': 'tuː','tone': 'toʊn','tools': 'tuːlz','translate': 'trænsˈleɪt','translation': 'trænsˈleɪ.ʃən','turn': 'tɝːn','us': 'ʌs','use': 'juːz','useful': 'ˈjuːs.fəl','way': 'weɪ','we': 'wiː','when': 'wen','with': 'wɪð','work': 'wɝːk','workers': 'ˈwɝː.kɚz','working': 'ˈwɝː.kɪŋ','workplace': 'ˈwɝːk.pleɪs','write': 'raɪt','writing': 'ˈraɪ.t̬ɪŋ','you': 'juː'};
 var pages = [];
 function add(g, o) { o.g = g; pages.push(o); return o; }
 function head(el, kick, title) { el.innerHTML = '<div class="s-kicker">' + esc(kick) + '</div><h2>' + esc(title) + '</h2>'; }
+function sayT(t) { return t.replace(/…/g, 'something'); }
 function hlSent(ex, hl) { var i = ex.toLowerCase().indexOf(hl.toLowerCase()); if (i < 0) return esc(ex); return esc(ex.slice(0, i)) + '<b class="hl">' + esc(ex.slice(i, i + hl.length)) + '</b>' + esc(ex.slice(i + hl.length)); }
 function listenGate(el, P, n) {
   var st = P.st; st.n = st.n || 0;
@@ -548,6 +587,7 @@ var P1 = {
   kps: [
     ['Useful assistant', 'AI has become a useful assistant for office workers.', 'AI đã trở thành một trợ lý hữu ích cho nhân viên văn phòng.', 'a useful assistant'],
     ['Biggest advantages', 'One of the biggest advantages of AI is that it saves time.', 'Một trong những lợi ích lớn nhất của AI là tiết kiệm thời gian.', 'biggest advantages'],
+    ['One of the biggest advantages of … is that …', 'One of the biggest advantages of working from home is that you save time on commuting.', 'Một trong những lợi ích lớn nhất của việc làm việc tại nhà là bạn tiết kiệm thời gian đi lại.', 'One of the biggest advantages of', 'One of the biggest advantages of blank is that blank'],
     ['Save time', 'AI helps me save time when preparing documents.', 'AI giúp tôi tiết kiệm thời gian khi chuẩn bị chứng từ.', 'save time'],
     ['Work more efficiently', 'AI allows employees to work more efficiently.', 'AI giúp nhân viên làm việc hiệu quả hơn.', 'work more efficiently'],
     ['Repetitive tasks', 'AI can handle many repetitive tasks.', 'AI có thể xử lý nhiều công việc lặp đi lặp lại.', 'repetitive tasks'],
@@ -556,6 +596,7 @@ var P1 = {
     ['Prepare reports', 'AI can help us prepare reports more quickly.', 'AI có thể giúp chúng ta chuẩn bị báo cáo nhanh hơn.', 'prepare reports'],
     ['Summarize documents', 'I use AI to summarize long business documents.', 'Tôi sử dụng AI để tóm tắt các tài liệu kinh doanh dài.', 'summarize long business documents'],
     ['Organize information into tables', 'AI can organize large amounts of information into tables.', 'AI có thể sắp xếp lượng lớn thông tin thành bảng.', 'organize large amounts of information into tables'],
+    ['As a result', 'As a result, employees can spend less time on administrative work.', 'Kết quả là, nhân viên có thể dành ít thời gian hơn cho công việc hành chính.', 'As a result'],
     ['Administrative work', 'AI can reduce the time spent on administrative work.', 'AI có thể giảm thời gian dành cho công việc hành chính.', 'administrative work'],
     ['Creativity', 'AI gives employees more time to focus on creativity.', 'AI giúp nhân viên có thêm thời gian tập trung vào sự sáng tạo.', 'creativity'],
     ['Communication', 'AI can improve communication between employees and customers.', 'AI có thể cải thiện giao tiếp giữa nhân viên và khách hàng.', 'communication'],
@@ -589,7 +630,7 @@ var P2 = {
 };
 
 /* nghĩa tiếng Việt của key phrase (dùng cho trang kiểm tra) */
-var VM1 = ['trợ lý hữu ích', 'những lợi thế lớn nhất', 'tiết kiệm thời gian', 'làm việc hiệu quả hơn', 'công việc lặp đi lặp lại', 'nhập dữ liệu', 'sắp xếp tài liệu (tệp)', 'chuẩn bị báo cáo', 'tóm tắt tài liệu', 'sắp xếp thông tin thành bảng', 'công việc hành chính', 'sự sáng tạo', 'giao tiếp', 'việc ra quyết định'];
+var VM1 = ['trợ lý hữu ích', 'những lợi thế lớn nhất', 'Một trong những lợi ích lớn nhất của … là …', 'tiết kiệm thời gian', 'làm việc hiệu quả hơn', 'công việc lặp đi lặp lại', 'nhập dữ liệu', 'sắp xếp tài liệu (tệp)', 'chuẩn bị báo cáo', 'tóm tắt tài liệu', 'sắp xếp thông tin thành bảng', 'kết quả là (đưa ra kết quả)', 'công việc hành chính', 'sự sáng tạo', 'giao tiếp', 'việc ra quyết định'];
 var VM2 = ['đóng vai trò quan trọng', 'giao tiếp với đồng nghiệp', 'đối tác kinh doanh', 'email chuyên nghiệp', 'sửa lỗi ngữ pháp', 'cách diễn đạt phù hợp', 'công cụ dịch thuật ứng dụng AI', 'vượt qua rào cản ngôn ngữ', 'khách hàng nước ngoài', 'diễn đạt ý kiến một cách lịch sự', 'viết lại tin nhắn', 'văn phong chuyên nghiệp', 'tóm tắt nội dung cuộc họp', 'ghi chú cuộc họp'];
 P1.kps.forEach(function (k, i) { k[4] = VM1[i]; }); P2.kps.forEach(function (k, i) { k[4] = VM2[i]; });
 function hlRed(ex, hl) { var i = ex.toLowerCase().indexOf(hl.toLowerCase()); if (i < 0) return esc(ex); return esc(ex.slice(0, i)) + '<span class="kw">' + esc(ex.slice(i, i + hl.length)) + '</span>' + esc(ex.slice(i + hl.length)); }
@@ -608,20 +649,20 @@ function paragraphFlow(g, D, n, tail) {
   } });
   add(g, { render: function (el, P) {
     head(el, 'Phần ' + n + ' · Key phrases', 'Cùng học ' + N + ' key phrases');
-    el.insertAdjacentHTML('beforeend', '<div class="big-en sm">Let’s learn ' + N + ' key phrases for this paragraph.</div><p class="vsmall">Bạn cùng tôi học ' + N + ' key phrases của đoạn này. Mỗi cụm đi qua 3 trang: Key phrase → Example sentence → Dịch nghĩa (có câu hỏi kiểm tra).</p><div class="bank">' + D.kps.map(function (k) { return '<span>' + esc(k[0]) + '</span>'; }).join('') + '</div><div class="note">Mỗi trang, hệ thống sẽ <b>tự đọc</b>. Nhấn <b>Enter</b> để sang trang tiếp.</div>');
-    P.say = 'Let us learn ' + N + ' key phrases for this paragraph.'; P.finish();
+    el.insertAdjacentHTML('beforeend', '<div class="big-en sm">Let’s learn ' + N + ' key phrases for this paragraph.</div><p class="vsmall">Bạn cùng tôi học ' + N + ' key phrases của đoạn này. Mỗi cụm đi qua 3 trang: Key phrase → Example sentence → Dịch nghĩa (có câu hỏi kiểm tra).</p><div class="bank">' + D.kps.map(function (k) { return '<span>' + esc(k[0]) + '</span>'; }).join('') + '</div><div class="note ok" style="font-size:18px">✍️ <b>Write down these ' + N + ' key phrases in your notebook.</b><br><span class="vsmall">Em hãy ghi lại ' + N + ' key phrases này vào vở trước khi học tiếp.</span></div><div class="note">Mỗi trang, hệ thống sẽ <b>tự đọc</b>. Nhấn <b>Enter</b> để sang trang tiếp.</div>');
+    P.say = 'Let us learn ' + N + ' key phrases for this paragraph. Please write down these ' + N + ' key phrases in your notebook.'; P.finish();
   } });
   D.kps.forEach(function (k, i) {
     var tag = 'Phần ' + n + ' · Cụm ' + (i + 1) + '/' + N;
     add(g, { render: function (el, P) {
       head(el, tag + ' · Bước 1/3', 'Key phrase');
-      el.insertAdjacentHTML('beforeend', '<div class="big-en">' + esc(k[0]) + '</div><p class="vsmall">' + esc(k[4]) + '</p><div class="row-actions">' + L.spkBtn(k[0], 'Nghe cụm') + '<button type="button" class="btn" id="slow">Nghe chậm</button></div><div id="pr"></div>');
-      $('#slow', el).addEventListener('click', function () { L.saySlow(k[0]); });
-      L.pron($('#pr', el), P, k[0], 'Phát âm - key phrase'); P.say = k[0]; P.finish();
+      el.insertAdjacentHTML('beforeend', '<div class="big-en">' + esc(k[0]) + '</div><p class="vsmall">' + esc(k[4]) + '</p>' + (L.ipaText(k[0]) ? '<p class="ipa-small">' + esc(L.ipaText(k[0])) + '</p>' : '') + '<div class="row-actions">' + L.spkBtn(sayT(k[0]), 'Nghe cụm') + '<button type="button" class="btn" id="slow">Nghe chậm</button></div><div id="pr"></div>');
+      $('#slow', el).addEventListener('click', function () { L.saySlow(sayT(k[0])); });
+      L.pron($('#pr', el), P, k[0].replace(/…/g, '').replace(/\s+/g, ' ').trim(), 'Phát âm - key phrase'); P.say = sayT(k[0]); P.finish();
     } });
     add(g, { render: function (el, P) {
       head(el, tag + ' · Bước 2/3', 'Example sentence');
-      el.insertAdjacentHTML('beforeend', '<div class="big-en sm">' + hlSent(k[1], k[3]) + '</div><p class="kwsmall">Key phrase: ' + esc(k[0]) + '</p><div class="row-actions">' + L.spkBtn(k[1], 'Nghe câu') + '<button type="button" class="btn" id="slow">Nghe chậm</button></div><div id="pr"></div>');
+      el.insertAdjacentHTML('beforeend', '<div class="big-en sm">' + hlSent(k[1], k[3]) + '</div><p class="kwsmall">Key phrase: ' + esc(k[0]) + '</p>' + (L.ipaText(k[1]) ? '<p class="ipa-small" style="font-size:15px">' + esc(L.ipaText(k[1])) + '</p>' : '') + '<div class="row-actions">' + L.spkBtn(k[1], 'Nghe câu') + '<button type="button" class="btn" id="slow">Nghe chậm</button></div><div id="pr"></div>');
       $('#slow', el).addEventListener('click', function () { L.saySlow(k[1]); });
       L.pron($('#pr', el), P, k[1], 'Phát âm - câu ví dụ'); P.say = k[1]; P.finish();
     } });
@@ -664,7 +705,7 @@ var REC1;
 paragraphFlow(1, P1, 1, function () {
   REC1 = add(1, { render: function (el, P) {
     head(el, 'Phần 1 · Ghi âm', 'Đọc to cả đoạn văn');
-    el.insertAdjacentHTML('beforeend', '<p class="sub">Em đã học xong các key phrases. Nghe đọc mẫu một lần, rồi <b>ghi âm đọc to cả đoạn</b>. Bản ghi này sẽ được nộp cho cô.</p><div class="summary">' + P1.text.map(function (t) { return '<span class="part" style="display:block;margin-bottom:8px">' + P1.kps.reduce(function (h, k) { var i = h.toLowerCase().indexOf(esc(k[3]).toLowerCase()); return h; }, esc(t)) + '</span>'; }).join('') + '</div><div class="row-actions"><button type="button" class="btn" id="mod">▶ Nghe đọc mẫu</button><button type="button" class="btn" id="slow">▶ Nghe chậm</button><button type="button" class="btn quiet" id="stp">■ Dừng</button></div><h3 style="margin:18px 0 6px;font-size:18px">Em đọc to</h3><div id="rec"></div>');
+    el.insertAdjacentHTML('beforeend', '<p class="sub">Em đã học xong các key phrases. Nghe đọc mẫu một lần, rồi <b>ghi âm đọc to cả đoạn</b>. Bản ghi này sẽ được nộp cho cô.</p><div class="summary">' + P1.text.map(function (t) { return '<span class="part" style="display:block;margin-bottom:8px">' + P1.kps.reduce(function (h, k) { var i = h.toLowerCase().indexOf(esc(k[3]).toLowerCase()); return h; }, esc(t)) + '</span>'; }).join('') + '</div><div class="row-actions"><button type="button" class="btn" id="mod">▶ Nghe đọc mẫu</button><button type="button" class="btn" id="slow">▶ Nghe chậm</button><button type="button" class="btn quiet" id="stp">■ Dừng</button></div>' + '<details class="ipad" open><summary>🔊 Gợi ý phát âm (IPA) · xem trước khi đọc</summary>' + P1.kps.map(function (k) { var ip = L.ipaText(k[0].replace(/…/g, '')); return ip ? '<div class="ex">' + L.spkBtn(sayT(k[0]), 'Nghe') + '<div><p class="en"><b>' + esc(k[0]) + '</b></p><p class="ipa-small" style="margin:0;font-size:15px">' + esc(ip) + '</p></div></div>' : ''; }).join('') + '<hr style="border:0;border-top:1px solid var(--line)">' + P1.text.join(' ').split(/(?<=[.!?])\s+/).map(function (sn) { var ip = L.ipaText(sn); return ip ? '<div class="ex">' + L.spkBtn(sn, 'Nghe') + '<div><p class="en">' + esc(sn) + '</p><p class="ipa-small" style="margin:0;font-size:15px">' + esc(ip) + '</p></div></div>' : ''; }).join('') + '</details><h3 style="margin:18px 0 6px;font-size:18px">Em đọc to</h3><div id="rec"></div>');
     var full = P1.text.join(' ');
     $('#mod', el).addEventListener('click', function () { L.say(full); }); $('#slow', el).addEventListener('click', function () { L.saySlow(full); }); $('#stp', el).addEventListener('click', function () { L.stopSay(); });
     var st = P.st; if (!st.R) st.R = L.makeRec(function () { P.finish(); }, 150, 8);
