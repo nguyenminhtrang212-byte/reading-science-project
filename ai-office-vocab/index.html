@@ -297,8 +297,8 @@ var activeRec = null;
 function pickMime() { if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return ''; var c = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']; for (var i = 0; i < c.length; i++) if (MediaRecorder.isTypeSupported(c[i])) return c[i]; return ''; }
 function fmt(s) { var m = Math.floor(s / 60), r = Math.floor(s % 60); return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
 function errMsg(err) { var n = err && err.name; if (n === 'NotAllowedError' || n === 'SecurityError') return 'Trình duyệt chưa cho phép dùng micro. Bấm vào ổ khóa cạnh địa chỉ trang, cho phép micro rồi thử lại.'; if (n === 'NotFoundError') return 'Không tìm thấy micro trên thiết bị này.'; return 'Không ghi âm được (' + (n || 'lỗi') + '). Hãy thử lại bằng Chrome hoặc Safari mới.'; }
-L.makeRec = function (onReady, MAX) {
-  var R = { onFail: null, blob: null, dur: 0, url: null, recording: false, msg: '', ui: null, MAX: MAX || 90, sent: false };
+L.makeRec = function (onReady, MAX, minDur) {
+  var R = { onFail: null, blob: null, dur: 0, url: null, recording: false, msg: '', ui: null, MAX: MAX || 90, minDur: minDur || 3, sent: false };
   var supported = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
   R.paint = function () {
     var u = R.ui; if (!u) return;
@@ -330,7 +330,7 @@ L.makeRec = function (onReady, MAX) {
     clearInterval(R.tick); cancelAnimationFrame(R.raf); if (R.ui) R.ui.fill.style.width = '0%'; try { if (R.ctx) R.ctx.close(); } catch (e) {} R.ctx = null;
     if (R.stream) R.stream.getTracks().forEach(function (t) { t.stop(); }); R.recording = false; if (activeRec === R) activeRec = null;
     var dur = (Date.now() - R.t0) / 1000;
-    if (dur < 3 || !R.parts.length) { R.msg = 'Bản ghi âm quá ngắn. Hãy ghi lại và đọc to cả đoạn.'; R.paint(); return; }
+    if (dur < R.minDur || !R.parts.length) { R.msg = 'Bản ghi âm quá ngắn. Hãy bấm ghi âm lại và đọc to rõ.'; R.paint(); return; }
     var type = (R.mr && R.mr.mimeType) || pickMime() || 'audio/webm'; if (R.url) URL.revokeObjectURL(R.url);
     R.blob = new Blob(R.parts, { type: type }); R.url = URL.createObjectURL(R.blob); R.dur = dur; R.wav = null; R.sent = false;
     R.msg = 'Đã ghi xong. Hãy nghe lại. Nếu chưa hài lòng, bấm Ghi âm lại.'; R.paint(); if (onReady) onReady(R);

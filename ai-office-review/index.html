@@ -297,8 +297,8 @@ var activeRec = null;
 function pickMime() { if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return ''; var c = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']; for (var i = 0; i < c.length; i++) if (MediaRecorder.isTypeSupported(c[i])) return c[i]; return ''; }
 function fmt(s) { var m = Math.floor(s / 60), r = Math.floor(s % 60); return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
 function errMsg(err) { var n = err && err.name; if (n === 'NotAllowedError' || n === 'SecurityError') return 'Trình duyệt chưa cho phép dùng micro. Bấm vào ổ khóa cạnh địa chỉ trang, cho phép micro rồi thử lại.'; if (n === 'NotFoundError') return 'Không tìm thấy micro trên thiết bị này.'; return 'Không ghi âm được (' + (n || 'lỗi') + '). Hãy thử lại bằng Chrome hoặc Safari mới.'; }
-L.makeRec = function (onReady, MAX) {
-  var R = { onFail: null, blob: null, dur: 0, url: null, recording: false, msg: '', ui: null, MAX: MAX || 90, sent: false };
+L.makeRec = function (onReady, MAX, minDur) {
+  var R = { onFail: null, blob: null, dur: 0, url: null, recording: false, msg: '', ui: null, MAX: MAX || 90, minDur: minDur || 3, sent: false };
   var supported = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
   R.paint = function () {
     var u = R.ui; if (!u) return;
@@ -330,7 +330,7 @@ L.makeRec = function (onReady, MAX) {
     clearInterval(R.tick); cancelAnimationFrame(R.raf); if (R.ui) R.ui.fill.style.width = '0%'; try { if (R.ctx) R.ctx.close(); } catch (e) {} R.ctx = null;
     if (R.stream) R.stream.getTracks().forEach(function (t) { t.stop(); }); R.recording = false; if (activeRec === R) activeRec = null;
     var dur = (Date.now() - R.t0) / 1000;
-    if (dur < 3 || !R.parts.length) { R.msg = 'Bản ghi âm quá ngắn. Hãy ghi lại và đọc to cả đoạn.'; R.paint(); return; }
+    if (dur < R.minDur || !R.parts.length) { R.msg = 'Bản ghi âm quá ngắn. Hãy bấm ghi âm lại và đọc to rõ.'; R.paint(); return; }
     var type = (R.mr && R.mr.mimeType) || pickMime() || 'audio/webm'; if (R.url) URL.revokeObjectURL(R.url);
     R.blob = new Blob(R.parts, { type: type }); R.url = URL.createObjectURL(R.blob); R.dur = dur; R.wav = null; R.sent = false;
     R.msg = 'Đã ghi xong. Hãy nghe lại. Nếu chưa hài lòng, bấm Ghi âm lại.'; R.paint(); if (onReady) onReady(R);
@@ -651,36 +651,58 @@ var SP2 = {
   final: ['I use several AI tools, including ChatGPT, Gemini and Copilot.', 'But I would say ChatGPT is my favourite.', 'I mainly use ChatGPT for simple questions because it provides answers really quickly.', 'When I need to search for regulations, especially those related to customs and pharmaceutical products, I usually turn to Gemini.', 'I find that it provides more detailed explanations and comprehensive summaries.', "As for Copilot, I use it because it's already installed in my company's computer system.", "However, I rarely use it for one reason: I don't like its interface, which doesn't really appeal to me.", 'Overall, I think each tool has its strengths, but ChatGPT is still the one I use most often.']
 };
 function plainText(parts) { return parts.join(' '); }
-function recBlock(el, P, max, doneMsg) {
+function recBlock(el, P, max, minDur) {
   el.insertAdjacentHTML('beforeend', '<div id="rec"></div><div id="skip"></div>');
-  var st = P.st; if (!st.R) st.R = L.makeRec(function () { P.finish(); }, max);
+  var st = P.st; if (!st.R) st.R = L.makeRec(function () { P.finish(); }, max, minDur);
   st.R.onFail = function () { var sk = $('#skip', el); if (sk && !sk.innerHTML) { sk.innerHTML = '<div class="note err">Micro chưa dùng được. Em thử lại bằng Chrome/Safari và cho phép micro. Nếu vẫn không được, em có thể <button type="button" class="btn" id="skipBtn">Bỏ qua trang này</button></div>'; $('#skipBtn', el).addEventListener('click', function () { st.skipped = true; P.finish(); L.go(L.pages.indexOf(P) + 1); }); } };
   st.R.mount($('#rec', el)); if (st.R.blob) P.finish();
 }
-function speakFlow(g, qn, S) {
-  var finalPage;
+function announce(g, qn, kick, title, lead, chips) {
   add(g, { render: function (el, P) {
-    head(el, 'Speaking · Câu ' + qn, 'Câu hỏi ' + qn);
-    el.insertAdjacentHTML('beforeend', '<div class="big-en">' + esc(S.q) + '</div><p class="vi" style="margin-top:8px">' + esc(S.vi) + '</p><div class="row-actions">' + L.spkBtn(S.q, 'Nghe câu hỏi') + '<span class="sub" style="margin:0">Nghe câu hỏi. Ta sẽ học từng cụm từ khóa, rồi ghép lại thành câu trả lời của em.</span></div><div class="note"><b>Cách luyện:</b> (1) nghe mẫu, (2) ghi âm đọc theo, (3) nghe lại để so sánh phát âm. Các trang luyện chỉ để em tự kiểm tra, <b>không nộp</b>. Bản ghi cuối cùng mới được nộp cho cô.</div>');
+    head(el, 'Speaking · Câu ' + qn + ' · ' + kick, title);
+    el.insertAdjacentHTML('beforeend', '<p class="lead">' + lead + '</p>' + (chips ? '<div class="bank">' + chips.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' : '') + '<div class="note">Bấm <b>Tiếp tục</b> (hoặc nhấn Enter) để bắt đầu.</div>');
     P.finish();
   } });
-  S.steps.forEach(function (it, i) {
-    add(g, { render: function (el, P) {
-      var chunk = it[0] === 'c';
-      head(el, 'Speaking · Câu ' + qn + ' · ' + (i + 1) + '/' + S.steps.length + ' · ' + (chunk ? 'Cụm từ khóa' : 'Câu hoàn chỉnh'), chunk ? 'Học cụm từ khóa' : 'Ráp lại thành câu');
-      el.insertAdjacentHTML('beforeend', '<div class="speakbox"><div class="big-en' + (it[1].length > 70 ? ' sm' : '') + '">' + esc(it[1]) + '</div><p class="vi" style="margin-top:8px">' + esc(it[2]) + '</p><div class="row-actions">' + L.spkBtn(it[1], 'Nghe mẫu') + '<button type="button" class="btn" id="slow">Nghe chậm</button></div></div><h3 style="margin:16px 0 6px;font-size:18px">Em đọc to theo</h3>');
-      $('#slow', el).addEventListener('click', function () { L.saySlow(it[1]); });
-      recBlock(el, P, 60);
-    } });
-  });
-  finalPage = add(g, { render: function (el, P) {
-    head(el, 'Speaking · Câu ' + qn + ' · Bản cuối', 'Ráp cả câu trả lời và ghi âm bản cuối');
-    el.insertAdjacentHTML('beforeend', '<p class="sub">Đọc to <b>cả câu trả lời</b> một mạch. Đây là bản em sẽ nộp cho cô. Em có thể ghi lại nhiều lần; bản cuối cùng sẽ được nộp.</p><div class="final-text">' + S.final.map(function (t) { return '<span class="part">' + esc(t) + '</span>'; }).join('') + '</div><div class="row-actions">' + '<button type="button" class="btn" id="mod">▶ Nghe mẫu cả câu trả lời</button><button type="button" class="btn quiet" id="stp">■ Dừng</button></div><h3 style="margin:16px 0 6px;font-size:18px">Em đọc to cả câu trả lời</h3>');
+}
+function speakFlow(g, qn, S) {
+  var chunks = S.steps.filter(function (x) { return x[0] === 'c'; }), sents = S.steps.filter(function (x) { return x[0] === 's'; });
+  /* 1. câu hỏi + câu trả lời mẫu (không ghi âm) */
+  add(g, { render: function (el, P) {
+    head(el, 'Speaking · Câu ' + qn, 'Câu hỏi ' + qn + ' và câu trả lời mẫu');
+    el.insertAdjacentHTML('beforeend', '<div class="big-en">' + esc(S.q) + '</div><p class="vi" style="margin-top:8px">' + esc(S.vi) + '</p><div class="row-actions">' + L.spkBtn(S.q, 'Nghe câu hỏi') + '</div><h3 style="margin:16px 0 6px;font-size:18px">Câu trả lời mẫu</h3><div class="final-text">' + S.final.map(function (t) { return '<span class="part">' + esc(t) + '</span>'; }).join('') + '</div><div class="row-actions"><button type="button" class="btn" id="mod">▶ Nghe cả câu trả lời mẫu</button><button type="button" class="btn quiet" id="stp">■ Dừng</button></div><div class="note">Trang này chỉ để <b>nghe và đọc thầm</b>, chưa ghi âm. Tiếp theo, ta sẽ tách các cụm và từ vựng quan trọng để luyện riêng, rồi ghép lại thành câu trả lời hoàn chỉnh.</div>');
     $('#mod', el).addEventListener('click', function () { L.say(plainText(S.final)); });
     $('#stp', el).addEventListener('click', function () { L.stopSay(); });
-    recBlock(el, P, 180);
+    P.finish();
   } });
-  return finalPage;
+  /* 2. học cụm + từ vựng */
+  announce(g, qn, 'Phần 1', 'Cùng học các cụm và từ vựng trong câu nhé', 'Bạn cùng tôi học <b>' + chunks.length + ' cụm từ khóa và từ vựng</b> hữu ích trong câu trả lời. Với mỗi cụm: nghe mẫu, ghi âm đọc theo, rồi nghe lại để kiểm tra phát âm.', chunks.map(function (x) { return x[1].length > 45 ? x[1].slice(0, 42) + '…' : x[1]; }));
+  chunks.forEach(function (it, i) {
+    add(g, { render: function (el, P) {
+      head(el, 'Speaking · Câu ' + qn + ' · Phần 1 · Cụm ' + (i + 1) + '/' + chunks.length, 'Học cụm từ khóa');
+      el.insertAdjacentHTML('beforeend', '<div class="speakbox"><div class="big-en' + (it[1].length > 45 ? ' sm' : '') + '">' + esc(it[1]) + '</div><p class="vi" style="margin-top:8px">' + esc(it[2]) + '</p><div class="row-actions">' + L.spkBtn(it[1], 'Nghe mẫu') + '<button type="button" class="btn" id="slow">Nghe chậm</button></div></div><h3 style="margin:16px 0 6px;font-size:18px">Em đọc to theo</h3>');
+      $('#slow', el).addEventListener('click', function () { L.saySlow(it[1]); });
+      recBlock(el, P, 60, 1);
+    } });
+  });
+  /* 3. ghép câu */
+  announce(g, qn, 'Phần 2', 'Bây giờ ghép các cụm thành câu', 'Ta ghép các cụm vừa học thành <b>' + sents.length + ' câu</b>. Em nghe mẫu, ghi âm đọc theo và nghe lại để so sánh.');
+  sents.forEach(function (it, i) {
+    add(g, { render: function (el, P) {
+      head(el, 'Speaking · Câu ' + qn + ' · Phần 2 · Câu ' + (i + 1) + '/' + sents.length, 'Ráp lại thành câu');
+      el.insertAdjacentHTML('beforeend', '<div class="speakbox"><div class="big-en' + (it[1].length > 70 ? ' sm' : '') + '">' + esc(it[1]) + '</div><p class="vi" style="margin-top:8px">' + esc(it[2]) + '</p><div class="row-actions">' + L.spkBtn(it[1], 'Nghe mẫu') + '<button type="button" class="btn" id="slow">Nghe chậm</button></div></div><h3 style="margin:16px 0 6px;font-size:18px">Em đọc to theo</h3>');
+      $('#slow', el).addEventListener('click', function () { L.saySlow(it[1]); });
+      recBlock(el, P, 60, 2);
+    } });
+  });
+  /* 4. bản cuối */
+  announce(g, qn, 'Phần 3', 'Hoàn chỉnh câu trả lời', 'Em đã học xong các cụm và câu. Bây giờ ta <b>hoàn chỉnh câu trả lời</b>: đọc to cả đoạn một mạch và ghi âm. Đây là bản em sẽ <b>nộp cho cô</b>.');
+  return add(g, { render: function (el, P) {
+    head(el, 'Speaking · Câu ' + qn + ' · Phần 3 · Bản cuối', 'Ghi âm cả câu trả lời');
+    el.insertAdjacentHTML('beforeend', '<p class="sub">Câu hỏi: <b>' + esc(S.q) + '</b>. Em ghi lại nhiều lần được; bản cuối cùng sẽ được nộp.</p><div class="final-text">' + S.final.map(function (t) { return '<span class="part">' + esc(t) + '</span>'; }).join('') + '</div><div class="row-actions"><button type="button" class="btn" id="mod">▶ Nghe mẫu cả câu trả lời</button><button type="button" class="btn quiet" id="stp">■ Dừng</button></div><h3 style="margin:16px 0 6px;font-size:18px">Em đọc to cả câu trả lời</h3>');
+    $('#mod', el).addEventListener('click', function () { L.say(plainText(S.final)); });
+    $('#stp', el).addEventListener('click', function () { L.stopSay(); });
+    recBlock(el, P, 180, 5);
+  } });
 }
 add(5, { render: function (el, P) {
   head(el, 'Task 6 · Speaking', 'Now it’s time for speaking');
