@@ -673,42 +673,50 @@ paragraphFlow(1, P1, 1, function () {
   } });
 });
 
-/* ================= PARAGRAPH 2: học + dịch ================= */
-var TR2;
+/* ================= PARAGRAPH 2: học + dịch (3 phần) ================= */
+var TRS = [];
+var TRP = [
+  { name: 'Phần 1/3 · Introduction (giới thiệu)', vi: [P2.vi[0]], model: [P2.model[0]], min: 12, chips: [[P2.kps[0][0], P2.rx[0]], [P2.kps[1][0], P2.rx[1]], [P2.kps[2][0], P2.rx[2]]] },
+  { name: 'Phần 2/3 · Examples (ví dụ)', vi: [P2.vi[1], P2.vi[2]], model: [P2.model[1], P2.model[2]], min: 30, chips: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(function (i) { return [P2.kps[i][0], P2.rx[i]]; }) },
+  { name: 'Phần 3/3 · Conclusion (kết luận)', vi: [P2.vi[3]], model: [P2.model[3]], min: 6, chips: [['Overall,', /overall/i], ['easier and more effective', /(easier|easy)\b.*\b(effective|efficient)/i]] }
+];
 paragraphFlow(2, P2, 2, function () {
-  TR2 = add(2, { wide: true, render: function (el, P) {
-    var st = P.st;
-    el.innerHTML = '<div class="s-kicker" style="padding:0 2px">Phần 2 · Dịch đoạn văn</div><h2 style="margin:4px 2px 0;font-family:var(--font-display)">Dịch đoạn văn tiếng Việt sang tiếng Anh</h2><p class="sub" style="margin:6px 2px 0">Đọc đoạn tiếng Việt bên trái và dịch sang tiếng Anh ở khung bên phải. Dùng các key phrase vừa học: mỗi cụm em dùng sẽ <b>sáng lên màu xanh lá</b>. Viết ít nhất 50 từ rồi bấm “Kiểm tra bản dịch”.</p>' +
-      '<div class="rgrid"><div class="paper"><h3>Tiếng Việt</h3>' + P2.vi.map(function (t) { return '<p style="margin:0 0 10px;font-size:17.5px;line-height:1.8">' + esc(t) + '</p>'; }).join('') + '</div>' +
-      '<div class="qcol"><h3>Bản dịch tiếng Anh của em</h3><div class="bank" id="bank">' + P2.kps.map(function (k, i) { return '<span data-i="' + i + '">' + esc(k[0]) + '</span>'; }).join('') + '</div><textarea class="field" id="ta" rows="12" placeholder="Viết bản dịch tiếng Anh ở đây..."></textarea><div class="row-actions"><button type="button" class="btn primary" id="chk">Kiểm tra bản dịch</button></div><div id="fb"></div></div></div><div id="model"></div>';
-    var ta = $('#ta', el); ta.value = st.val || '';
-    function cover() { var v = ta.value, n = 0; $('#bank', el).querySelectorAll('span').forEach(function (s, i) { var u = P2.rx[i].test(v); s.classList.toggle('used', u); if (u) n++; }); return n; }
-    ta.addEventListener('input', function () { st.val = ta.value; cover(); });
-    function showModel(n, words) {
-      $('#model', el).innerHTML = '<div class="rgrid"><div class="paper"><h3>Tiếng Việt</h3>' + P2.vi.map(function (t) { return '<p style="margin:0 0 10px">' + esc(t) + '</p>'; }).join('') + '</div><div class="qcol"><h3>Bản dịch mẫu (tham khảo)</h3>' + P2.model.map(function (t) { return '<p style="margin:0 0 10px;font-size:17px;line-height:1.8">' + esc(t) + '</p>'; }).join('') + '<div class="row-actions"><button type="button" class="btn" id="mm">▶ Nghe bản dịch mẫu</button></div></div></div>';
-      $('#mm', el).addEventListener('click', function () { L.say(P2.model.join(' ')); });
-    }
-    function check() {
-      var v = ta.value.trim(), words = v.split(/\s+/).filter(Boolean).length, n = cover(); st.val = ta.value;
-      if (words < 50) { $('#fb', el).innerHTML = '<div class="note err">Em mới viết <b>' + words + '</b> từ. Cần ít nhất <b>50</b> từ.</div>'; return; }
-      st.solved = true;
-      P.res = { part: 'Dịch Paragraph 2', question: 'Dịch đoạn văn tiếng Việt (Improving Communication)', answer: v, correct: P2.model.join(' '), result: 'Dùng ' + n + '/' + P2.kps.length + ' key phrases, ' + words + ' từ' };
-      $('#fb', el).innerHTML = '<div class="note ok"><b>Đã nhận bản dịch!</b> Em dùng <b>' + n + '/' + P2.kps.length + '</b> key phrases. Hãy so sánh với bản dịch mẫu bên dưới. Cô sẽ đọc bản dịch của em.</div>';
-      showModel(); P.finish();
-    }
-    $('#chk', el).addEventListener('click', check); cover(); if (st.solved) { showModel(); $('#fb', el).innerHTML = '<div class="note ok">Em đã nộp bản dịch này. So sánh với bản mẫu bên dưới.</div>'; P.finish(); }
-  } });
+  TRP.forEach(function (T, ti) {
+    TRS.push(add(2, { wide: true, render: function (el, P) {
+      var st = P.st;
+      el.innerHTML = '<div class="s-kicker" style="padding:0 2px">Phần 2 · Dịch đoạn văn · ' + esc(T.name) + '</div><h2 style="margin:4px 2px 0;font-family:var(--font-display)">Dịch sang tiếng Anh</h2><p class="sub" style="margin:6px 2px 0">Đọc đoạn tiếng Việt bên trái và dịch sang tiếng Anh ở khung bên phải. Cụm gợi ý sẽ <b>sáng lên màu xanh lá</b> khi em dùng. Viết ít nhất <b>' + T.min + '</b> từ rồi bấm “Kiểm tra bản dịch”.</p>' +
+        '<div class="rgrid"><div class="paper"><h3>Tiếng Việt</h3>' + T.vi.map(function (t) { return '<p style="margin:0 0 10px;font-size:18px;line-height:1.8">' + esc(t) + '</p>'; }).join('') + '</div>' +
+        '<div class="qcol"><h3>Bản dịch tiếng Anh của em</h3><div class="bank" id="bank">' + T.chips.map(function (k) { return '<span>' + esc(k[0]) + '</span>'; }).join('') + '</div><textarea class="field" id="ta" rows="' + (T.min > 20 ? 9 : 5) + '" placeholder="Viết bản dịch tiếng Anh ở đây..."></textarea><div class="row-actions"><button type="button" class="btn primary" id="chk">Kiểm tra bản dịch</button></div><div id="fb"></div></div></div><div id="model"></div>';
+      var ta = $('#ta', el); ta.value = st.val || '';
+      function cover() { var v = ta.value, n = 0; $('#bank', el).querySelectorAll('span').forEach(function (sp, i) { var u = T.chips[i][1].test(v); sp.classList.toggle('used', u); if (u) n++; }); return n; }
+      ta.addEventListener('input', function () { st.val = ta.value; cover(); });
+      function showModel() {
+        $('#model', el).innerHTML = '<div class="qcol" style="margin-top:14px"><h3>Bản dịch mẫu (tham khảo)</h3>' + T.model.map(function (t) { return '<p style="margin:0 0 10px;font-size:17px;line-height:1.8">' + esc(t) + '</p>'; }).join('') + '<div class="row-actions"><button type="button" class="btn" id="mm">▶ Nghe bản dịch mẫu</button></div><div class="note">Nhấn <b>Enter</b> (hoặc Tiếp tục) để sang phần tiếp theo.</div></div>';
+        $('#mm', el).addEventListener('click', function () { L.say(T.model.join(' ')); });
+      }
+      function check() {
+        var v = ta.value.trim(), words = v.split(/\s+/).filter(Boolean).length, n = cover(); st.val = ta.value;
+        if (words < T.min) { $('#fb', el).innerHTML = '<div class="note err">Em mới viết <b>' + words + '</b> từ. Cần ít nhất <b>' + T.min + '</b> từ.</div>'; return; }
+        st.solved = true;
+        P.res = { part: 'Dịch Phần 2 (' + (ti + 1) + '/3)', question: T.vi.join(' '), answer: v, correct: T.model.join(' '), result: 'Dùng ' + n + '/' + T.chips.length + ' cụm gợi ý, ' + words + ' từ' };
+        $('#fb', el).innerHTML = '<div class="note ok"><b>Đã nhận bản dịch!</b> Em dùng <b>' + n + '/' + T.chips.length + '</b> cụm gợi ý. So sánh với bản mẫu bên dưới nhé. Cô sẽ đọc bản dịch của em.</div>';
+        ta.blur(); showModel(); P.finish();
+      }
+      $('#chk', el).addEventListener('click', check); cover();
+      if (st.solved) { showModel(); $('#fb', el).innerHTML = '<div class="note ok">Em đã nộp phần này. So sánh với bản mẫu bên dưới.</div>'; P.finish(); }
+    } }));
+  });
 });
 
 /* ================= NỘP BÀI ================= */
 add(3, { render: function (el, P) {
   head(el, 'Nộp bài', 'Hoàn thành! Gửi bài cho cô');
-  var c = L.collect(), r1 = REC1.st.R, ok1 = r1 && r1.blob, ok2 = TR2.st.solved;
-  el.insertAdjacentHTML('beforeend', '<p class="lead">Em đã trả lời đúng ngay lần đầu <b>' + c.good + '/' + c.total + '</b> câu.</p><div class="note ' + (ok1 ? 'ok' : 'err') + '">Bản ghi âm Paragraph 1: ' + (ok1 ? '✅ đã có' : '❌ chưa có (quay lại trang “Ghi âm” của Paragraph 1)') + '</div><div class="note ' + (ok2 ? 'ok' : 'err') + '">Bản dịch Paragraph 2: ' + (ok2 ? '✅ đã có' : '❌ chưa có (quay lại trang dịch của Paragraph 2)') + '</div><div class="row-actions"><button type="button" class="btn primary" id="subBtn">Nộp bài cho cô</button></div><div id="subMsg"></div>');
+  var c = L.collect(), r1 = REC1.st.R, ok1 = r1 && r1.blob, ok2 = TRS.every(function (t) { return t.st.solved; });
+  el.insertAdjacentHTML('beforeend', '<p class="lead">Em đã trả lời đúng ngay lần đầu <b>' + c.good + '/' + c.total + '</b> câu.</p><div class="note ' + (ok1 ? 'ok' : 'err') + '">Bản ghi âm Paragraph 1: ' + (ok1 ? '✅ đã có' : '❌ chưa có (quay lại trang “Ghi âm” của Paragraph 1)') + '</div><div class="note ' + (ok2 ? 'ok' : 'err') + '">Bản dịch Paragraph 2 (3 phần): ' + (ok2 ? '✅ đã có' : '❌ chưa đủ 3 phần (quay lại các trang dịch của Paragraph 2)') + '</div><div class="row-actions"><button type="button" class="btn primary" id="subBtn">Nộp bài cho cô</button></div><div id="subMsg"></div>');
   var btn = $('#subBtn', el); if (L.submitted) { btn.disabled = true; btn.textContent = 'Đã nộp'; }
   btn.addEventListener('click', function () {
     var recs = ok1 ? [{ R: r1, label: 'Paragraph 1 – đọc to', file: 'paragraph-1', target: P1.title, text: P1.text.join(' ') }] : [];
-    L.submitAll(btn, $('#subMsg', el), recs, (ok1 ? '1 bản ghi âm + ' : '') + (ok2 ? '1 bản dịch + ' : '') + c.total + ' câu có chấm');
+    L.submitAll(btn, $('#subMsg', el), recs, (ok1 ? '1 bản ghi âm + ' : '') + (ok2 ? '3 phần bản dịch + ' : '') + c.total + ' câu có chấm');
   });
   P.finish();
 } });
