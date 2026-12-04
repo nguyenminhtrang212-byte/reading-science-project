@@ -168,6 +168,22 @@ function sportsPlan(){ return `<svg viewBox="0 0 560 300" role="img" aria-label=
   <polygon points="280,262 290,278 270,278" fill="#B3373A"/><text x="298" y="290" font-size="12" font-weight="700" fill="#B3373A">Main entrance</text>
   </svg>`; }
 
+// City Museum · Ground floor (sơ đồ trong nhà, Link 2 trở đi)
+function museumPlan(o){ o = o || {}; const hi = o.hi || [];
+  const box = (L, x, y, w, h) => { const on = hi.includes(L); return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${on ? "#FFE98A" : "#FFFFFF"}" stroke="#1F3542" stroke-width="${on ? 3 : 1.6}"/><text x="${x + w/2}" y="${y + h/2 + 8}" text-anchor="middle" font-size="24" font-weight="700" fill="#1F3542">${L}</text></g>`; };
+  const named = (t, x, y, w, h, f) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="#1F3542" stroke-width="1.6"/><text x="${x + w/2}" y="${y + h/2 + 5}" text-anchor="middle" font-size="${w < 80 ? 11 : 14}" font-weight="600" fill="#1F3542">${t}</text></g>`;
+  return `<svg viewBox="0 0 600 420" role="img" aria-label="Sơ đồ City Museum tầng trệt" font-family="Be Vietnam Pro, Segoe UI, sans-serif">
+  <rect width="600" height="420" fill="#F4F1E4"/><text x="300" y="22" text-anchor="middle" font-size="17" font-weight="700" fill="#1F3542">City Museum · Ground Floor</text>
+  <rect x="20" y="35" width="560" height="345" fill="#fff" stroke="#1F3542" stroke-width="3"/>
+  ${box("D", 20, 35, 130, 145)}${box("E", 150, 35, 130, 145)}${named("Staircase", 280, 35, 60, 145, "#E7ECEF")}${box("F", 340, 35, 80, 145)}${named("Main Hall", 420, 35, 160, 145, "#E9D9C3")}
+  <rect x="20" y="180" width="520" height="45" fill="#F7F3E6" stroke="#1F3542" stroke-width="1"/><text x="200" y="208" text-anchor="middle" font-size="13" fill="#56636E" letter-spacing="2">CORRIDOR</text>
+  ${box("G", 540, 180, 40, 45)}
+  ${box("A", 20, 225, 130, 155)}${named("Reception", 150, 225, 130, 155, "#E1E5E8")}
+  <rect x="280" y="225" width="40" height="155" fill="#F7F3E6" stroke="#1F3542" stroke-width="1"/>
+  ${box("B", 320, 225, 130, 155)}${box("C", 450, 225, 130, 155)}
+  <polygon points="300,384 310,400 290,400" fill="#B3373A"/><text x="318" y="410" font-size="13" font-weight="700" fill="#B3373A">Main Entrance · You are here</text>
+  </svg>`; }
+
 // ===== LINK 2 · Từ vựng: 30 từ/cụm chỉ hướng + 20 danh từ địa điểm =====
 const KEY = "map-L2-", LESSON = "Map Labelling · Link 2";
 // g: "dir" (chỉ hướng/vị trí) | "place" (địa điểm) · fig: hình minh họa
@@ -264,8 +280,8 @@ function fig(c){ if (!c) return ""; const B = (x, y, w, h, t, hi) => `<rect x="$
 // ===================== LINK 2 · LUỒNG HỌC MỚI =====================
 // Thẻ học xen kẽ câu kiểm tra (mỗi câu 1 trang), lặp lại ngẫu nhiên ≥2 lần/từ, sai thì lặp thêm.
 // Cuối bài: ứng dụng vào bản đồ (nghe chọn vị trí + nhìn bản đồ nói vị trí).
-const S = Object.assign({v:2, stage:"intro", now:0, next:0, q:[], cur:null, res:{}, later:[], log:[], mi:0, mans:{}, si:0, sent:{}, final:0}, store("S2") || {});
-const save = () => store("S2", S);
+const S = Object.assign({v:2, stage:"intro", now:0, next:0, q:[], cur:null, res:{}, later:[], log:[], mi:0, mans:{}, si:0, sent:{}, final:0}, store("S3") || {});
+const save = () => store("S3", S);
 const norm = s => String(s).toLowerCase().replace(/[’']/g, "'").replace(/[.,!?]/g, "").replace(/\s+/g, " ").trim();
 const okType = (w, v) => { const n = norm(v); return n === norm(w.w) || (w.acc || []).some(a => n === norm(a)); };
 const reW = w => new RegExp(w.w.replace(/[-]/g, "\\-"), "i");
@@ -287,7 +303,7 @@ function pickNext(){
   if (S.q.length){ S.q.sort((a, b) => a.due - b.due); const t = S.q.shift(); return {kind:"test", ...t}; }
   return null; }
 function advance(){ S.now++; const p = pickNext(); if (!p){ S.stage = "mapintro"; S.cur = null; save(); render(); return; }
-  if (p.kind === "test" && p.type === "mean") p.o = shuffle([p.k, ...shuffle(W.map((x, j) => j).filter(j => j !== p.k && W[j].g === W[p.k].g)).slice(0, 3)]);
+  if (p.kind === "test" && p.type === "mean" && p.k != null) p.o = shuffle([p.k, ...shuffle(W.map((x, j) => j).filter(j => j !== p.k && W[j].g === W[p.k].g)).slice(0, 3)]);
   S.cur = p; S.log.push(p.kind === "card" ? "c" : "t"); save(); render(); }
 
 // ---------- tiến độ ----------
@@ -325,8 +341,28 @@ function testPage(c){ const w = W[c.k], a = c.ans, audio = c.type === "gap" ? w.
    <div class="nav"><span class="muted">${a ? "Nhấn Enter để sang trang" : (c.type === "mean" ? "" : "Nhấn Enter để kiểm tra")}</span><button class="btn" data-tnext ${a ? "" : "disabled"}>Tiếp →</button></div></section>`; }
 function grade(v){ const c = S.cur; if (c.ans) return; const w = W[c.k], ok = c.type === "mean" ? +v === c.k : okType(w, v);
   c.ans = {v: c.type === "mean" ? +v : v, ok}; const r = S.res[c.k] = S.res[c.k] || {seen:0, ok:0, bad:0}; ok ? r.ok++ : r.bad++;
-  if (!ok){ sched(c.k, "dict", rnd(2, 3)); sched(c.k, otherType("dict"), rnd(5, 8)); } // sai → lặp thêm 2 lần
+  if (!ok){ sched(c.k, "dict", rnd(3, 6)); } // sai → hỏi lại 1 lần
   save(); render(); toast(ok ? "✓ Đúng" : "✗ Chưa đúng"); }
+
+// ---------- câu nghe chọn vị trí xen kẽ (sơ đồ bảo tàng) ----------
+const MQ = [
+ {need:0, L:"E", n:"café", s:"The café is opposite reception, on the other side of the corridor.", why:"<b class='k'>opposite</b> Reception, bên kia hành lang → <b>E</b>."},
+ {need:1, L:"A", n:"toilets", s:"The toilets are next to reception, on the left as you come in.", why:"<b class='k'>next to</b> Reception, bên trái khi đi vào → <b>A</b>."},
+ {need:4, L:"F", n:"information centre", s:"You'll find the information centre between the staircase and the main hall.", why:"<b class='k'>between</b> Staircase và Main Hall → <b>F</b>."},
+ {need:15, L:"B", n:"gift shop", s:"As you come in through the main entrance, the gift shop is on the right-hand side.", why:"Đứng ở Main Entrance nhìn vào: <b class='k'>on the right-hand side</b> → <b>B</b>."},
+ {need:16, L:"D", n:"education room", s:"The education room is in the top left-hand corner of the plan.", why:"<b class='k'>in the top left-hand corner</b> → <b>D</b>."},
+ {need:21, L:"C", n:"first-aid room", s:"The first-aid room is in the corner of the building, next to the gift shop.", why:"<b class='k'>in the corner</b> (góc dưới bên phải), cạnh gift shop (B) → <b>C</b>."},
+ {need:22, L:"G", n:"lift", s:"If you need the lift, it's at the far end of the corridor.", why:"<b class='k'>at the far end of</b> the corridor → <b>G</b>."}
+];
+if (!S.mq) S.mq = {};
+function mqPage(c){ const m = MQ[c.k], a = c.ans, Ls = "ABCDEFG".split("");
+  return `<section class="card"><p class="kicker">Nghe và chọn vị trí</p><h2 style="font-size:20px">Where is the <span class="en">${m.n}</span>?</h2>
+  <div class="row">${sayBtn(m.s, "đoạn nghe")} ${sayBtn(m.s, "đoạn nghe chậm", true)}</div>
+  <div class="mapwrap">${museumPlan({hi: a ? [m.L] : []})}</div>
+  <div class="letters">${Ls.map(L => `<button class="opt let ${a ? (L === m.L ? "right" : (a.v === L ? "wrong" : "")) : ""}" data-qpick="${L}" ${a ? "disabled" : ""}>${L}</button>`).join("")}</div>
+  <div>${a ? `<div class="${a.ok ? "okbox" : "badbox"}"><p><b>${a.ok ? "✓ Đúng" : "✗ Đáp án: " + m.L}</b> · ${m.why}</p><p class="en muted" style="margin-top:6px">“${esc(m.s)}”</p></div>` : ""}</div>
+  <div class="nav"><span class="muted">${a ? "Nhấn Enter để sang trang" : "Gõ phím A–G hoặc bấm chữ cái"}</span><button class="btn" data-tnext ${a ? "" : "disabled"}>Tiếp →</button></div></section>`; }
+function mqGrade(L){ const c = S.cur; if (c.ans) return; const ok = L === MQ[c.k].L; c.ans = {v:L, ok}; S.mq[c.k] = {v:L, ok}; save(); render(); toast(ok ? "✓ Đúng" : "✗ Chưa đúng"); }
 
 // ---------- ứng dụng bản đồ ----------
 const MAPQ = [
@@ -399,15 +435,16 @@ function stats(){ let ok = 0, bad = 0; Object.values(S.res).forEach(r => { ok +=
 function resultPage(){ const s = stats(), weak = Object.keys(S.res).map(Number).filter(k => S.res[k].bad).sort((a, b) => S.res[b].bad - S.res[a].bad), tot = s.ok + s.bad;
   return `<section class="card"><p class="kicker">Kết quả Link 2</p><h2>Em đã hoàn thành! 🎉</h2>
   <table><tr><th>Phần</th><th>Kết quả</th></tr><tr><td>Câu ôn từ vựng (xen kẽ)</td><td>${s.ok}/${tot} lượt đúng (${tot ? Math.round(s.ok / tot * 100) : 0}%)</td></tr>
-  <tr><td>Nghe chọn vị trí trên bản đồ</td><td>${s.m}/${MAPQ.length}</td></tr><tr><td>Bản ghi nói vị trí đã nộp</td><td>${Object.keys(S.sent).length}/${SPQ.length}</td></tr></table>
+  <tr><td>Nghe chọn vị trí (sơ đồ bảo tàng, xen kẽ)</td><td>${Object.values(S.mq).filter(x => x.ok).length}/${MQ.length}</td></tr><tr><td>Nghe chọn vị trí (tham quan nông trại)</td><td>${s.m}/${MAPQ.length}</td></tr><tr><td>Bản ghi nói vị trí đã nộp</td><td>${Object.keys(S.sent).length}/${SPQ.length}</td></tr></table>
   ${weak.length ? `<h3>Từ em hay sai (ôn lại trước Link 3)</h3><div class="chips">${weak.map(k => `<span class="chip">${sayBtn(W[k].w)} <span class="en"><b>${esc(W[k].w)}</b></span> · ${esc(W[k].vi)} <span class="muted">(sai ${S.res[k].bad} lần)</span></span>`).join("")}</div>` : `<div class="okbox"><p>Em không sai từ nào. Xuất sắc!</p></div>`}
   <p id="sendMsg" class="muted">${S.final ? "✓ Đã gửi kết quả cho cô." : "Đang gửi kết quả cho cô…"}</p>
   <div class="nav"><button class="btn sec" data-list>Xem lại 50 từ</button></div></section>`; }
 async function sendFinal(){ const s = stats(), tot = s.ok + s.bad, det = [];
   Object.keys(S.res).map(Number).forEach(k => { const r = S.res[k]; det.push({part:"Map L2 · Từ vựng", question:W[k].w, answer:`đúng ${r.ok} · sai ${r.bad}`, correct:W[k].vi, result:r.bad ? "Cần ôn" : "Tốt"}); });
+  MQ.forEach((q, i) => { const a = S.mq[i] || {}; det.push({part:`Map L2 · Sơ đồ bảo tàng ${i + 1}`, question:q.n, answer:a.v || "(chưa làm)", correct:q.L, result:a.ok ? "Đúng" : "Sai"}); });
   MAPQ.forEach((q, i) => { const a = S.mans[i] || {}; det.push({part:`Map L2 · Nghe chọn vị trí ${i + 1}`, question:q.n, answer:a.v || "(bỏ trống)", correct:q.L, result:a.ok ? "Đúng" : "Sai"}); });
   det.push({part:"Map L2 · Học sau", question:"Từ em bấm Học sau", answer:S.later.map(k => W[k].w).join(", ") || "(không có)", correct:"", result:""});
-  try { await postJSON({type:"submit", name:gname(), lesson:LESSON, summary:{recordings:Object.keys(S.sent).length, avg:null, full:"", writes:"", quiz:`Map/Plan Labelling · Link 2: ôn từ ${s.ok}/${tot} lượt đúng · bản đồ ${s.m}/${MAPQ.length} · ghi âm ${Object.keys(S.sent).length}/${SPQ.length}`}, details:det});
+  try { await postJSON({type:"submit", name:gname(), lesson:LESSON, summary:{recordings:Object.keys(S.sent).length, avg:null, full:"", writes:"", quiz:`Map/Plan Labelling · Link 2: ôn từ ${s.ok}/${tot} lượt đúng · sơ đồ bảo tàng ${Object.values(S.mq).filter(x => x.ok).length}/${MQ.length} · nông trại ${s.m}/${MAPQ.length} · ghi âm ${Object.keys(S.sent).length}/${SPQ.length}`}, details:det});
     S.final = 1; save(); const m = $("#sendMsg"); if (m) m.textContent = "✓ Đã gửi kết quả cho cô."; }
   catch(e){ const m = $("#sendMsg"); if (m) m.innerHTML = 'Chưa gửi được. <button class="linkbtn" data-resend>Gửi lại</button>'; } }
 function listPage(){ return `<section class="card"><p class="kicker">Danh sách 50 từ</p><h2>Ôn nhanh</h2><table><tr><th>Từ</th><th>Nghĩa</th></tr>${W.map(w => `<tr><td>${sayBtn(w.w)} <span class="en"><b>${esc(w.w)}</b></span><br><span class="muted">${esc(w.ipa)} · ${esc(w.t)}</span></td><td>${esc(w.vi)}</td></tr>`).join("")}</table><div class="nav"><span></span><button class="btn" data-back>← Về kết quả</button></div></section>`; }
@@ -415,15 +452,16 @@ function listPage(){ return `<section class="card"><p class="kicker">Danh sách 
 // ---------- hiển thị ----------
 function introPage(){ return `<section class="card"><p class="kicker">Link 2 · Từ vựng trung cấp</p><h2>Từ vựng chỉ hướng và địa điểm cho Map/Plan</h2>
   <p>Em học <b>50 từ và cụm từ</b>: <b>30 từ chỉ hướng, vị trí</b> và <b>20 danh từ địa điểm</b>.</p>
-  <ul class="l"><li>Mỗi trang <b>1 từ</b>, máy tự đọc. Em đọc theo.</li><li>Giữa các từ, <b>câu ôn hiện ngẫu nhiên</b> (mỗi câu một trang): nghe chọn nghĩa, nghe gõ lại, nghe điền từ. Mỗi từ được hỏi lại <b>ít nhất 2 lần</b>; <b>sai thì hỏi thêm</b>.</li>
+  <ul class="l"><li>Mỗi trang <b>1 từ</b>, máy tự đọc. Em đọc theo.</li><li>Giữa các từ, <b>câu ôn hiện ngẫu nhiên</b> (mỗi câu một trang): nghe chọn nghĩa, nghe gõ lại, nghe điền từ. Mỗi từ được hỏi lại <b>1 lần</b>; <b>sai thì hỏi thêm</b>. Xen giữa còn có <b>câu nghe chọn vị trí</b> trên sơ đồ bảo tàng.</li>
   <li>Không cần dùng chuột: gõ đáp án rồi nhấn <kbd>Enter</kbd> để kiểm tra, nhấn <kbd>Enter</kbd> lần nữa để sang trang.</li>
   <li>Cuối bài: <b>áp dụng vào bản đồ</b>: nghe chọn vị trí và tự nói vị trí địa điểm.</li></ul>
   <div class="note"><p>🎧 Đeo tai nghe. Tiến độ được lưu: em có thể học dở rồi quay lại sau.</p></div>
-  <div class="nav"><span class="muted">Khoảng 45–55 phút, không tính giờ</span><button class="btn" data-start>Bắt đầu →</button></div></section>`; }
+  <div class="nav"><span class="muted">Khoảng 35–40 phút, không tính giờ</span><button class="btn" data-start>Bắt đầu →</button></div></section>`; }
 function render(){ prog(); window.scrollTo(0, 0); const main = $("#main");
   if (S.stage === "intro"){ main.innerHTML = introPage(); return; }
   if (S.stage === "learn"){ const c = S.cur; if (!c){ advance(); return; }
     if (c.kind === "card"){ main.innerHTML = cardPage(c.k); if (!c.read){ c.read = 1; save(); setTimeout(() => sayQueue([[W[c.k].w, false], [W[c.k].w, true], [W[c.k].ex, false]], 450), 200); } }
+    else if (c.type === "map"){ main.innerHTML = mqPage(c); if (!c.ans && !c.played){ c.played = 1; save(); setTimeout(() => say(MQ[c.k].s), 300); } }
     else { main.innerHTML = testPage(c); const inp = $("#ans"); if (inp && !c.ans){ inp.focus(); setTimeout(() => inp.focus(), 60); } if (!c.ans && !c.played){ c.played = 1; save(); setTimeout(() => say(c.type === "gap" ? W[c.k].ex : W[c.k].w), 250); } }
     return; }
   if (S.stage === "mapintro"){ main.innerHTML = mapIntro(); return; }
@@ -433,8 +471,9 @@ function render(){ prog(); window.scrollTo(0, 0); const main = $("#main");
 
 // ---------- sự kiện ----------
 function cardDone(later){ const k = S.cur.k, r = S.res[k] = S.res[k] || {seen:0, ok:0, bad:0}; r.seen++;
-  if (r.seen === 1){ sched(k, "mean", rnd(2, 4)); sched(k, shuffle(["dict", "gap"])[0], rnd(7, 12)); } // 2 lần ôn bắt buộc
-  if (later){ if (!S.later.includes(k)) S.later.push(k); S.q.push({id:++uid, k, type:"card", due:S.now + rnd(6, 9)}); sched(k, "dict", rnd(10, 14)); }
+  if (r.seen === 1){ sched(k, shuffle(TYPES)[0], rnd(3, 8)); } // 1 lần ôn ngẫu nhiên / từ
+  MQ.forEach((m, i) => { if (m.need === k && !S.mq[i]){ S.mq[i] = {}; S.q.push({id:++uid, k:i, type:"map", due:S.now + rnd(1, 3)}); } }); // câu nghe chọn vị trí xen kẽ
+  if (later){ if (!S.later.includes(k)) S.later.push(k); S.q.push({id:++uid, k, type:"card", due:S.now + rnd(6, 9)}); }
   advance(); }
 const _pickNext = pickNext;
 pickNext = function(){ const p = _pickNext(); if (p && p.kind === "test" && p.type === "card") return {kind:"card", k:p.k}; return p; };
@@ -443,6 +482,7 @@ document.addEventListener("click", e => { const b = e.target.closest("button"); 
   if (d.know != null){ cardDone(false); return; }
   if (d.later != null){ toast("⟲ Từ này sẽ quay lại sau"); cardDone(true); return; }
   if (d.pick != null){ grade(d.pick); return; }
+  if (d.qpick != null){ mqGrade(d.qpick); return; }
   if (d.tnext != null){ advance(); return; }
   if (d.mstart != null){ S.stage = "map"; S.mi = 0; save(); render(); return; }
   if (d.mpick != null){ mapPick(d.mpick); return; }
@@ -462,6 +502,7 @@ document.addEventListener("keydown", e => { if (!$("#gate").hidden || e.ctrlKey 
   if (S.stage === "learn" && c){
     if (c.kind === "card"){ if (key === "Enter"){ e.preventDefault(); cardDone(false); } else if (key === "l" || key === "L"){ cardDone(true); } return; }
     if (c.ans){ if (key === "Enter"){ e.preventDefault(); advance(); } return; }
+    if (c.type === "map"){ if (/^[a-g]$/i.test(key)) mqGrade(key.toUpperCase()); return; }
     if (c.type === "mean"){ const n = +key; if (n >= 1 && n <= 4){ grade(c.o[n - 1]); } return; }
     const inp = $("#ans"); if (!inp) return;
     if (key === "Enter"){ e.preventDefault(); const v = inp.value.trim(); if (!v){ inp.focus(); toast("Em gõ đáp án trước nhé"); return; } grade(v); return; }

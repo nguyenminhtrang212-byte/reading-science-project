@@ -168,6 +168,22 @@ function sportsPlan(){ return `<svg viewBox="0 0 560 300" role="img" aria-label=
   <polygon points="280,262 290,278 270,278" fill="#B3373A"/><text x="298" y="290" font-size="12" font-weight="700" fill="#B3373A">Main entrance</text>
   </svg>`; }
 
+// City Museum · Ground floor (sơ đồ trong nhà, Link 2 trở đi)
+function museumPlan(o){ o = o || {}; const hi = o.hi || [];
+  const box = (L, x, y, w, h) => { const on = hi.includes(L); return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${on ? "#FFE98A" : "#FFFFFF"}" stroke="#1F3542" stroke-width="${on ? 3 : 1.6}"/><text x="${x + w/2}" y="${y + h/2 + 8}" text-anchor="middle" font-size="24" font-weight="700" fill="#1F3542">${L}</text></g>`; };
+  const named = (t, x, y, w, h, f) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="#1F3542" stroke-width="1.6"/><text x="${x + w/2}" y="${y + h/2 + 5}" text-anchor="middle" font-size="${w < 80 ? 11 : 14}" font-weight="600" fill="#1F3542">${t}</text></g>`;
+  return `<svg viewBox="0 0 600 420" role="img" aria-label="Sơ đồ City Museum tầng trệt" font-family="Be Vietnam Pro, Segoe UI, sans-serif">
+  <rect width="600" height="420" fill="#F4F1E4"/><text x="300" y="22" text-anchor="middle" font-size="17" font-weight="700" fill="#1F3542">City Museum · Ground Floor</text>
+  <rect x="20" y="35" width="560" height="345" fill="#fff" stroke="#1F3542" stroke-width="3"/>
+  ${box("D", 20, 35, 130, 145)}${box("E", 150, 35, 130, 145)}${named("Staircase", 280, 35, 60, 145, "#E7ECEF")}${box("F", 340, 35, 80, 145)}${named("Main Hall", 420, 35, 160, 145, "#E9D9C3")}
+  <rect x="20" y="180" width="520" height="45" fill="#F7F3E6" stroke="#1F3542" stroke-width="1"/><text x="200" y="208" text-anchor="middle" font-size="13" fill="#56636E" letter-spacing="2">CORRIDOR</text>
+  ${box("G", 540, 180, 40, 45)}
+  ${box("A", 20, 225, 130, 155)}${named("Reception", 150, 225, 130, 155, "#E1E5E8")}
+  <rect x="280" y="225" width="40" height="155" fill="#F7F3E6" stroke="#1F3542" stroke-width="1"/>
+  ${box("B", 320, 225, 130, 155)}${box("C", 450, 225, 130, 155)}
+  <polygon points="300,384 310,400 290,400" fill="#B3373A"/><text x="318" y="410" font-size="13" font-weight="700" fill="#B3373A">Main Entrance · You are here</text>
+  </svg>`; }
+
 // ===== LINK 1 · Map/Plan Labelling từ gốc rễ: bài giảng + kiểm tra =====
 const KEY = "map-L1-", LESSON = "Map Labelling · Link 1";
 const PASS = 0.8;
