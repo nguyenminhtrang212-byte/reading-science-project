@@ -359,7 +359,7 @@ async function post(obj) {
 }
 /* Nộp bài: recs = [{R,label,target,text}] */
 L.submitAll = async function (btn, msg, recs, extraSummary) {
-  if (L.submitted) return; btn.disabled = true;
+  if (L.submitted) return; if (L.preview) { msg.innerHTML = '<div class="note">Chế độ xem trước: không gửi bài. Link học sinh (không có ?preview=1) mới nộp được.</div>'; return; } btn.disabled = true;
   try {
     for (var i = 0; i < recs.length; i++) {
       var r = recs[i], R = r.R; if (R.sent) continue;
@@ -379,7 +379,7 @@ L.submitAll = async function (btn, msg, recs, extraSummary) {
 
 /* ---------- app shell ---------- */
 L.start = function (cfg) {
-  L.cfg = cfg; var pages = cfg.pages, cur = 0, groups = cfg.groups; L.pages = pages;
+  L.preview = /[?&]preview=1/.test(location.search); L.cfg = cfg; var pages = cfg.pages, cur = 0, groups = cfg.groups; L.pages = pages;
   L.name = safeGet('ai_name'); L.submitted = false;
   pages.forEach(function (P) { P.st = {}; P.isDone = false; P.finish = function () { if (!P.isDone) { P.isDone = true; refresh(); } }; });
   document.title = cfg.title; $('#ttl').textContent = cfg.title; $('#kick').textContent = cfg.kicker;
@@ -387,7 +387,7 @@ L.start = function (cfg) {
   $('#voiceSel').addEventListener('change', function () { voiceURI = this.value; safeSet('ai_voice', voiceURI); pickVoice(); L.say('Hello! I will read the lesson for you.'); });
   $('#rateBtn').addEventListener('click', function () { rate = rate > 0.7 ? 0.6 : 0.9; this.textContent = rate > 0.7 ? 'Tốc độ: chuẩn' : 'Tốc độ: chậm'; });
   L.collect = function () { var out = [], good = 0, tot = 0; pages.forEach(function (P) { (P.resList || (P.res ? [P.res] : [])).forEach(function (r) { out.push({ part: r.part, question: r.question, answer: r.answer || '', correct: r.correct || '', result: r.result || '' }); if (typeof r.first === 'boolean') { tot++; if (r.first) good++; } }); }); return { details: out, good: good, total: tot }; };
-  function maxOpen() { for (var i = 0; i < pages.length; i++) if (!pages[i].isDone) return i; return pages.length - 1; }
+  function maxOpen() { if (L.preview) return pages.length - 1; for (var i = 0; i < pages.length; i++) if (!pages[i].isDone) return i; return pages.length - 1; }
   function chips() {
     var mo = maxOpen(), h = '';
     groups.forEach(function (g, gi) {
@@ -400,10 +400,11 @@ L.start = function (cfg) {
   function dock() {
     var mo = maxOpen();
     $('#tl').innerHTML = pages.map(function (P, i) { return '<i class="' + (P.g % 2 ? 'o' : 'b') + (P.isDone ? ' done' : '') + (i === cur ? ' cur' : '') + '"></i>'; }).join('');
-    $('#info').textContent = 'Trang ' + (cur + 1) + '/' + pages.length;
+    if (!L.preview) $('#info').textContent = 'Trang ' + (cur + 1) + '/' + pages.length;
     $('#back').disabled = cur === 0; var nx = $('#next'); var last = cur === pages.length - 1;
-    nx.style.visibility = last ? 'hidden' : ''; nx.disabled = !pages[cur].isDone;
-    nx.textContent = pages[cur].isDone ? 'Tiếp tục → (Enter)' : 'Hoàn thành trang này';
+    nx.style.visibility = last ? 'hidden' : ''; nx.disabled = !(pages[cur].isDone || L.preview);
+    nx.textContent = (pages[cur].isDone || L.preview) ? 'Tiếp tục → (Enter)' : 'Hoàn thành trang này';
+    if (L.preview) { var sel = $('#jump'); if (sel) sel.value = String(cur); }
   }
   function refresh() { chips(); dock(); }
   function go(i) {
@@ -429,8 +430,18 @@ L.start = function (cfg) {
     var t = e.target, tag = t.tagName;
     if (tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') return;
     if (tag === 'INPUT' && t.type !== 'checkbox' && !t.disabled) return;
-    if (pages[cur].isDone && cur < pages.length - 1) { e.preventDefault(); go(cur + 1); }
+    if ((pages[cur].isDone || L.preview) && cur < pages.length - 1) { e.preventDefault(); go(cur + 1); }
   });
+  if (L.preview) {
+    var cnt = {}, opts = pages.map(function (P, i) { cnt[P.g] = (cnt[P.g] || 0) + 1; return '<option value="' + i + '">Trang ' + (i + 1) + ' · ' + esc(groups[P.g]) + ' (' + cnt[P.g] + ')</option>'; }).join('');
+    $('#info').innerHTML = '<select id="jump" aria-label="Nhảy tới trang" style="max-width:100%;border:1px solid var(--line);border-radius:10px;padding:8px;min-height:42px;background:#fff">' + opts + '</select>';
+    $('#jump').addEventListener('change', function () { go(+this.value); });
+    var bn = document.createElement('div'); bn.style.cssText = 'background:#13233a;color:#fff;text-align:center;padding:6px 12px;font-size:14px'; bn.innerHTML = '👩‍🏫 <b>Chế độ xem trước của cô:</b> mở khóa mọi trang, dùng ← → hoặc menu để lật trang. Không nộp bài ở chế độ này.';
+    document.body.insertBefore(bn, document.body.firstChild);
+    L.name = L.name || '(xem trước)'; $('#gate').hidden = true;
+    document.addEventListener('keydown', function (e) { var tag = e.target.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return; if (e.key === 'ArrowRight' && cur < pages.length - 1) go(cur + 1); if (e.key === 'ArrowLeft' && cur > 0) go(cur - 1); });
+    refresh();
+  }
   go(0);
   window.__app = { go: go, pages: pages };
 };
