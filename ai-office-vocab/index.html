@@ -143,6 +143,7 @@ select.gap.good{border-color:var(--good);color:var(--good);background:var(--good
 .big-en.sm{font-size:clamp(20px,3.6vw,25px);font-weight:600}
 .final-text{font-size:19px;line-height:1.9;padding:16px 18px;border-radius:14px;background:var(--acc-soft);border:1.5px solid var(--acc)}
 .final-text .part{display:block;margin-bottom:6px}
+.bank span.used{background:var(--good);color:#fff;border-color:var(--good)}
 
 .scene.plain{background:transparent;border:0;border-top:0;padding:0}
 
@@ -198,6 +199,8 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-say]'); if (!b) return;
   L.say(b.getAttribute('data-say')); b.classList.add('heard'); b.dispatchEvent(new CustomEvent('said', { bubbles: true }));
 });
+
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (b && (b.classList.contains('listen') || ['slow', 'slowBtn', 'mod', 'stp', 'mm', 'big'].indexOf(b.id) >= 0)) setTimeout(function () { b.blur(); }, 0); });
 
 /* ---------- multiple choice ---------- */
 function mcqInto(host, st, o) {
@@ -454,173 +457,194 @@ var esc = L.esc, $ = L.$, shuffle = L.shuffle;
 var pages = [];
 function add(g, o) { o.g = g; pages.push(o); return o; }
 function head(el, kick, title) { el.innerHTML = '<div class="s-kicker">' + esc(kick) + '</div><h2>' + esc(title) + '</h2>'; }
+function hlSent(ex, hl) { var i = ex.toLowerCase().indexOf(hl.toLowerCase()); if (i < 0) return esc(ex); return esc(ex.slice(0, i)) + '<b class="hl">' + esc(ex.slice(i, i + hl.length)) + '</b>' + esc(ex.slice(i + hl.length)); }
+function listenGate(el, P, n) {
+  var st = P.st; st.n = st.n || 0;
+  el.insertAdjacentHTML('beforeend', '<div class="note" id="gn"></div>');
+  function upd() { $('#gn', el).textContent = st.n ? '✅ Đã nghe. Nhấn Tiếp tục (hoặc Enter).' : 'Bấm nút loa để nghe một lần rồi sang trang tiếp.'; if (st.n) P.finish(); }
+  el.addEventListener('said', function () { st.n++; upd(); }); upd();
+}
 
-var VOC = [
-  { en: 'assistant', ipa: '/əˈsɪs.tənt/', vi: 'Trợ lý', ex: 'My AI assistant helps me plan my day.', c: 'N' },
-  { en: 'repetitive tasks', ipa: '/rɪˈpet.ə.tɪv tæsks/', vi: 'Công việc lặp đi lặp lại', ex: 'AI can do repetitive tasks in a few minutes.', c: 'N' },
-  { en: 'enter data', ipa: '/ˈen.tər ˈdeɪ.tə/', vi: 'Nhập dữ liệu', ex: 'I enter data into the system every morning.', c: 'V' },
-  { en: 'summarize', ipa: '/ˈsʌm.ə.raɪz/', vi: 'Tóm tắt', ex: 'Please summarize this report in three sentences.', c: 'V' },
-  { en: 'administrative work', ipa: '/ədˈmɪn.ɪ.strə.tɪv wɜːrk/', vi: 'Công việc hành chính', ex: 'Administrative work takes up a lot of my time.', c: 'N' },
-  { en: 'decision-making', ipa: '/dɪˈsɪʒ.ən ˌmeɪ.kɪŋ/', vi: 'Việc ra quyết định', ex: 'Good decision-making needs accurate information.', c: 'N' },
-  { en: 'grammar mistakes', ipa: '/ˈɡræm.ər mɪˈsteɪks/', vi: 'Lỗi ngữ pháp', ex: 'AI can find grammar mistakes in your emails.', c: 'N' },
-  { en: 'language barriers', ipa: '/ˈlæŋ.ɡwɪdʒ ˈbær.i.ərz/', vi: 'Rào cản ngôn ngữ', ex: 'Translation tools help us overcome language barriers.', c: 'N' },
-  { en: 'meeting notes', ipa: '/ˈmiː.tɪŋ noʊts/', vi: 'Ghi chú cuộc họp', ex: 'She sent the meeting notes to everyone.', c: 'N' },
-  { en: 'under pressure', ipa: '/ˈʌn.dər ˈpreʃ.ər/', vi: 'Dưới áp lực', ex: 'He stays calm under pressure.', c: 'N' },
-  { en: 'tight deadlines', ipa: '/taɪt ˈded.laɪnz/', vi: 'Hạn chót gấp', ex: 'We often work with tight deadlines.', c: 'N' },
-  { en: 'highlight errors', ipa: '/ˈhaɪ.laɪt ˈer.ərz/', vi: 'Làm nổi bật lỗi', ex: 'The software can highlight errors in the invoice.', c: 'V' },
-  { en: 'verify information', ipa: '/ˈver.ɪ.faɪ ˌɪn.fərˈmeɪ.ʃən/', vi: 'Xác minh thông tin', ex: 'Always verify information before you send it.', c: 'V' },
-  { en: 'personalized learning', ipa: '/ˈpɜːr.sən.əl.aɪzd ˈlɜːr.nɪŋ/', vi: 'Việc học được cá nhân hóa', ex: 'Personalized learning helps me study at my own pace.', c: 'N' },
-  { en: 'depend on', ipa: '/dɪˈpend ɑːn/', vi: 'Phụ thuộc vào', ex: "Don't depend on AI completely.", c: 'V' },
-  { en: 'confidential information', ipa: '/ˌkɑːn.fəˈden.ʃəl ˌɪn.fərˈmeɪ.ʃən/', vi: 'Thông tin bảo mật', ex: 'Never share confidential information with AI tools.', c: 'N' }
-];
+/* ================= MỞ ĐẦU ================= */
+add(0, { render: function (el, P) {
+  head(el, 'Mở đầu', 'Xin chào bạn!');
+  el.insertAdjacentHTML('beforeend', '<div class="big-en sm">Xin chào bạn! Bạn đã biết một số lợi ích về AI trong công việc. Hôm nay chúng ta sẽ ôn lại và tìm hiểu sâu hơn.</div><p class="lead" style="margin-top:14px">Hello! You already know some benefits of AI at work. Today we will review them and learn more in depth.</p><div class="row-actions">' + L.spkBtn('Hello! You already know some benefits of AI at work. Today we will review them and learn more in depth.', 'Nghe') + '</div>');
+  P.finish();
+} });
+add(0, { render: function (el, P) {
+  head(el, 'Mở đầu', 'Học từ vựng mới nhé!');
+  el.insertAdjacentHTML('beforeend', '<div class="big-en">Học từ vựng mới nhé!</div><p class="lead" style="margin-top:14px">Let’s learn some new vocabulary!</p><div class="row-actions">' + L.spkBtn('Let us learn some new vocabulary!', 'Nghe') + '</div>');
+  P.finish();
+} });
+add(0, { render: function (el, P) {
+  head(el, 'Khởi động', 'What does AI stand for?');
+  var st = P.st;
+  el.insertAdjacentHTML('beforeend', '<div class="row-actions" style="margin-top:0">' + L.spkBtn('What does AI stand for?', 'Nghe câu hỏi') + '</div><input class="field" id="tin" autocomplete="off" spellcheck="false" placeholder="Gõ đáp án tiếng Anh..." style="margin-top:12px"><div class="row-actions"><button type="button" class="btn primary" id="chk">Kiểm tra</button><button type="button" class="btn quiet" id="rev" hidden>Xem đáp án</button></div><div id="fb"></div>');
+  var inp = $('#tin', el), fb = $('#fb', el), rev = $('#rev', el); inp.value = st.val || '';
+  function done() {
+    inp.disabled = true; $('#chk', el).disabled = true; rev.hidden = true;
+    fb.innerHTML = '<div class="note ok"><b>' + (st.revealed ? 'Đáp án:' : 'Chính xác!') + '</b><div class="big-en sm" style="margin:8px 0">Artificial Intelligence</div><div class="ipa" style="color:var(--muted)">/ˌɑːr.t̬ɪˈfɪʃ.əl ɪnˈtel.ə.dʒəns/</div><div style="font-weight:600;color:var(--acc)">Trí tuệ nhân tạo</div><div class="row-actions">' + L.spkBtn('Artificial Intelligence', 'Nghe') + '</div></div>';
+    P.res = { part: 'Khởi động', question: 'What does AI stand for?', answer: st.firstVal || '', correct: 'Artificial Intelligence', first: !!st.first, result: L.resText(st) }; P.finish();
+    setTimeout(function () { L.say('Artificial Intelligence'); }, 300);
+  }
+  function check() {
+    var v = inp.value.trim(); if (!v) { inp.focus(); return; } st.val = v; st.tries = (st.tries || 0) + 1; if (st.tries === 1) st.firstVal = v;
+    if (L.norm(v) === 'artificial intelligence') { st.solved = true; st.first = st.tries === 1; done(); }
+    else { fb.innerHTML = '<div class="note err">Chưa đúng. Gợi ý: <b>A</b> = Artificial (nhân tạo), <b>I</b> = ... (trí tuệ). Em thử lại nhé.</div>'; if (st.tries >= 3) rev.hidden = false; }
+  }
+  $('#chk', el).addEventListener('click', check); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+  rev.addEventListener('click', function () { st.revealed = true; st.solved = true; st.first = false; done(); });
+  if (st.solved) done();
+} });
 
-/* ===== HỌC TỪ: 4 trang x 4 từ ===== */
-for (var b = 0; b < 4; b++) (function (b) {
-  var set = VOC.slice(b * 4, b * 4 + 4);
-  add(0, { render: function (el, P) {
-    head(el, 'Học từ · Trang ' + (b + 1) + '/4', 'Nghe và đọc theo 4 từ/cụm này');
-    var st = P.st; st.heard = st.heard || {};
-    el.insertAdjacentHTML('beforeend', '<p class="sub">Bấm loa để nghe từ và câu ví dụ. Nghe cả 4 thẻ để mở trang tiếp theo. Sau khi nghe, em hãy đọc to theo.</p><div class="card4">' + set.map(function (v, i) {
-      return '<div class="vcard' + (st.heard[i] ? ' heardc' : '') + '" data-i="' + i + '"><div><div class="w">' + esc(v.en) + '</div><div class="ipa">' + esc(v.ipa) + '</div><div class="m">' + esc(v.vi) + '</div></div>' + L.spkBtn(v.en, 'Nghe từ ' + v.en) + '<p class="e">' + esc(v.ex) + ' ' + L.spkBtn(v.ex, 'Nghe câu ví dụ') + '</p></div>';
-    }).join('') + '</div><div class="note" id="hn"></div>');
-    function upd() { var n = Object.keys(st.heard).length; $('#hn', el).textContent = n >= 4 ? '✅ Em đã nghe đủ 4 thẻ.' : 'Đã nghe ' + n + '/4 thẻ.'; if (n >= 4) P.finish(); }
-    el.addEventListener('said', function (e) { var c = e.target.closest('.vcard'); if (!c) return; st.heard[c.getAttribute('data-i')] = true; c.classList.add('heardc'); upd(); });
-    upd();
+/* ================= DỮ LIỆU ================= */
+var P1 = {
+  title: 'Paragraph 1 – Saving Time and Increasing Productivity',
+  kps: [
+    ['Useful assistant', 'AI has become a useful assistant for office workers.', 'AI đã trở thành một trợ lý hữu ích cho nhân viên văn phòng.', 'a useful assistant'],
+    ['Biggest advantages', 'One of the biggest advantages of AI is that it saves time.', 'Một trong những lợi ích lớn nhất của AI là tiết kiệm thời gian.', 'biggest advantages'],
+    ['Save time', 'AI helps me save time when preparing documents.', 'AI giúp tôi tiết kiệm thời gian khi chuẩn bị chứng từ.', 'save time'],
+    ['Work more efficiently', 'AI allows employees to work more efficiently.', 'AI giúp nhân viên làm việc hiệu quả hơn.', 'work more efficiently'],
+    ['Repetitive tasks', 'AI can handle many repetitive tasks.', 'AI có thể xử lý nhiều công việc lặp đi lặp lại.', 'repetitive tasks'],
+    ['Enter data', 'AI can help employees enter data into the system.', 'AI có thể giúp nhân viên nhập dữ liệu vào hệ thống.', 'enter data'],
+    ['Organize files', 'I use AI to help me organize files on my computer.', 'Tôi sử dụng AI để giúp sắp xếp tài liệu trên máy tính.', 'organize files'],
+    ['Prepare reports', 'AI can help us prepare reports more quickly.', 'AI có thể giúp chúng ta chuẩn bị báo cáo nhanh hơn.', 'prepare reports'],
+    ['Summarize documents', 'I use AI to summarize long business documents.', 'Tôi sử dụng AI để tóm tắt các tài liệu kinh doanh dài.', 'summarize long business documents'],
+    ['Organize information into tables', 'AI can organize large amounts of information into tables.', 'AI có thể sắp xếp lượng lớn thông tin thành bảng.', 'organize large amounts of information into tables'],
+    ['Administrative work', 'AI can reduce the time spent on administrative work.', 'AI có thể giảm thời gian dành cho công việc hành chính.', 'administrative work'],
+    ['Creativity', 'AI gives employees more time to focus on creativity.', 'AI giúp nhân viên có thêm thời gian tập trung vào sự sáng tạo.', 'creativity'],
+    ['Communication', 'AI can improve communication between employees and customers.', 'AI có thể cải thiện giao tiếp giữa nhân viên và khách hàng.', 'communication'],
+    ['Decision-making', 'AI can provide information to support decision-making.', 'AI có thể cung cấp thông tin để hỗ trợ việc ra quyết định.', 'decision-making']
+  ],
+  text: ['AI has become a useful assistant for office workers. One of the biggest advantages of AI is that it helps employees save time and work more efficiently.', 'For example, AI can handle repetitive tasks such as entering data, organizing files, and preparing reports. It can also summarize long documents and organize information into tables.', 'As a result, employees can spend less time on administrative work and have more time to focus on creativity, communication, and decision-making.']
+};
+var P2 = {
+  title: 'Paragraph 2 – Improving Communication',
+  kps: [
+    ['Play an important role', 'Communication plays an important role in the workplace.', 'Giao tiếp đóng vai trò quan trọng tại nơi làm việc.', 'plays an important role'],
+    ['Communicate with colleagues', 'AI helps me communicate with my colleagues more effectively.', 'AI giúp tôi giao tiếp với đồng nghiệp hiệu quả hơn.', 'communicate with my colleagues'],
+    ['Business partners', 'We often communicate with business partners from other countries.', 'Chúng tôi thường xuyên giao tiếp với các đối tác kinh doanh từ những quốc gia khác.', 'business partners'],
+    ['Professional emails', 'AI helps me write professional emails.', 'AI giúp tôi viết email chuyên nghiệp.', 'professional emails'],
+    ['Correct grammar mistakes', 'I use AI to correct grammar mistakes in my emails.', 'Tôi sử dụng AI để sửa lỗi ngữ pháp trong email.', 'correct grammar mistakes'],
+    ['Appropriate expressions', 'AI suggests more appropriate expressions for business emails.', 'AI gợi ý những cách diễn đạt phù hợp hơn cho email công việc.', 'appropriate expressions'],
+    ['AI-powered translation tools', 'AI-powered translation tools help us translate business documents.', 'Các công cụ dịch thuật ứng dụng AI giúp chúng tôi dịch tài liệu kinh doanh.', 'AI-powered translation tools'],
+    ['Overcome language barriers', 'AI helps employees overcome language barriers.', 'AI giúp nhân viên vượt qua rào cản ngôn ngữ.', 'overcome language barriers'],
+    ['Foreign customers', 'I use AI to communicate with foreign customers.', 'Tôi sử dụng AI để giao tiếp với khách hàng nước ngoài.', 'foreign customers'],
+    ['Express an idea politely', 'AI helps me express my ideas politely in business emails.', 'AI giúp tôi diễn đạt ý kiến một cách lịch sự trong email công việc.', 'express my ideas politely'],
+    ['Rewrite a message', 'I sometimes ask AI to rewrite a message in a more professional way.', 'Đôi khi tôi yêu cầu AI viết lại tin nhắn theo cách chuyên nghiệp hơn.', 'rewrite a message'],
+    ['Professional tone', 'AI can help me maintain a professional tone when writing emails.', 'AI có thể giúp tôi duy trì văn phong chuyên nghiệp khi viết email.', 'professional tone'],
+    ['Summarize meeting discussions', 'AI can summarize meeting discussions and highlight important points.', 'AI có thể tóm tắt nội dung cuộc họp và làm nổi bật những điểm quan trọng.', 'summarize meeting discussions'],
+    ['Meeting notes', 'AI can turn meeting discussions into clear meeting notes.', 'AI có thể chuyển nội dung cuộc họp thành những ghi chú rõ ràng.', 'meeting notes']
+  ],
+  vi: ['Giao tiếp đóng vai trò quan trọng trong hầu hết mọi môi trường làm việc. Nhân viên cần thường xuyên giao tiếp với đồng nghiệp, khách hàng và đối tác kinh doanh.', 'AI có thể giúp tôi viết email chuyên nghiệp, sửa lỗi ngữ pháp và lựa chọn cách diễn đạt phù hợp hơn. Vì đôi khi tôi phải giao tiếp với khách hàng nước ngoài, các công cụ dịch thuật ứng dụng AI giúp tôi vượt qua rào cản ngôn ngữ.', 'Ví dụ, khi tôi không biết diễn đạt một ý kiến sao cho lịch sự, tôi có thể yêu cầu AI viết lại tin nhắn theo văn phong chuyên nghiệp hơn. AI cũng có thể tóm tắt nội dung cuộc họp và chuẩn bị ghi chú cuộc họp.', 'Nhìn chung, AI giúp việc giao tiếp trong công việc trở nên dễ dàng và hiệu quả hơn.'],
+  model: ['Communication plays an important role in almost every workplace. Employees often need to communicate with colleagues, customers and business partners.', 'AI can help me write professional emails, correct grammar mistakes and choose more appropriate expressions. Because I sometimes have to communicate with foreign customers, AI-powered translation tools help me overcome language barriers.', 'For example, when I am not sure how to express an idea politely, I can ask AI to rewrite the message in a more professional tone. AI can also summarize meeting discussions and prepare meeting notes.', 'Overall, AI makes communication at work easier and more effective.'],
+  rx: [/(play|plays|played|playing) an? important role/i, /communicat\w* with (my |your |their |the )?colleagues/i, /business partners?/i, /professional e-?mails?/i, /correct\w* (the |my )?grammar (mistakes?|errors?)/i, /appropriate expressions?/i, /(ai[- ]powered|ai) translation tools?/i, /overcom\w+ (the )?language barriers?/i, /foreign customers?/i, /express\w* (an |my |the )?ideas?\s+(\w+\s+)?politely/i, /rewrit\w* (a |the |this |my )?messages?/i, /professional tone/i, /summari[sz]\w* (the )?meeting discussions?/i, /meeting notes?/i]
+};
+
+/* ================= KHUNG MỘT ĐOẠN ================= */
+function paragraphFlow(g, D, n, tail) {
+  var N = D.kps.length;
+  add(g, { render: function (el, P) {
+    head(el, 'Paragraph ' + n, D.title);
+    el.insertAdjacentHTML('beforeend', '<p class="lead">Bạn cùng tôi học <b>' + N + ' key phrases</b> của đoạn này. Với mỗi cụm, ta đi qua 3 trang: <b>Key phrase → Example sentence → Dịch nghĩa</b>.</p><div class="bank">' + D.kps.map(function (k) { return '<span>' + esc(k[0]) + '</span>'; }).join('') + '</div><div class="note">Nhấn <b>Tiếp tục</b> (hoặc Enter) để bắt đầu.</div>');
+    P.finish();
   } });
-})(b);
+  D.kps.forEach(function (k, i) {
+    var tag = 'Paragraph ' + n + ' · Cụm ' + (i + 1) + '/' + N;
+    add(g, { render: function (el, P) {
+      head(el, tag + ' · Bước 1/3', 'Key phrase');
+      el.insertAdjacentHTML('beforeend', '<div class="big-en">' + esc(k[0]) + '</div><div class="row-actions">' + L.spkBtn(k[0], 'Nghe cụm') + '<button type="button" class="btn" id="slow">Nghe chậm</button></div><p class="sub" style="margin-top:12px">Nghe và đọc thầm theo cụm từ này.</p>');
+      $('#slow', el).addEventListener('click', function () { L.saySlow(k[0]); }); listenGate(el, P);
+    } });
+    add(g, { render: function (el, P) {
+      head(el, tag + ' · Bước 2/3', 'Example sentence');
+      el.insertAdjacentHTML('beforeend', '<p class="sub">Key phrase: <b>' + esc(k[0]) + '</b></p><div class="big-en sm">' + hlSent(k[1], k[3]) + '</div><div class="row-actions">' + L.spkBtn(k[1], 'Nghe câu') + '<button type="button" class="btn" id="slow">Nghe chậm</button></div>');
+      $('#slow', el).addEventListener('click', function () { L.saySlow(k[1]); }); listenGate(el, P);
+    } });
+    add(g, { render: function (el, P) {
+      head(el, tag + ' · Bước 3/3', 'Dịch nghĩa');
+      el.insertAdjacentHTML('beforeend', '<p class="sub">Key phrase: <b>' + esc(k[0]) + '</b></p><div class="big-en sm">' + hlSent(k[1], k[3]) + '</div><div class="row-actions">' + L.spkBtn(k[1], 'Nghe câu') + '</div><div class="box o" style="margin-top:12px"><h3>Dịch nghĩa</h3><p style="margin:0;font-size:19px">' + esc(k[2]) + '</p></div>');
+      P.finish();
+    } });
+  });
+  /* ôn lại ngẫu nhiên: hệ thống đọc, học sinh chọn */
+  var pick = shuffle(D.kps).slice(0, 8);
+  add(g, { render: function (el, P) {
+    head(el, 'Paragraph ' + n + ' · Ôn lại ngẫu nhiên', 'Nghe và chọn đáp án');
+    el.insertAdjacentHTML('beforeend', '<p class="lead">Hệ thống sẽ <b>đọc ngẫu nhiên</b> 8 câu. Em nghe rồi chọn đáp án đúng. Em bấm loa để nghe lại bao nhiêu lần cũng được.</p><div class="note">Nhấn <b>Tiếp tục</b> (hoặc Enter) để bắt đầu.</div>');
+    P.finish();
+  } });
+  pick.forEach(function (k, i) {
+    var asKp = i % 2 === 0;
+    add(g, { render: function (el, P) {
+      head(el, 'Paragraph ' + n + ' · Ôn lại ' + (i + 1) + '/8', asKp ? 'Nghe câu và chọn key phrase' : 'Nghe câu và chọn nghĩa tiếng Việt');
+      el.insertAdjacentHTML('beforeend', '<div class="row-actions" style="margin:0 0 6px"><button type="button" class="ico listen" id="big" data-say="' + esc(k[1]) + '" aria-label="Nghe câu" style="width:56px;height:56px">' + L.SPK + '</button><span class="sub" style="margin:0">Bấm loa để nghe câu.</span></div>');
+      var others = shuffle(D.kps.filter(function (x) { return x !== k; })).slice(0, 3);
+      var host = document.createElement('div'); el.appendChild(host);
+      L.mcqInto(host, P.st, { q: asKp ? 'Câu em vừa nghe chứa key phrase nào?' : 'Câu em vừa nghe có nghĩa là gì?', options: [asKp ? k[0] : k[2]].concat(others.map(function (x) { return asKp ? x[0] : x[2]; })), correct: 0,
+        explain: hlSent(k[1], k[3]) + '<br><span class="vi">' + esc(k[2]) + '</span>', hint: 'Bấm loa để nghe lại.',
+        onSolved: function (st) { P.res = { part: 'Ôn lại P' + n, question: (asKp ? 'Chọn key phrase: ' : 'Chọn nghĩa: ') + k[1], answer: st.firstAns, correct: asKp ? k[0] : k[2], first: st.first, result: L.resText(st) }; P.finish(); } });
+      if (P.st.solved) P.finish(); else setTimeout(function () { L.say(k[1]); }, 350);
+    } });
+  });
+  tail();
+}
 
-/* ===== KIỂM TRA NGẪU NHIÊN ===== */
-var TYPES = ['listen', 'mean', 'word', 'gap'];
-var items = shuffle(VOC).map(function (v, i) { return { k: 'w', v: v, t: TYPES[i % 4] }; });
-items.push({ k: 's', s: 'Employees can ask AI to summarize long documents.', vi: 'Nhân viên có thể yêu cầu AI tóm tắt tài liệu dài.' });
-items.push({ k: 's', s: 'Always verify information before making important decisions.', vi: 'Luôn xác minh thông tin trước khi đưa ra quyết định quan trọng.' });
-items = shuffle(items);
-var KIND = { listen: 'Nghe – chép', mean: 'Chọn nghĩa', word: 'Chọn từ', gap: 'Điền vào chỗ trống', s: 'Nghe – chép cả câu' };
-function others(v, n, same) { var pool = shuffle(VOC.filter(function (x) { return x !== v && (same === undefined || x.c === same); })); return pool.slice(0, n); }
-items.forEach(function (it, i) {
-  add(1, { render: function (el, P) {
-    var t = it.k === 's' ? 's' : it.t;
-    head(el, 'Kiểm tra ngẫu nhiên · ' + (i + 1) + '/' + items.length + ' · ' + KIND[t], t === 'listen' || t === 's' ? 'Nghe và gõ lại' : (t === 'mean' ? 'Chọn nghĩa tiếng Việt đúng' : (t === 'word' ? 'Chọn từ/cụm tiếng Anh đúng' : 'Chọn từ điền vào chỗ trống')));
-    if (t === 's') { L.type(el, P, { target: it.s, vi: it.vi, part: 'Từ vựng - nghe chép câu' }); return; }
-    var v = it.v;
-    if (t === 'listen') { L.type(el, P, { target: v.en, vi: v.vi, part: 'Từ vựng - nghe chép' }); return; }
-    if (t === 'mean') {
-      var d = others(v, 3).map(function (x) { return x.vi; });
-      L.mcq(el, P, { q: 'Nghĩa của <b>' + esc(v.en) + '</b> là gì? ' + L.spkBtn(v.en), options: [v.vi].concat(d), correct: 0, explain: esc(v.en) + ' = ' + esc(v.vi) + '.', part: 'Từ vựng - chọn nghĩa', question: 'Nghĩa của: ' + v.en }); return;
-    }
-    if (t === 'word') {
-      var d2 = others(v, 3).map(function (x) { return x.en; });
-      L.mcq(el, P, { q: 'Từ/cụm nào có nghĩa là <b>“' + esc(v.vi) + '”</b>?', options: [v.en].concat(d2), correct: 0, explain: esc(v.vi) + ' = <b>' + esc(v.en) + '</b> ' + L.spkBtn(v.en), part: 'Từ vựng - chọn từ', question: 'Từ có nghĩa: ' + v.vi }); return;
-    }
-    var re = new RegExp(v.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), blank = v.ex.replace(re, '___');
-    var d3 = others(v, 3, v.c === 'V' ? 'N' : undefined).map(function (x) { return x.en; });
-    L.mcq(el, P, { q: esc(blank).replace('___', '<span class="blank">&nbsp;&nbsp;?&nbsp;&nbsp;</span>'), options: [v.en].concat(d3), correct: 0, explain: esc(v.ex) + '<br><span class="vi">' + esc(v.vi) + '</span> ' + L.spkBtn(v.ex), part: 'Từ vựng - điền từ', question: blank });
+/* ================= PARAGRAPH 1: học + ghi âm ================= */
+var REC1;
+paragraphFlow(1, P1, 1, function () {
+  REC1 = add(1, { render: function (el, P) {
+    head(el, 'Paragraph 1 · Ghi âm', 'Đọc to cả đoạn văn');
+    el.insertAdjacentHTML('beforeend', '<p class="sub">Em đã học xong các key phrases. Nghe đọc mẫu một lần, rồi <b>ghi âm đọc to cả đoạn</b>. Bản ghi này sẽ được nộp cho cô.</p><div class="summary">' + P1.text.map(function (t) { return '<span class="part" style="display:block;margin-bottom:8px">' + P1.kps.reduce(function (h, k) { var i = h.toLowerCase().indexOf(esc(k[3]).toLowerCase()); return h; }, esc(t)) + '</span>'; }).join('') + '</div><div class="row-actions"><button type="button" class="btn" id="mod">▶ Nghe đọc mẫu</button><button type="button" class="btn" id="slow">▶ Nghe chậm</button><button type="button" class="btn quiet" id="stp">■ Dừng</button></div><h3 style="margin:18px 0 6px;font-size:18px">Em đọc to</h3><div id="rec"></div>');
+    var full = P1.text.join(' ');
+    $('#mod', el).addEventListener('click', function () { L.say(full); }); $('#slow', el).addEventListener('click', function () { L.saySlow(full); }); $('#stp', el).addEventListener('click', function () { L.stopSay(); });
+    var st = P.st; if (!st.R) st.R = L.makeRec(function () { P.finish(); }, 150, 8);
+    st.R.onFail = function () { if (!$('#skip', el)) el.insertAdjacentHTML('beforeend', '<div class="note err" id="skip">Micro chưa dùng được. Em thử lại bằng Chrome/Safari và cho phép micro. Nếu vẫn không được, <button type="button" class="btn" id="skipBtn">Bỏ qua trang này</button></div>'), $('#skipBtn', el).addEventListener('click', function () { st.skipped = true; P.finish(); L.go(L.pages.indexOf(P) + 1); }); };
+    st.R.mount($('#rec', el)); if (st.R.blob) P.finish();
   } });
 });
 
-/* ===== BRAINSTORM ===== */
-/* B1: phân loại */
-var SORT = { A: ['Công việc (Tasks)', ['repetitive tasks', 'enter data', 'administrative work', 'meeting notes']], B: ['Khó khăn (Challenges)', ['grammar mistakes', 'language barriers', 'under pressure', 'tight deadlines']], C: ['Cách làm thông minh (Smart actions)', ['summarize', 'highlight errors', 'verify information', 'personalized learning']] };
-add(2, { render: function (el, P) {
-  head(el, 'Brainstorm · 1/5', 'Phân loại: mỗi từ thuộc nhóm nào?');
-  var st = P.st, rows = []; Object.keys(SORT).forEach(function (k) { SORT[k][1].forEach(function (w) { rows.push({ w: w, k: k }); }); });
-  if (!st.order) { st.order = shuffle(rows); st.pick = {}; }
-  el.insertAdjacentHTML('beforeend', '<p class="sub">Nghĩ xem AI giúp gì ở văn phòng: chọn nhóm cho cả 12 cụm.</p><div id="rows"></div><div class="row-actions"><button type="button" class="btn primary" id="chk">Kiểm tra</button></div><div id="fb"></div>');
-  var host = $('#rows', el);
-  function paint(show) {
-    host.innerHTML = st.order.map(function (r, i) {
-      return '<div class="sortrow"><div><b>' + esc(r.w) + '</b> ' + L.spkBtn(r.w) + '</div><div class="btns">' + Object.keys(SORT).map(function (k) {
-        var cls = 'sbtn' + (st.pick[i] === k ? (show ? (r.k === k ? ' good' : ' bad') : ' sel') : ''); return '<button type="button" class="' + cls + '" data-i="' + i + '" data-k="' + k + '"' + (st.solved ? ' disabled' : '') + '>' + esc(SORT[k][0]) + '</button>'; }).join('') + '</div></div>';
-    }).join('');
-  }
-  host.addEventListener('click', function (e) { var b = e.target.closest('.sbtn'); if (!b || st.solved) return; st.pick[b.getAttribute('data-i')] = b.getAttribute('data-k'); paint(false); $('#fb', el).innerHTML = ''; });
-  $('#chk', el).addEventListener('click', function () {
-    if (st.solved) return; if (Object.keys(st.pick).length < st.order.length) { L.toast('Em chọn nhóm cho đủ 12 cụm nhé'); return; }
-    st.tries = (st.tries || 0) + 1; var wrong = st.order.filter(function (r, i) { return st.pick[i] !== r.k; }).length; if (st.tries === 1) { st.firstWrong = wrong; }
-    paint(true);
-    if (!wrong) { st.solved = true; st.first = st.tries === 1; P.res = { part: 'Brainstorm - phân loại', question: 'Phân loại 12 cụm vào 3 nhóm', answer: st.firstWrong === 0 ? 'Đúng hết lần đầu' : 'Sai ' + st.firstWrong + ' cụm ở lần đầu', correct: '', first: st.first, result: L.resText(st) }; $('#fb', el).innerHTML = '<div class="note ok"><b>Chính xác!</b> Em đã phân loại đúng cả 12 cụm.</div>'; paint(false); P.finish(); }
-    else $('#fb', el).innerHTML = '<div class="note err">Còn <b>' + wrong + '</b> cụm chưa đúng (màu đỏ). Em chọn lại các cụm đỏ rồi bấm Kiểm tra.</div>';
-  });
-  paint(false); if (st.solved) { $('#fb', el).innerHTML = '<div class="note ok"><b>Chính xác!</b> Em đã phân loại đúng cả 12 cụm.</div>'; P.finish(); }
-} });
+/* ================= PARAGRAPH 2: học + dịch ================= */
+var TR2;
+paragraphFlow(2, P2, 2, function () {
+  TR2 = add(2, { wide: true, render: function (el, P) {
+    var st = P.st;
+    el.innerHTML = '<div class="s-kicker" style="padding:0 2px">Paragraph 2 · Dịch đoạn văn</div><h2 style="margin:4px 2px 0;font-family:var(--font-display)">Dịch đoạn văn tiếng Việt sang tiếng Anh</h2><p class="sub" style="margin:6px 2px 0">Đọc đoạn tiếng Việt bên trái và dịch sang tiếng Anh ở khung bên phải. Dùng các key phrase vừa học: mỗi cụm em dùng sẽ <b>sáng lên màu xanh lá</b>. Viết ít nhất 50 từ rồi bấm “Kiểm tra bản dịch”.</p>' +
+      '<div class="rgrid"><div class="paper"><h3>Tiếng Việt</h3>' + P2.vi.map(function (t) { return '<p style="margin:0 0 10px;font-size:17.5px;line-height:1.8">' + esc(t) + '</p>'; }).join('') + '</div>' +
+      '<div class="qcol"><h3>Bản dịch tiếng Anh của em</h3><div class="bank" id="bank">' + P2.kps.map(function (k, i) { return '<span data-i="' + i + '">' + esc(k[0]) + '</span>'; }).join('') + '</div><textarea class="field" id="ta" rows="12" placeholder="Viết bản dịch tiếng Anh ở đây..."></textarea><div class="row-actions"><button type="button" class="btn primary" id="chk">Kiểm tra bản dịch</button></div><div id="fb"></div></div></div><div id="model"></div>';
+    var ta = $('#ta', el); ta.value = st.val || '';
+    function cover() { var v = ta.value, n = 0; $('#bank', el).querySelectorAll('span').forEach(function (s, i) { var u = P2.rx[i].test(v); s.classList.toggle('used', u); if (u) n++; }); return n; }
+    ta.addEventListener('input', function () { st.val = ta.value; cover(); });
+    function showModel(n, words) {
+      $('#model', el).innerHTML = '<div class="rgrid"><div class="paper"><h3>Tiếng Việt</h3>' + P2.vi.map(function (t) { return '<p style="margin:0 0 10px">' + esc(t) + '</p>'; }).join('') + '</div><div class="qcol"><h3>Bản dịch mẫu (tham khảo)</h3>' + P2.model.map(function (t) { return '<p style="margin:0 0 10px;font-size:17px;line-height:1.8">' + esc(t) + '</p>'; }).join('') + '<div class="row-actions"><button type="button" class="btn" id="mm">▶ Nghe bản dịch mẫu</button></div></div></div>';
+      $('#mm', el).addEventListener('click', function () { L.say(P2.model.join(' ')); });
+    }
+    function check() {
+      var v = ta.value.trim(), words = v.split(/\s+/).filter(Boolean).length, n = cover(); st.val = ta.value;
+      if (words < 50) { $('#fb', el).innerHTML = '<div class="note err">Em mới viết <b>' + words + '</b> từ. Cần ít nhất <b>50</b> từ.</div>'; return; }
+      st.solved = true;
+      P.res = { part: 'Dịch Paragraph 2', question: 'Dịch đoạn văn tiếng Việt (Improving Communication)', answer: v, correct: P2.model.join(' '), result: 'Dùng ' + n + '/' + P2.kps.length + ' key phrases, ' + words + ' từ' };
+      $('#fb', el).innerHTML = '<div class="note ok"><b>Đã nhận bản dịch!</b> Em dùng <b>' + n + '/' + P2.kps.length + '</b> key phrases. Hãy so sánh với bản dịch mẫu bên dưới. Cô sẽ đọc bản dịch của em.</div>';
+      showModel(); P.finish();
+    }
+    $('#chk', el).addEventListener('click', check); cover(); if (st.solved) { showModel(); $('#fb', el).innerHTML = '<div class="note ok">Em đã nộp bản dịch này. So sánh với bản mẫu bên dưới.</div>'; P.finish(); }
+  } });
+});
 
-/* B2: ghép collocation */
-var COL = [['enter', 'data'], ['highlight', 'errors'], ['verify', 'information'], ['overcome', 'language barriers'], ['correct', 'grammar mistakes']];
-add(2, { render: function (el, P) {
-  head(el, 'Brainstorm · 2/5', 'Ghép động từ với cụm danh từ');
-  var st = P.st; if (!st.bank) { st.bank = shuffle(COL.map(function (c) { return c[1]; }).concat(['meeting notes'])); st.sel = {}; }
-  el.insertAdjacentHTML('beforeend', '<p class="sub">Chọn cụm phù hợp để tạo thành cụm từ thường dùng ở văn phòng.</p><div id="rows"></div><div class="row-actions"><button type="button" class="btn primary" id="chk">Kiểm tra</button></div><div id="fb"></div>');
-  var host = $('#rows', el);
-  host.innerHTML = COL.map(function (c, i) { return '<div class="sortrow"><div class="bsel"><b style="min-width:90px">' + esc(c[0]) + '</b> <select class="gap" data-i="' + i + '" aria-label="Chọn cụm đi với ' + esc(c[0]) + '"><option value="">— chọn —</option>' + st.bank.map(function (w) { return '<option' + (st.sel[i] === w ? ' selected' : '') + '>' + esc(w) + '</option>'; }).join('') + '</select></div></div>'; }).join('');
-  host.addEventListener('change', function (e) { var s = e.target.closest('select'); if (!s || st.solved) return; st.sel[s.getAttribute('data-i')] = s.value; s.classList.remove('good', 'bad'); });
-  $('#chk', el).addEventListener('click', function () {
-    if (st.solved) return; var sels = host.querySelectorAll('select'), wrong = 0;
-    for (var i = 0; i < COL.length; i++) if (!st.sel[i]) { L.toast('Em chọn đủ 5 cụm nhé'); return; }
-    st.tries = (st.tries || 0) + 1; sels.forEach(function (s, i) { var ok = st.sel[i] === COL[i][1]; s.classList.add(ok ? 'good' : 'bad'); if (!ok) wrong++; }); if (st.tries === 1) st.firstWrong = wrong;
-    if (!wrong) { st.solved = true; st.first = st.tries === 1; sels.forEach(function (s) { s.disabled = true; }); P.res = { part: 'Brainstorm - ghép cụm', question: 'Ghép 5 động từ với cụm danh từ', answer: st.firstWrong === 0 ? 'Đúng hết lần đầu' : 'Sai ' + st.firstWrong + ' cụm ở lần đầu', correct: COL.map(function (c) { return c[0] + ' ' + c[1]; }).join('; '), first: st.first, result: L.resText(st) }; $('#fb', el).innerHTML = '<div class="note ok"><b>Chính xác!</b> ' + COL.map(function (c) { return '<i>' + esc(c[0] + ' ' + c[1]) + '</i>'; }).join(', ') + '.</div>'; P.finish(); }
-    else $('#fb', el).innerHTML = '<div class="note err">Còn <b>' + wrong + '</b> cụm chưa đúng (màu đỏ). Em đổi lại rồi bấm Kiểm tra.</div>';
-  });
-  if (st.solved) { host.querySelectorAll('select').forEach(function (s) { s.classList.add('good'); s.disabled = true; }); $('#fb', el).innerHTML = '<div class="note ok"><b>Chính xác!</b></div>'; P.finish(); }
-} });
-
-/* B3: điền email */
-var GAPS = ['tight deadlines', 'enter data', 'assistant', 'summarize', 'verify information', 'confidential information'];
-add(2, { render: function (el, P) {
-  head(el, 'Brainstorm · 3/5', 'Hoàn thành email gửi đồng nghiệp');
-  var st = P.st; if (!st.sel) st.sel = {}; if (!st.bank) st.bank = shuffle(GAPS.concat(['language barriers', 'grammar mistakes']));
-  function sel(i) { return '<select class="gap" data-i="' + i + '" aria-label="Chỗ trống ' + (i + 1) + '"><option value="">(' + (i + 1) + ')</option>' + st.bank.map(function (w) { return '<option' + (st.sel[i] === w ? ' selected' : '') + '>' + esc(w) + '</option>'; }).join('') + '</select>'; }
-  el.insertAdjacentHTML('beforeend', '<p class="sub">Chọn cụm từ phù hợp cho mỗi chỗ trống. Có 2 cụm thừa.</p><div class="bank">' + st.bank.map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') + '</div>' +
-    '<div class="email"><b>Subject:</b> Report update<br>Hi Anna,<br>I am under a lot of pressure this week. We have ' + sel(0) + ' for the monthly report, and I must ' + sel(1) + ' into the system by Friday. My AI ' + sel(2) + ' can ' + sel(3) + ' the long documents, but I always ' + sel(4) + ' before sending anything. I will not share ' + sel(5) + ' with the tool.<br>Thanks,<br>Ben</div><div class="row-actions"><button type="button" class="btn primary" id="chk">Kiểm tra</button></div><div id="fb"></div>');
-  var sels = el.querySelectorAll('select.gap');
-  el.addEventListener('change', function (e) { var s = e.target.closest('select.gap'); if (!s || st.solved) return; st.sel[s.getAttribute('data-i')] = s.value; s.classList.remove('good', 'bad'); });
-  function paintAll() { sels.forEach(function (s, i) { s.classList.add(st.sel[i] === GAPS[i] ? 'good' : 'bad'); }); }
-  $('#chk', el).addEventListener('click', function () {
-    if (st.solved) return; for (var i = 0; i < GAPS.length; i++) if (!st.sel[i]) { L.toast('Em điền đủ 6 chỗ trống nhé'); return; }
-    st.tries = (st.tries || 0) + 1; var wrong = GAPS.filter(function (g, i) { return st.sel[i] !== g; }).length; if (st.tries === 1) st.firstWrong = wrong; paintAll();
-    if (!wrong) { st.solved = true; st.first = st.tries === 1; sels.forEach(function (s) { s.disabled = true; }); P.res = { part: 'Brainstorm - điền email', question: 'Điền 6 chỗ trống trong email', answer: st.firstWrong === 0 ? 'Đúng hết lần đầu' : 'Sai ' + st.firstWrong + ' chỗ ở lần đầu', correct: GAPS.join('; '), first: st.first, result: L.resText(st) }; $('#fb', el).innerHTML = '<div class="note ok"><b>Chính xác!</b> Bấm loa để nghe email hoàn chỉnh. ' + L.spkBtn('Hi Anna, I am under a lot of pressure this week. We have tight deadlines for the monthly report, and I must enter data into the system by Friday. My AI assistant can summarize the long documents, but I always verify information before sending anything. I will not share confidential information with the tool.') + '</div>'; P.finish(); }
-    else $('#fb', el).innerHTML = '<div class="note err">Còn <b>' + wrong + '</b> chỗ chưa đúng (màu đỏ). Em đổi lại rồi bấm Kiểm tra.</div>';
-  });
-  if (st.solved) { paintAll(); sels.forEach(function (s) { s.disabled = true; }); $('#fb', el).innerHTML = '<div class="note ok"><b>Chính xác!</b></div>'; P.finish(); }
-} });
-
-/* B4: tự viết */
-var RX = [[/assistant/i, 'assistant'], [/repetitive task/i, 'repetitive tasks'], [/(enter|entering|entered|enters) data/i, 'enter data'], [/summari[sz]/i, 'summarize'], [/administrative work/i, 'administrative work'], [/decision[- ]making/i, 'decision-making'], [/grammar mistake/i, 'grammar mistakes'], [/language barrier/i, 'language barriers'], [/meeting note/i, 'meeting notes'], [/under (a lot of |great |much )?pressure/i, 'under pressure'], [/tight deadline/i, 'tight deadlines'], [/highlight\w*( \w+)? errors?/i, 'highlight errors'], [/verif(y|ies|ied|ying)( the| this| that)? information/i, 'verify information'], [/personali[sz]ed learning/i, 'personalized learning'], [/depend(s|ed|ing)? on/i, 'depend on'], [/confidential information/i, 'confidential information']];
-add(2, { render: function (el, P) {
-  head(el, 'Brainstorm · 4/5', 'Đến lượt em: AI giúp em thế nào trong công việc?');
-  var st = P.st;
-  el.insertAdjacentHTML('beforeend', '<p class="sub">Viết <b>2–3 câu</b> tiếng Anh về công việc (hoặc việc học) của em. Dùng <b>ít nhất 3 từ/cụm</b> vừa học. Ví dụ: <i>I often work under pressure. AI can summarize long reports, but I always verify information.</i></p><textarea class="field" id="ta" rows="5" placeholder="Viết câu của em ở đây...">' + esc(st.val || '') + '</textarea><div class="row-actions"><button type="button" class="btn primary" id="chk">Kiểm tra</button></div><div id="fb"></div>');
-  function check() {
-    var v = $('#ta', el).value.trim(); st.val = v; var words = v.split(/\s+/).filter(Boolean).length;
-    var found = RX.filter(function (r) { return r[0].test(v); }).map(function (r) { return r[1]; });
-    if (words < 8 || found.length < 3) { $('#fb', el).innerHTML = '<div class="note err">Em viết được <b>' + words + '</b> từ và dùng <b>' + found.length + '</b> từ/cụm mục tiêu' + (found.length ? ' (' + found.map(esc).join(', ') + ')' : '') + '. Cần ít nhất 8 từ và 3 từ/cụm đã học.</div>'; return; }
-    st.solved = true; P.res = { part: 'Brainstorm - tự viết', question: 'Viết 2–3 câu về cách AI giúp em trong công việc', answer: v, correct: '', result: 'Dùng ' + found.length + ' từ mục tiêu: ' + found.join(', ') }; $('#fb', el).innerHTML = '<div class="note ok"><b>Tuyệt vời!</b> Em đã dùng ' + found.length + ' từ/cụm mục tiêu: ' + found.map(esc).join(', ') + '. Cô sẽ đọc bài viết của em.</div><div class="row-actions">' + L.spkBtn(v, 'Nghe lại bài viết') + '<span class="sub" style="margin:0">Nghe lại câu em viết.</span></div>'; P.finish();
-  }
-  $('#chk', el).addEventListener('click', check); if (st.solved) check();
-} });
-
-/* B5: đọc bản tóm tắt + nộp bài */
-var SUM = 'AI is a useful {assistant} at work. First, it saves time because it can do {repetitive tasks}, such as {entering data} and {summarizing} long documents. This reduces {administrative work}, so people have more time for creativity and {decision-making}. Second, it improves communication by correcting {grammar mistakes}, helping people overcome {language barriers}, and turning discussions into clear {meeting notes}. Third, it helps employees who work {under pressure} with {tight deadlines} by {highlighting errors}, but people must still {verify the information}. AI also makes {personalized learning} possible. However, workers should not {depend on} AI completely, and they must never share {confidential information}.';
-var SUMTXT = SUM.replace(/[{}]/g, '');
-add(2, { render: function (el, P) {
-  head(el, 'Brainstorm · 5/5 · Luyện đọc', 'Đọc to bản tóm tắt bài “How AI Can Help People at Work”');
-  var st = P.st;
-  el.insertAdjacentHTML('beforeend', '<p class="sub">Từ có nền vàng là từ vựng em vừa học. Bước 1: nghe bản đọc mẫu. Bước 2: ghi âm đọc to cả đoạn. Bước 3: nộp bài cho cô.</p><div class="summary">' + esc(SUM).replace(/\{([^}]+)\}/g, '<span class="vw">$1</span>') + '</div><div class="row-actions"><button type="button" class="btn" id="mod">▶ Nghe đọc mẫu</button><button type="button" class="btn" id="slow">▶ Nghe chậm</button><button type="button" class="btn quiet" id="stp">■ Dừng</button></div><h3 style="margin:18px 0 6px;font-size:18px">Em đọc to</h3><div id="rec"></div><div class="row-actions"><button type="button" class="btn primary" id="subBtn" disabled>Nộp bài cho cô</button></div><div id="subMsg"></div>');
-  $('#mod', el).addEventListener('click', function () { L.say(SUMTXT); });
-  $('#slow', el).addEventListener('click', function () { var b = $('#rateBtn'); L.say(SUMTXT); });
-  $('#stp', el).addEventListener('click', function () { L.stopSay(); });
-  var btn = $('#subBtn', el);
-  if (!st.R) st.R = L.makeRec(function (R) { btn.disabled = L.submitted; P.finish(); }, 120);
-  st.R.mount($('#rec', el));
-  if (st.R.blob) { btn.disabled = false; P.finish(); }
-  if (L.submitted) { btn.disabled = true; btn.textContent = 'Đã nộp'; }
+/* ================= NỘP BÀI ================= */
+add(3, { render: function (el, P) {
+  head(el, 'Nộp bài', 'Hoàn thành! Gửi bài cho cô');
+  var c = L.collect(), r1 = REC1.st.R, ok1 = r1 && r1.blob, ok2 = TR2.st.solved;
+  el.insertAdjacentHTML('beforeend', '<p class="lead">Em đã trả lời đúng ngay lần đầu <b>' + c.good + '/' + c.total + '</b> câu.</p><div class="note ' + (ok1 ? 'ok' : 'err') + '">Bản ghi âm Paragraph 1: ' + (ok1 ? '✅ đã có' : '❌ chưa có (quay lại trang “Ghi âm” của Paragraph 1)') + '</div><div class="note ' + (ok2 ? 'ok' : 'err') + '">Bản dịch Paragraph 2: ' + (ok2 ? '✅ đã có' : '❌ chưa có (quay lại trang dịch của Paragraph 2)') + '</div><div class="row-actions"><button type="button" class="btn primary" id="subBtn">Nộp bài cho cô</button></div><div id="subMsg"></div>');
+  var btn = $('#subBtn', el); if (L.submitted) { btn.disabled = true; btn.textContent = 'Đã nộp'; }
   btn.addEventListener('click', function () {
-    var c = L.collect();
-    var extra = pages.filter(function (p) { return p.res && p.res.part === 'Brainstorm - tự viết'; })[0];
-    L.submitAll(btn, $('#subMsg', el), [{ R: st.R, label: 'Đọc bản tóm tắt', file: 'read-summary', target: SUMTXT }], 'Đọc to bản tóm tắt + ' + c.total + ' câu có chấm');
+    var recs = ok1 ? [{ R: r1, label: 'Paragraph 1 – đọc to', file: 'paragraph-1', target: P1.title, text: P1.text.join(' ') }] : [];
+    L.submitAll(btn, $('#subMsg', el), recs, (ok1 ? '1 bản ghi âm + ' : '') + (ok2 ? '1 bản dịch + ' : '') + c.total + ' câu có chấm');
   });
+  P.finish();
 } });
 
-L.start({ SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwnf8X3_Xfk9F_8HQtBwSFU_s28sRjxKb0aFaHCA4ybmMJvgaztBAbdvaFzITdbVXBt/exec', LESSON: 'AI in Work Office - Vocabulary 2', title: 'AI in the Office: Vocabulary', kicker: 'Language at Work · Từ vựng', groups: ['Học từ', 'Kiểm tra', 'Brainstorm'], pages: pages });
+L.start({ SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwnf8X3_Xfk9F_8HQtBwSFU_s28sRjxKb0aFaHCA4ybmMJvgaztBAbdvaFzITdbVXBt/exec', LESSON: 'AI in Work Office - Vocabulary 2', title: 'AI in the Office: Vocabulary', kicker: 'Language at Work · Từ vựng', groups: ['Mở đầu', 'Paragraph 1', 'Paragraph 2', 'Nộp bài'], pages: pages });
 })();
 
 </script>

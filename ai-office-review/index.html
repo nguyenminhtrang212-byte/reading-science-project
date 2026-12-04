@@ -143,6 +143,7 @@ select.gap.good{border-color:var(--good);color:var(--good);background:var(--good
 .big-en.sm{font-size:clamp(20px,3.6vw,25px);font-weight:600}
 .final-text{font-size:19px;line-height:1.9;padding:16px 18px;border-radius:14px;background:var(--acc-soft);border:1.5px solid var(--acc)}
 .final-text .part{display:block;margin-bottom:6px}
+.bank span.used{background:var(--good);color:#fff;border-color:var(--good)}
 
 .scene.plain{background:transparent;border:0;border-top:0;padding:0}
 
@@ -198,6 +199,8 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-say]'); if (!b) return;
   L.say(b.getAttribute('data-say')); b.classList.add('heard'); b.dispatchEvent(new CustomEvent('said', { bubbles: true }));
 });
+
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (b && (b.classList.contains('listen') || ['slow', 'slowBtn', 'mod', 'stp', 'mm', 'big'].indexOf(b.id) >= 0)) setTimeout(function () { b.blur(); }, 0); });
 
 /* ---------- multiple choice ---------- */
 function mcqInto(host, st, o) {
