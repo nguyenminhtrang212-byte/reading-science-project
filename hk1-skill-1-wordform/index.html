@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kỹ năng 1: chia dạng từ – nhìn chỗ trống là biết loại từ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fbf6f1; --surface: #ffffff; --ink: #14202e; --muted: #55667a; --line: #d9e1ea;
+  --accent: #b8520d; --accent-ink: #ffffff; --soft: #fbf1e8;
+  --bad: #b8400d; --good: #11713b; --badbg: #fbe9e1; --goodbg: #e2f4e8; --warm: #fff6dc; --warmline: #e8c96a;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1620; --surface: #162130; --ink: #e8eef6; --muted: #9db0c6; --line: #2a3a50;
+    --accent: #f2a35e; --accent-ink: #2a1403; --soft: #3a2412;
+    --bad: #ff9a66; --good: #6fe0a0; --badbg: #3a2418; --goodbg: #14301f; --warm: #33290f; --warmline: #6b5a14; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.65; padding-bottom: 130px; }
+button, select, input { font: inherit; color: inherit; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+header.top { padding: 18px 0 8px; }
+.kicker-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.kicker { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: .02em; }
+.voice { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.voice select { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 10px; min-height: 40px; max-width: 220px; font-size: 14px; }
+h1 { font-family: var(--font-display); font-size: clamp(24px, 5vw, 34px); line-height: 1.15; margin: 6px 0 12px; text-wrap: balance; }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; font-size: 13.5px; display: inline-flex; gap: 6px; align-items: center; min-height: 34px; cursor: pointer; }
+.chip .n { display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: var(--line); font-size: 11.5px; font-weight: 600; }
+.chip.cur { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.chip.cur .n { background: var(--accent); color: var(--accent-ink); }
+.chip.done .n { background: var(--good); color: #fff; }
+.chip.lock { opacity: .55; cursor: not-allowed; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 18px; min-height: 46px; font-weight: 500; cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; margin: 14px 0; }
+.card h2 { font-family: var(--font-display); font-size: 24px; line-height: 1.25; margin: 4px 0 8px; }
+.card h3 { font-size: 18px; margin: 18px 0 6px; color: var(--accent); }
+.muted { color: var(--muted); }
+.badge { display: inline-block; font-size: 12.5px; font-weight: 600; letter-spacing: .03em; padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--accent); border: 1px solid var(--line); }
+.teacher { display: flex; gap: 12px; align-items: flex-start; background: var(--warm); border: 1px solid var(--warmline); border-radius: 16px; padding: 12px 14px; margin: 12px 0; }
+.teacher .av { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+.teacher .tx { font-size: 16.5px; }
+.formula { background: var(--soft); border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; padding: 10px 14px; margin: 10px 0; font-weight: 600; font-size: 18px; }
+.ex { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.ex .t { font-size: 18px; }
+.wl { line-height: 1.9; }
+.wl b { color: var(--accent); }
+.ex b { color: var(--accent); }
+.spk { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font-size: 17px; cursor: pointer; flex: none; }
+.spk.big { width: 58px; height: 58px; font-size: 24px; background: var(--accent); color: var(--accent-ink); }
+table.t { width: 100%; border-collapse: collapse; font-size: 16px; margin: 8px 0; }
+table.t th, table.t td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+table.t th { background: var(--soft); }
+table.m td:nth-child(1) { color: var(--bad); }
+table.m td:nth-child(2) { color: var(--good); font-weight: 600; }
+.opts { display: grid; gap: 10px; margin-top: 14px; }
+.opts.two { grid-template-columns: 1fr 1fr; }
+@media (max-width: 520px) { .opts.two { grid-template-columns: 1fr; } }
+.opt { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 2px solid var(--line); background: var(--surface); border-radius: 14px; padding: 12px 16px; min-height: 54px; text-align: left; cursor: pointer; font-size: 18px; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt.right { border-color: var(--good); background: var(--goodbg); }
+.opt.wrong { border-color: var(--bad); background: var(--badbg); opacity: .8; }
+.opt:disabled { cursor: default; }
+.q { font-size: 20px; line-height: 1.55; margin: 6px 0 4px; }
+.q .sentence { font-size: 20px; }
+.fillrow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+input.ans { flex: 1; min-width: 200px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 50px; font-size: 18px; background: var(--surface); }
+input.ans:disabled { opacity: .8; }
+input.ans.right { border-color: var(--good); background: var(--goodbg); }
+.fb { margin-top: 14px; padding: 12px 16px; border-radius: 12px; font-size: 16.5px; }
+.fb.ok { background: var(--goodbg); border: 1px solid var(--good); }
+.fb.no { background: var(--badbg); border: 1px solid var(--bad); }
+.fb.info { background: var(--soft); border: 1px solid var(--line); }
+.tick { display: flex; gap: 10px; align-items: center; margin-top: 16px; font-size: 16px; cursor: pointer; }
+.tick input { width: 22px; height: 22px; accent-color: var(--accent); }
+input.name { width: 100%; max-width: 380px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 48px; background: var(--surface); }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding: 10px 0 14px; }
+.dock .wrap { display: grid; gap: 8px; }
+.bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+.dockrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dockrow .lbl { font-size: 14px; color: var(--muted); text-align: center; flex: 1; }
+.note { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: var(--soft); border: 1px solid var(--line); }
+.note.ok { background: var(--goodbg); border-color: var(--good); }
+.note.err { background: var(--badbg); border-color: var(--bad); }
+.stage { min-height: 300px; }
+table.res { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 10px; }
+table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker-row">
+      <div class="kicker">Ôn thi HK1 · Kỹ năng làm bài · Link 1/3</div>
+      <label class="voice">Giọng đọc <select id="voiceSel" aria-label="Chọn giọng đọc"></select></label>
+    </div>
+    <h1>Chia dạng từ: nhìn chỗ trống là biết loại từ</h1>
+    <div class="steps" id="steps"></div>
+  </header>
+  <main class="stage" id="stage"></main>
+</div>
+<div class="dock">
+  <div class="wrap">
+    <div class="bar"><i id="barfill" style="width:0"></i></div>
+    <div class="dockrow">
+      <button class="btn" id="back">← Quay lại</button>
+      <div class="lbl" id="lbl"></div>
+      <button class="btn primary" id="next">Tiếp tục →</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnf8X3_Xfk9F_8HQtBwSFU_s28sRjxKb0aFaHCA4ybmMJvgaztBAbdvaFzITdbVXBt/exec";
+  var CFG = {"id": "s1-wordform", "lesson": "HK1 Skill 1 - chia dang tu (word form)", "kicker": "Ôn thi HK1 · Kỹ năng làm bài · Link 1/3", "hello": "Chào em, hôm nay mình học cách chia dạng từ", "intro": "<p>Trong đề học kỳ 1 có <b>10 câu chia dạng từ</b> – nhiều hơn cả phần nghe. Và đây là phần dễ ăn điểm nhất, vì nó có quy tắc rõ ràng chứ không cần may mắn.</p><p>Bài này đi theo một đường thẳng: cô nhắc lại bốn loại từ em đã học ở lớp 6–7, rồi cô dạy em cách <b>nhìn chỗ trống là biết cần loại từ nào</b>, cho em bảng đuôi từ, chỉ ra những lỗi hay gặp, cuối cùng là 10 câu giống hệt đề thi.</p><p>Em cứ đi chậm, sai thì thử lại, cô luôn có lời giải thích cho em.</p>", "steps": ["Mở đầu", "Ôn lại", "Bài mới", "Luyện cùng cô", "Bẫy cần tránh", "Thử thách", "Nộp bài"], "scenes": [{"k": "intro", "step": 0}, {"k": "teach", "step": 1, "title": "Khởi động: cô hỏi em vài câu cũ", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Trước khi vào bài, cô muốn xem em còn nhớ gì về <b>bốn loại từ</b> đã học ở lớp 6 và 7. Em đừng lo nếu quên, cô nhắc lại ngay sau mỗi câu. Những gì em đã biết chính là nền để hôm nay xây thêm.</div></div><p>Sắp tới là 5 câu rất ngắn về danh từ, tính từ, trạng từ và động từ.</p>", "badge": "Ôn lại", "tickText": "Em đã sẵn sàng"}, {"k": "q", "step": 1, "stage": "Ôn lại", "it": {"t": "mc", "p": "Trong câu <i>She is a good <b>student</b>.</i> thì <b>student</b> là loại từ gì?", "o": ["danh từ (noun)", "tính từ (adjective)", "trạng từ (adverb)", "động từ (verb)"], "a": 0, "x": "<b>student</b> là <b>danh từ</b> – nó chỉ một người. Dấu hiệu dễ thấy: nó đứng sau <b>a good</b>, mà sau tính từ thì luôn là danh từ.", "hint": "Thử hỏi: đây là tên của một người, một vật, hay là một hành động?"}, "lead": ""}, {"k": "q", "step": 1, "stage": "Ôn lại", "it": {"t": "mc", "p": "Từ nào sau đây là <b>tính từ</b>?", "o": ["happy", "happily", "happiness", "happen"], "a": 0, "x": "<b>happy</b> là tính từ (vui). <b>happily</b> là trạng từ, <b>happiness</b> là danh từ, <b>happen</b> là động từ. Bốn từ này cùng một gốc nhưng khác loại – đây chính là điều bài hôm nay dạy em.", "hint": "Tính từ dùng để tả, ví dụ: a happy girl."}, "lead": ""}, {"k": "q", "step": 1, "stage": "Ôn lại", "it": {"t": "fill", "p": "beautiful → ____ (đổi thành trạng từ)", "acc": ["beautifully"], "x": "Thêm <b>-ly</b> vào tính từ là ra trạng từ: beautiful → <b>beautifully</b>. Đây là quy tắc em sẽ dùng nhiều nhất trong đề.", "hint": "Trạng từ hay kết thúc bằng -ly."}, "lead": ""}, {"k": "q", "step": 1, "stage": "Ôn lại", "it": {"t": "mc", "p": "He runs very ____ .", "o": ["quick", "quickly", "quickness", "quicken"], "a": 1, "x": "<b>runs</b> là động từ, muốn tả <b>cách</b> chạy thì phải dùng <b>trạng từ</b>: <b>quickly</b>. Em nhớ: tả động từ thì dùng trạng từ, tả danh từ thì dùng tính từ.", "hint": "Chỗ trống tả cho động từ runs, nên cần trạng từ."}, "lead": ""}, {"k": "q", "step": 1, "stage": "Ôn lại", "it": {"t": "mc", "p": "Chỗ trống trong câu <i>There is a lot of ____ in this city.</i> cần loại từ gì?", "o": ["danh từ", "tính từ", "trạng từ", "động từ"], "a": 0, "x": "Sau <b>a lot of</b> luôn là <b>danh từ</b> (noise, traffic, pollution...). Đây là một trong những dấu hiệu em sẽ học ngay sau đây.", "hint": "Sau a lot of, some, many, much là gì nhỉ?"}, "lead": ""}, {"k": "teach", "step": 2, "title": "Cô giảng (1): nhìn chỗ trống là biết cần loại từ nào", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Em nghe cô nói điều quan trọng nhất của cả bài này: đề thi <b>không</b> hỏi em có biết từ đó hay không. Đề đã cho em từ gốc trong ngoặc rồi. Đề chỉ hỏi: <b>chỗ trống này cần loại từ gì</b>. Nên việc đầu tiên không phải là nghĩ ra đuôi, mà là <b>nhìn hai từ hai bên chỗ trống</b>.</div></div><h3>Bốn loại từ và chỗ đứng của chúng</h3><table class=\"t m\"><tr><th>Cần loại từ</th><th>Khi chỗ trống đứng ở đâu</th><th>Ví dụ</th></tr><tr><td><b>Danh từ</b><br>(noun)</td><td>sau <b>a / an / the / my / this</b><br>sau <b>một tính từ</b><br>sau <b>a lot of, many, much, some</b><br>sau <b>giới từ</b> (of, in, for, with)<br>làm chủ ngữ đầu câu</td><td>a <u>teacher</u><br>good <u>health</u><br>a lot of <u>pollution</u><br>the beauty <u>of</u> nature<br><u>Traffic</u> is heavy.</td></tr><tr><td><b>Tính từ</b><br>(adjective)</td><td><b>trước</b> một danh từ<br>sau <b>be, seem, become, feel, look</b><br>sau <b>very, so, too, quite</b></td><td>a <u>beautiful</u> beach<br>It is <u>dangerous</u>.<br>very <u>useful</u></td></tr><tr><td><b>Trạng từ</b><br>(adverb)</td><td>sau <b>một động từ thường</b><br><b>trước</b> một tính từ<br>đầu câu, có dấu phẩy</td><td>He works <u>hard</u>.<br>She speaks <u>clearly</u>.<br><u>Luckily</u>, we won.</td></tr><tr><td><b>Động từ</b><br>(verb)</td><td>ngay sau chủ ngữ<br>sau <b>to</b><br>sau <b>can, will, should</b></td><td>People <u>pollute</u> the air.<br>to <u>protect</u><br>should <u>widen</u></td></tr></table><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Cô muốn em để ý một chi tiết nhỏ mà ăn rất nhiều điểm: nếu chỗ trống cần danh từ, em phải nghĩ thêm <b>một hay nhiều</b>. Thấy <b>a lot of</b>, <b>many</b>, <b>two</b> hay <b>some</b> đứng trước thì danh từ đếm được phải <b>thêm -s</b>. Rất nhiều bạn viết đúng đuôi nhưng mất điểm chỉ vì quên chữ s này.</div></div>", "badge": "", "tickText": "Em đã đọc và hiểu"}, {"k": "teach", "step": 2, "title": "Cô giảng (2): bảng đuôi từ em cần nhớ", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Bây giờ em đã biết <b>cần loại từ gì</b>, việc còn lại là lắp đuôi cho đúng. Em đừng học thuộc lòng cả bảng một lúc. Em đọc qua, rồi lát nữa làm bài, sai chỗ nào thì quay lại nhìn chỗ đó. Nhớ bằng cách dùng thì nhớ lâu hơn nhiều.</div></div><h3>Đuôi làm thành DANH TỪ</h3><table class=\"t\"><tr><th>Đuôi</th><th>Ví dụ</th></tr><tr><td>-tion / -sion</td><td>pollute → pollu<b>tion</b> · decide → deci<b>sion</b> · celebrate → celebra<b>tion</b></td></tr><tr><td>-ment</td><td>develop → develop<b>ment</b> · enjoy → enjoy<b>ment</b> · equip → equip<b>ment</b></td></tr><tr><td>-ness</td><td>happy → happi<b>ness</b> · kind → kind<b>ness</b> · dark → dark<b>ness</b></td></tr><tr><td>-ity</td><td>active → activ<b>ity</b> · able → ab<b>ility</b> · popular → popular<b>ity</b></td></tr><tr><td>-ance / -ence</td><td>important → import<b>ance</b> · differ → differ<b>ence</b> · confident → confid<b>ence</b></td></tr><tr><td>-er / -or / -ist / -ian</td><td>teach → teach<b>er</b> · farm → farm<b>er</b> · act → act<b>or</b> · art → art<b>ist</b> · music → music<b>ian</b></td></tr><tr><td>-ship / -hood</td><td>friend → friend<b>ship</b> · child → child<b>hood</b> · neighbour → neighbour<b>hood</b></td></tr><tr><td>-th / -y</td><td>grow → grow<b>th</b> · warm → warm<b>th</b> · difficult → difficult<b>y</b> · discover → discover<b>y</b></td></tr></table><h3>Đuôi làm thành TÍNH TỪ</h3><table class=\"t\"><tr><th>Đuôi</th><th>Ví dụ</th></tr><tr><td>-ful (có) / -less (không có)</td><td>care → care<b>ful</b> / care<b>less</b> · use → use<b>ful</b> / use<b>less</b> · harm → harm<b>ful</b></td></tr><tr><td>-ous</td><td>danger → danger<b>ous</b> · fame → fam<b>ous</b> · delicious, various</td></tr><tr><td>-able / -ible</td><td>comfort → comfort<b>able</b> · enjoy → enjoy<b>able</b> · terr<b>ible</b>, poss<b>ible</b></td></tr><tr><td>-al / -ic</td><td>tradition → tradition<b>al</b> · nation → nation<b>al</b> · history → histor<b>ic</b> · economy → econom<b>ic</b></td></tr><tr><td>-ive / -y</td><td>act → act<b>ive</b> · attract → attract<b>ive</b> · health → health<b>y</b> · noise → nois<b>y</b> · peace → peace<b>ful</b></td></tr><tr><td>-ed / -ing</td><td>bore → bor<b>ed</b> (người cảm thấy) / bor<b>ing</b> (vật gây ra) · interested / interesting</td></tr></table><h3>Đuôi làm thành TRẠNG TỪ và ĐỘNG TỪ</h3><table class=\"t\"><tr><th>Đuôi</th><th>Ví dụ và lưu ý</th></tr><tr><td>-ly (trạng từ)</td><td>quick → quick<b>ly</b> · careful → careful<b>ly</b> (hai chữ l!) · happy → happi<b>ly</b> (y đổi thành i) · terrible → terrib<b>ly</b> (bỏ e)</td></tr><tr><td>-ise / -ize / -en / -ify (động từ)</td><td>modern → modern<b>ise</b> · wide → wid<b>en</b> · beauty → beaut<b>ify</b> · simple → simpl<b>ify</b></td></tr></table><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Ba trường hợp trạng từ không theo quy tắc, đề rất hay bẫy: <b>good → well</b>, <b>hard → hard</b> (không phải hardly!), <b>fast → fast</b>. Riêng <b>hardly</b> nghĩa là <i>hầu như không</i>, hoàn toàn khác <b>hard</b> là <i>chăm chỉ, vất vả</i>.</div></div>", "badge": "", "tickText": "Em đã đọc và hiểu"}, {"k": "teach", "step": 2, "title": "Cô giảng (3): ba bước làm một câu, và đuôi phủ định", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Cô cho em một thói quen làm bài. Lúc đầu em làm theo ba bước này sẽ thấy chậm, nhưng làm chừng hai mươi câu là em tự động làm được trong đầu.</div></div><div class=\"formula\">Bước 1: đọc cả câu, hiểu nghĩa<br>Bước 2: nhìn từ đứng <b>trước</b> và <b>sau</b> chỗ trống → suy ra loại từ<br>Bước 3: lắp đuôi, rồi kiểm tra <b>số nhiều</b> và <b>nghĩa phủ định</b></div><h3>Cô làm mẫu một câu</h3><div class=\"ex\"><span class=\"t\">Ha Long Bay is one of the most ____ (<b>beauty</b>) places in Viet Nam.</span></div><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Bước 1: câu này nói vịnh Hạ Long là một trong những nơi đẹp nhất. Bước 2: sau chỗ trống là <b>places</b> – một danh từ. Đứng trước danh từ thì phải là <b>tính từ</b>. Bước 3: tính từ của beauty là <b>beautiful</b>. Không cần phủ định, không cần thêm s vì tính từ không bao giờ thêm s. Vậy đáp án là <b>beautiful</b>.</div></div><h3>Đuôi phủ định: un-, im-, in-, dis-</h3><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Có những câu đề cho em từ gốc nghĩa <b>khẳng định</b> nhưng câu lại cần nghĩa <b>ngược lại</b>. Lúc đó em phải thêm tiền tố ở <b>đầu</b> từ. Em cứ đọc lại nghĩa cả câu là biết ngay.</div></div><table class=\"t\"><tr><th>Tiền tố</th><th>Ví dụ</th></tr><tr><td>un-</td><td>happy → <b>un</b>happy · comfortable → <b>un</b>comfortable · friendly → <b>un</b>friendly · healthy → <b>un</b>healthy</td></tr><tr><td>im- (trước m, p)</td><td>possible → <b>im</b>possible · polite → <b>im</b>polite · patient → <b>im</b>patient</td></tr><tr><td>in- / ir-</td><td>correct → <b>in</b>correct · convenient → <b>in</b>convenient · regular → <b>ir</b>regular</td></tr><tr><td>dis-</td><td>like → <b>dis</b>like · agree → <b>dis</b>agree · advantage → <b>dis</b>advantage</td></tr></table><div class=\"ex\"><span class=\"t\">Living far from school is very <b>inconvenient</b>.</span> <button class=\"spk\" data-say=\"Living far from school is very inconvenient.\" aria-label=\"Nghe\">🔊</button></div><div class=\"ex\"><span class=\"t\">It is <b>impossible</b> to finish this work in one day.</span> <button class=\"spk\" data-say=\"It is impossible to finish this work in one day.\" aria-label=\"Nghe\">🔊</button></div>", "badge": "", "tickText": "Em đã đọc và hiểu"}, {"k": "teach", "step": 2, "title": "Cô cho em bảng từ hay ra trong đề HK1", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Đây là những từ cô thấy lặp lại nhiều nhất trong các đề học kỳ 1 của lớp 8, xếp theo sáu chủ đề của sách. Em không cần nhớ hết hôm nay. Em chụp lại bảng này, mỗi ngày đọc một nhóm, trước khi thi đọc lại cả bảng một lượt.</div></div><h3>Leisure time</h3><p class=\"wl\"><b>Danh từ:</b> enjoyment, relaxation, activity, interest<br><b>Tính từ:</b> enjoyable, relaxing, boring, interested<br><b>Trạng từ:</b> happily, usually</p><h3>Life in the countryside</h3><p class=\"wl\"><b>Danh từ:</b> peace, nature, harvest, farmer, growth<br><b>Tính từ:</b> peaceful, natural, fresh, hard-working<br><b>Trạng từ:</b> peacefully, slowly</p><h3>Teenagers</h3><p class=\"wl\"><b>Danh từ:</b> confidence, communication, decision, pressure<br><b>Tính từ:</b> confident, independent, sociable, stressful<br><b>Trạng từ:</b> confidently, independently</p><h3>Ethnic groups</h3><p class=\"wl\"><b>Danh từ:</b> tradition, culture, costume, minority, custom<br><b>Tính từ:</b> traditional, cultural, colourful, unique<br><b>Trạng từ:</b> traditionally, culturally</p><h3>Customs and traditions</h3><p class=\"wl\"><b>Danh từ:</b> celebration, preparation, belief, luck<br><b>Tính từ:</b> lucky, meaningful, important, special<br><b>Trạng từ:</b> luckily, carefully</p><h3>Different lifestyles</h3><p class=\"wl\"><b>Danh từ:</b> convenience, pollution, difference, comfort<br><b>Tính từ:</b> convenient, polluted, different, comfortable, nomadic<br><b>Trạng từ:</b> conveniently, differently</p><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Em để ý ba cặp dễ lẫn nhất trong bảng này nhé: <b>confident</b> (tính từ) – <b>confidence</b> (danh từ), <b>different</b> (tính từ) – <b>difference</b> (danh từ), <b>convenient</b> (tính từ) – <b>convenience</b> (danh từ). Quy luật chung: đuôi <b>-ent</b> là tính từ, đuôi <b>-ence</b> là danh từ.</div></div>", "badge": "", "tickText": "Em đã đọc và hiểu"}, {"k": "q", "step": 3, "stage": "Luyện cùng cô", "it": {"t": "fill", "p": "Ha Long Bay is one of the most ____ (beauty) places in Viet Nam.", "acc": ["beautiful"], "x": "Sau chỗ trống là danh từ <b>places</b>, nên cần <b>tính từ</b>: <b>beautiful</b>.", "hint": "Đứng trước một danh từ thì phải là tính từ."}, "lead": ""}, {"k": "q", "step": 3, "stage": "Luyện cùng cô", "it": {"t": "mc", "p": "Tet is a very ____ festival in Viet Nam. (tradition)", "o": ["tradition", "traditional", "traditionally", "traditionalise"], "a": 1, "x": "Sau <b>very</b> và trước danh từ <b>festival</b> thì cần <b>tính từ</b>: <b>traditional</b> (đuôi -al).", "hint": "Nhìn hai bên: very ____ festival."}, "lead": ""}, {"k": "q", "step": 3, "stage": "Luyện cùng cô", "it": {"t": "fill", "p": "My brother speaks English very ____ (fluent).", "acc": ["fluently"], "x": "Chỗ trống tả cho động từ <b>speaks</b>, nên cần <b>trạng từ</b>: <b>fluently</b>.", "hint": "Tả cho động từ thì dùng trạng từ, thêm -ly."}, "lead": ""}, {"k": "q", "step": 3, "stage": "Luyện cùng cô", "it": {"t": "fill", "p": "There is a lot of air ____ (pollute) in big cities.", "acc": ["pollution"], "x": "Sau <b>a lot of</b> là <b>danh từ</b>. Động từ pollute đổi thành danh từ <b>pollution</b> (đuôi -tion).", "hint": "Sau a lot of thì cần danh từ."}, "lead": ""}, {"k": "q", "step": 3, "stage": "Luyện cùng cô", "it": {"t": "mc", "p": "She wants to be a famous ____ one day. (art)", "o": ["art", "artistic", "artist", "artistically"], "a": 2, "x": "Sau <b>a famous</b> (mạo từ + tính từ) thì cần <b>danh từ chỉ người</b>: <b>artist</b> (đuôi -ist).", "hint": "Câu nói về một người, nên cần danh từ chỉ người."}, "lead": ""}, {"k": "q", "step": 3, "stage": "Luyện cùng cô", "it": {"t": "fill", "p": "The ____ (friend) between Mai and Lan is very strong.", "acc": ["friendship"], "x": "Sau <b>The</b> và trước <b>between</b> thì cần <b>danh từ</b>. Friend là người, còn <b>friendship</b> là <i>tình bạn</i> – đúng nghĩa câu này.", "hint": "Đuôi -ship tạo danh từ chỉ mối quan hệ."}, "lead": ""}, {"k": "teach", "step": 4, "title": "Cô chỉ ra bảy lỗi các em hay mắc", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Cô chấm bài nhiều năm rồi, và bảy lỗi dưới đây gần như lớp nào cũng có. Em đọc chậm cột bên phải, vì đó là lý do. Hiểu lý do thì em không mắc lại nữa.</div></div><table class=\"t m\"><tr><th>Em hay viết (sai)</th><th>Cách đúng</th><th>Vì sao</th></tr><tr><td>She sings very <u>beautiful</u>.</td><td>She sings very <u>beautifully</u>.</td><td>Tả cho động từ <b>sings</b> thì phải là trạng từ.</td></tr><tr><td>He is a <u>care</u> driver.</td><td>He is a <u>careful</u> driver.</td><td>Trước danh từ driver phải là tính từ.</td></tr><tr><td><u>carefuly</u></td><td><u>carefully</u></td><td>careful + ly, nên có <b>hai chữ l</b>.</td></tr><tr><td><u>happyly</u></td><td><u>happily</u></td><td>Tính từ kết thúc bằng y thì đổi <b>y thành i</b> rồi mới thêm -ly.</td></tr><tr><td>a lot of <u>pollute</u></td><td>a lot of <u>pollution</u></td><td>Sau a lot of phải là danh từ, không phải động từ.</td></tr><tr><td>There are many <u>difference</u>.</td><td>There are many <u>differences</u>.</td><td>Đúng đuôi rồi nhưng <b>quên chữ s</b> sau many.</td></tr><tr><td>He works very <u>hardly</u>.</td><td>He works very <u>hard</u>.</td><td><b>hardly</b> nghĩa là hầu như không – ngược hẳn nghĩa câu.</td></tr></table><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Bây giờ cô thử em: ba câu sau mỗi câu có đúng một chỗ sai. Em bấm vào chỗ sai đó nhé.</div></div>", "badge": "", "tickText": "Em đã đọc kỹ bảy lỗi"}, {"k": "q", "step": 4, "stage": "Bẫy cần tránh", "it": {"t": "mc", "p": "<span class=\"sentence\">My sister always does her homework very careful.</span>", "o": ["My sister", "always does", "her homework", "very careful"], "a": 3, "x": "Sai ở <b>very careful</b>. Chỗ này tả cho động từ <b>does</b> nên phải là trạng từ: <b>very carefully</b>.", "hint": "Chỗ trống đang tả cho động từ hay cho danh từ?", "tag": "Tìm lỗi sai"}, "lead": ""}, {"k": "q", "step": 4, "stage": "Bẫy cần tránh", "it": {"t": "mc", "p": "<span class=\"sentence\">Air pollute is a serious problem in big cities.</span>", "o": ["Air pollute", "is", "a serious", "problem"], "a": 0, "x": "Sai ở <b>Air pollute</b>. Đây là chủ ngữ của câu nên phải là danh từ: <b>Air pollution</b>.", "hint": "Chủ ngữ của câu phải là loại từ gì?", "tag": "Tìm lỗi sai"}, "lead": ""}, {"k": "q", "step": 4, "stage": "Bẫy cần tránh", "it": {"t": "mc", "p": "<span class=\"sentence\">There are many difference between city life and country life.</span>", "o": ["There are", "many difference", "between", "country life"], "a": 1, "x": "Sai ở <b>many difference</b>. Sau <b>many</b> thì danh từ đếm được phải thêm s: <b>many differences</b>.", "hint": "Đuôi đã đúng chưa? Còn thiếu gì nữa không?", "tag": "Tìm lỗi sai"}, "lead": ""}, {"k": "q", "step": 5, "stage": "Thử thách", "it": {"t": "fill", "p": "Nha Trang is famous for its ____ (beauty) beaches.", "acc": ["beautiful"], "x": "Trước danh từ <b>beaches</b> nên cần tính từ: <b>beautiful</b>.", "hint": "", "tag": "Chia dạng từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "Thử thách", "it": {"t": "fill", "p": "Air pollution is very ____ (harm) to our health.", "acc": ["harmful"], "x": "Sau <b>is very</b> thì cần tính từ: <b>harmful</b> (đuôi -ful nghĩa là <i>có hại</i>).", "hint": "", "tag": "Chia dạng từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "Thử thách", "it": {"t": "fill", "p": "The ethnic groups in Viet Nam have many ____ (tradition) customs.", "acc": ["traditional"], "x": "Trước danh từ <b>customs</b> nên cần tính từ: <b>traditional</b>.", "hint": "", "tag": "Chia dạng từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "Thử thách", "it": {"t": "fill", "p": "My uncle is one of the best ____ (farm) in the village.", "acc": ["farmers"], "x": "Cần danh từ chỉ người: farmer. Nhưng <b>one of the best</b> đi với số nhiều, nên phải là <b>farmers</b>.", "hint": "Đuôi chỉ người là gì, và sau one of the best thì số ít hay số nhiều?", "tag": "Chia dạng từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "Thử thách", "it": {"t": "fill", "p": "Living in the countryside is more ____ (peace) than living in the city.", "acc": ["peaceful"], "x": "Sau <b>is more</b> trong câu so sánh thì cần tính từ: <b>peaceful</b>.", "hint": "", "tag": "Chia dạng từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "Thử thách", "it": {"t": "fill", "p": "She waited for the bus ____ (patient) for half an hour.", "acc": ["patiently"], "x": "Tả cho động từ <b>waited</b> nên cần trạng từ: <b>patiently</b>.", "hint": "", "tag": "Chia dạng từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "Thử thách", "it": {"t": "fill", "p": "There are a lot of ____ (differ) between the two lifestyles.", "acc": ["differences"], "x": "Sau <b>a lot of</b> cần danh từ, và danh từ đếm được phải thêm s: <b>differences</b>.", "hint": "Danh từ của differ là difference. Còn thiếu gì nữa?", "tag": "Chia dạng từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "Thử thách", "it": {"t": "fill", "p": "Many teenagers lack ____ (confident) when they speak English.", "acc": ["confidence"], "x": "Sau động từ <b>lack</b> cần danh từ: <b>confidence</b>. Đuôi -ent là tính từ, đuôi -ence là danh từ.", "hint": "", "tag": "Chia dạng từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "Thử thách", "it": {"t": "fill", "p": "It is ____ (possible) to swim across this river – it is too wide.", "acc": ["impossible"], "x": "Nghĩa cả câu là <i>không thể</i>, nên phải thêm tiền tố phủ định: <b>impossible</b> (im- vì từ bắt đầu bằng p).", "hint": "Đọc lại nửa sau của câu: it is too wide. Nghĩa là có thể hay không thể?", "tag": "Chia dạng từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "Thử thách", "it": {"t": "fill", "p": "Nomadic life is quite ____ (comfort) because people move all the time.", "acc": ["uncomfortable"], "x": "Nghĩa cả câu là <i>không thoải mái</i>, nên dùng <b>uncomfortable</b>. Lưu ý thứ tự: un + comfort + able.", "hint": "Vì sao người ta phải di chuyển suốt? Nghĩa câu là thoải mái hay không thoải mái?", "tag": "Chia dạng từ"}, "lead": ""}, {"k": "end", "step": 6}]};
+  var LESSON = CFG.lesson, KEY = "gram-" + CFG.id;
+  var $ = function (s) { return document.querySelector(s); };
+  function strip(h) { var d = document.createElement("div"); d.innerHTML = h; return d.textContent; }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function norm(s) { return String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9'\s-]/g, " ").replace(/\s+/g, " ").trim(); }
+
+  var S = { i: 0, name: "", tick: {}, res: {}, submitted: false };
+  try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv && typeof sv === "object") { S.name = sv.name || ""; S.tick = sv.tick || {}; S.res = sv.res || {}; S.submitted = !!sv.submitted; S.i = sv.i || 0; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  /* speech */
+  var synth = window.speechSynthesis || null, voices = [], voiceName = "";
+  function loadVoices() {
+    if (!synth) return;
+    voices = synth.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+    var sel = $("#voiceSel"); sel.innerHTML = "";
+    if (!voices.length) { sel.innerHTML = "<option>Máy chưa có giọng đọc</option>"; return; }
+    voices.sort(function (a, b) { return (/en-GB/i.test(b.lang) ? 1 : 0) - (/en-GB/i.test(a.lang) ? 1 : 0); });
+    voices.forEach(function (v) { var o = document.createElement("option"); o.value = v.name; o.textContent = v.name + " (" + v.lang + ")"; sel.appendChild(o); });
+    if (!voiceName) voiceName = voices[0].name;
+    sel.value = voiceName;
+  }
+  if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+  $("#voiceSel").addEventListener("change", function (e) { voiceName = e.target.value; });
+  function say(t) {
+    if (!synth) { alert("Trình duyệt này chưa hỗ trợ đọc mẫu. Em thử mở bằng Chrome hoặc Safari."); return; }
+    synth.cancel();
+    var u = new SpeechSynthesisUtterance(t); u.lang = "en-GB"; u.rate = 0.9;
+    var v = voices.filter(function (x) { return x.name === voiceName; })[0]; if (v) { u.voice = v; u.lang = v.lang; }
+    synth.speak(u);
+  }
+  function bindSay(root) { Array.prototype.forEach.call(root.querySelectorAll("[data-say]"), function (b) { b.onclick = function (ev) { ev.stopPropagation(); say(b.getAttribute("data-say")); }; }); }
+
+  /* scenes */
+  var SC = CFG.scenes.map(function (s, n) { s.id = "s" + n; return s; });
+  var NQ = SC.filter(function (s) { return s.k === "q"; }).length;
+  var qn = 0; SC.forEach(function (s) { if (s.k === "q") s.n = ++qn; });
+  if (S.i >= SC.length || S.i < 0) S.i = 0;
+
+  function solved(id) { var r = S.res[id]; return !!(r && r.done); }
+  function sceneOk(s) {
+    if (s.k === "intro") return S.name.trim().length >= 2;
+    if (s.k === "teach") return !!S.tick[s.id];
+    if (s.k === "q") return solved(s.id);
+    return false;
+  }
+  function maxOpen() { var m = 0; for (var j = 0; j < SC.length; j++) { m = j; if (!sceneOk(SC[j])) break; } return m; }
+  function stepReach(st) { for (var j = 0; j < SC.length; j++) if (SC[j].step === st) return j <= maxOpen(); return false; }
+  function renderSteps() {
+    var cur = SC[S.i].step, h = "";
+    CFG.steps.forEach(function (nm, st) {
+      var cls = "chip" + (st === cur ? " cur" : "") + (st < cur ? " done" : "") + (stepReach(st) ? "" : " lock");
+      h += '<button class="' + cls + '" data-st="' + st + '"><span class="n">' + (st < cur ? "✓" : st + 1) + "</span>" + nm + "</button>";
+    });
+    $("#steps").innerHTML = h;
+    Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (b) {
+      b.onclick = function () {
+        var st = +b.getAttribute("data-st"); if (!stepReach(st)) return;
+        for (var j = 0; j < SC.length; j++) if (SC[j].step === st) { S.i = j; break; }
+        save(); render();
+      };
+    });
+  }
+
+  function sceneIntro() {
+    return '<div class="card"><span class="badge">' + CFG.kicker + '</span><h2>' + CFG.hello + '</h2>' + CFG.intro +
+      '<label for="nm"><b>Em tên là gì?</b></label><br><input class="name" id="nm" autocomplete="name" placeholder="Họ và tên" value="' + esc(S.name) + '"></div>';
+  }
+  function sceneTeach(s) {
+    return '<div class="card">' + (s.badge ? '<span class="badge">' + s.badge + "</span>" : "") + "<h2>" + s.title + "</h2>" + s.html +
+      '<label class="tick"><input type="checkbox" id="tk"' + (S.tick[s.id] ? " checked" : "") + "> " + (s.tickText || "Em đã đọc và hiểu") + "</label></div>";
+  }
+  function qScene(s) {
+    var it = s.it, r = S.res[s.id] || { tries: 0, wrong: [] }, done = !!r.done, h = "";
+    var tags = { mc: "Chọn đáp án", fill: "Điền từ", err: "Tìm lỗi sai", rw: "Viết lại câu" };
+    h += '<div class="card"><div class="muted">Câu ' + s.n + "/" + NQ + " · <b>" + s.stage + "</b> · " + (it.tag || tags[it.t]) + "</div>";
+    if (s.lead) h += '<div class="teacher"><div class="av">Cô</div><div class="tx">' + s.lead + "</div></div>";
+    h += '<div class="q">' + it.p + (it.say ? ' <button class="spk" data-say="' + esc(it.say) + '" aria-label="Nghe">🔊</button>' : "") + "</div>";
+    if (it.t === "mc") {
+      h += '<div class="opts' + (it.o.length === 2 ? " two" : "") + '">';
+      it.o.forEach(function (o, j) {
+        var c = "opt"; if (r.wrong && r.wrong.indexOf(j) > -1) c += " wrong"; if (done && j === it.a) c += " right";
+        var dis = done || (r.wrong && r.wrong.indexOf(j) > -1);
+        h += '<button class="' + c + '" data-o="' + j + '"' + (dis ? " disabled" : "") + "><span>" + o + "</span></button>";
+      });
+      h += "</div>";
+    } else {
+      var val = done ? (r.shown ? "" : r.ans) : "";
+      h += '<div class="fillrow"><input class="ans' + (done && !r.shown ? " right" : "") + '" id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ đáp án của em" value="' + esc(val) + '"' + (done ? " disabled" : "") + '><button class="btn primary" id="chk"' + (done ? " disabled" : "") + ">Kiểm tra</button></div>";
+    }
+    if (done) h += '<div class="fb ' + (r.shown ? "info" : "ok") + '">' + (r.shown ? "<b>Đáp án:</b> " + (it.t === "mc" ? "" : "<b>" + it.acc[0] + "</b>. ") : "<b>Đúng rồi!</b> ") + it.x + "</div>";
+    else if (r.tries > 0) h += '<div class="fb no"><b>Chưa đúng rồi, em thử lại nhé.</b> ' + (it.hint || "Đọc kỹ lại đề và nhớ phần cô vừa giảng.") + "</div>";
+    return h + "</div>";
+  }
+  function maxTries(it) { return it.t === "mc" ? 2 : 3; }
+  function answerMC(s, val) {
+    var it = s.it, r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
+    if (r.done) return;
+    var ok = (val === it.a); r.tries++; if (r.first === null) r.first = ok;
+    r.ans = strip(it.o[val]);
+    if (ok) r.done = true; else { r.wrong.push(val); if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; } }
+    save(); render();
+  }
+  function answerFill(s, text) {
+    var it = s.it, r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
+    if (r.done || !text.trim()) return;
+    var ok = it.acc.some(function (a) { return norm(a) === norm(text); });
+    r.tries++; if (r.first === null) r.first = ok; r.ans = text.trim();
+    if (ok) r.done = true; else { r.wrong.push(text); if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; } }
+    save(); render();
+    if (!r.done) { var a = $("#ans"); if (a) a.focus(); }
+  }
+  function stageStats() {
+    var by = {}, order = [];
+    SC.forEach(function (s) { if (s.k !== "q") return; if (!by[s.stage]) { by[s.stage] = { ok: 0, total: 0 }; order.push(s.stage); } by[s.stage].total++; var r = S.res[s.id]; if (r && r.first && !r.shown) by[s.stage].ok++; });
+    return { by: by, order: order };
+  }
+  function scoreInfo() { var st = stageStats(), ok = 0, t = 0; st.order.forEach(function (k) { ok += st.by[k].ok; t += st.by[k].total; }); return { ok: ok, total: t }; }
+  function sceneEnd() {
+    var st = stageStats(), sc = scoreInfo(), h = '<div class="card"><h2>Em đã đi hết bài học rồi!</h2>';
+    h += "<p>Em làm đúng ngay lần đầu <b>" + sc.ok + "/" + sc.total + "</b> câu.</p><table class=\"res\"><tr><th>Phần</th><th>Đúng lần đầu</th></tr>";
+    st.order.forEach(function (k) { h += "<tr><td>" + k + "</td><td>" + st.by[k].ok + "/" + st.by[k].total + "</td></tr>"; });
+    h += "</table>";
+    var pct = sc.total ? sc.ok / sc.total : 0;
+    h += '<div class="teacher"><div class="av">Cô</div><div class="tx">' + (pct >= 0.85 ? "Em làm rất tốt! Kiến thức của em đã vững. Cô tự hào về em." : pct >= 0.6 ? "Em đã nắm được phần lớn rồi. Em xem lại những câu bên dưới, hôm sau làm lại một lần nữa là chắc hẳn nhé." : "Không sao đâu em, sai là cách học nhanh nhất. Em đọc lại phần Bài mới và Bẫy cần tránh, rồi làm lại, cô tin em sẽ tiến bộ.") + "</div></div>";
+    var miss = SC.filter(function (s) { if (s.k !== "q") return false; var r = S.res[s.id]; return !(r && r.first); });
+    if (miss.length) { h += "<b>Những câu cần ôn lại:</b><table class=\"res\">"; miss.forEach(function (s) { h += "<tr><td>Câu " + s.n + "</td><td>" + strip(s.it.p).slice(0, 90) + "<br>" + s.it.x + "</td></tr>"; }); h += "</table>"; }
+    h += '<div style="margin-top:16px"><button class="btn primary" id="subBtn"' + (S.submitted ? " disabled" : "") + ">" + (S.submitted ? "Đã nộp" : "Nộp bài cho cô") + '</button></div><div id="subMsg">' + (S.submitted ? '<div class="note ok">Đã nộp bài cho cô. Em có thể đóng trang này.</div>' : "") + "</div></div>";
+    return h;
+  }
+
+  function render() {
+    var s = SC[S.i], st = $("#stage");
+    st.innerHTML = s.k === "intro" ? sceneIntro() : s.k === "teach" ? sceneTeach(s) : s.k === "q" ? qScene(s) : sceneEnd();
+    bindSay(st);
+    if (s.k === "intro") $("#nm").oninput = function (e) { S.name = e.target.value; save(); upd(); };
+    if (s.k === "teach") $("#tk").onchange = function (e) { S.tick[s.id] = e.target.checked; save(); upd(); };
+    if (s.k === "q") {
+      if (s.it.t === "mc") Array.prototype.forEach.call(st.querySelectorAll("[data-o]"), function (b) { b.onclick = function () { answerMC(s, +b.getAttribute("data-o")); }; });
+      else { var a = $("#ans"), c = $("#chk"); c.onclick = function () { answerFill(s, a.value); }; a.onkeydown = function (e) { if (e.key === "Enter") answerFill(s, a.value); }; }
+    }
+    if (s.k === "end") { var b = $("#subBtn"); if (b) b.onclick = submitAll; }
+    renderSteps(); upd(); window.scrollTo(0, 0);
+  }
+  function upd() {
+    var s = SC[S.i];
+    $("#barfill").style.width = Math.round((S.i / (SC.length - 1)) * 100) + "%";
+    $("#lbl").textContent = (S.i + 1) + " / " + SC.length;
+    $("#back").disabled = S.i === 0;
+    var nx = $("#next"); nx.style.visibility = s.k === "end" ? "hidden" : "visible"; nx.disabled = !sceneOk(s);
+    renderSteps();
+  }
+  $("#back").onclick = function () { if (S.i > 0) { S.i--; save(); render(); } };
+  $("#next").onclick = function () { if (sceneOk(SC[S.i]) && S.i < SC.length - 1) { S.i++; save(); render(); } };
+
+  async function post(obj) {
+    var body = JSON.stringify(obj), headers = { "Content-Type": "text/plain;charset=utf-8" };
+    try { var r = await fetch(SCRIPT_URL, { method: "POST", headers: headers, body: body, redirect: "follow" }); var j = await r.json(); return j && j.ok === true; }
+    catch (e) { try { await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: headers, body: body }); return true; } catch (e2) { return false; } }
+  }
+  async function submitAll() {
+    var btn = $("#subBtn"), msg = $("#subMsg"); if (S.submitted) return;
+    btn.disabled = true; msg.innerHTML = '<div class="note">Đang gửi bài. Em đừng đóng trang nhé.</div>';
+    var details = [], sc = scoreInfo();
+    SC.forEach(function (s) {
+      if (s.k !== "q") return;
+      var r = S.res[s.id] || {}, it = s.it, correct = it.t === "mc" ? strip(it.o[it.a]) : it.acc[0];
+      details.push({ part: s.stage, question: strip(it.p), answer: r.ans || "", correct: correct, result: (r.first && !r.shown ? "✅ Đúng lần đầu" : "❌ Sai lần đầu") + (r.tries > 1 ? " (" + r.tries + " lượt thử)" : "") + (r.shown ? ", đã xem đáp án" : "") });
+    });
+    var ok = await post({ type: "submit", name: S.name.trim(), lesson: LESSON, summary: { recordings: 0, avg: null, full: null, writes: "Grammar", quiz: sc.ok + "/" + sc.total }, details: details });
+    if (!ok) { msg.innerHTML = '<div class="note err">Chưa gửi được. Em kiểm tra mạng rồi bấm lại nhé.</div>'; btn.disabled = false; return; }
+    S.submitted = true; save(); btn.textContent = "Đã nộp";
+    msg.innerHTML = '<div class="note ok">Đã nộp bài cho cô. Em làm tốt lắm! Em có thể đóng trang này.</div>';
+  }
+  render();
+})();
+</script>
+</body>
+</html>
