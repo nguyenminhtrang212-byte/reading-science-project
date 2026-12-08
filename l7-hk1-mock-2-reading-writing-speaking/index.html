@@ -481,7 +481,7 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
       if (it.say) { var sb = document.createElement("div"); sb.className = "row-actions"; sb.innerHTML = '<button type="button" class="btn primary listen" id="qplay">' + SPK + ' Nghe</button><button type="button" class="btn listen" id="qslow">Nghe chậm</button>'; el.appendChild(sb); }
       var area = document.createElement("div"); el.appendChild(area);
       var fb = document.createElement("div"); fb.setAttribute("role", "status"); el.appendChild(fb);
-      function good() { r.done = true; fb.innerHTML = '<div class="note ok">✅ ' + it.x + '</div>'; }
+      function good() { r.done = true; fb.innerHTML = '<div class="note ok">✅ ' + (it.after ? 'Chính xác! Bấm <b>Tiếp tục</b> (hoặc phím Enter) để xem câu tiếng Anh hoàn chỉnh.' : it.x) + '</div>'; }
       function bad(msg) { r.first = false; r.tries++; fb.innerHTML = '<div class="note err">' + msg + '</div>'; }
       if (it.say) {
         $("#qplay").addEventListener("click", function () { if (synth) { stopAll(); synth.speak(utter(it.say, 0.9)); } });
@@ -748,6 +748,7 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
   backBtn.addEventListener("click", function () { if (S.idx > 0) show(S.idx - 1); });
   window.addEventListener("beforeunload", function (e) { if (S.idx > 1 && !S.submitted) { e.preventDefault(); e.returnValue = ""; } });
 
+  document.addEventListener("keydown", function (e) { if (e.key === "Enter" && !/^(INPUT|TEXTAREA|BUTTON|SELECT)$/.test(e.target.tagName || "")) { e.preventDefault(); nextBtn.click(); } });
   show(0);
 })();
 </script>
