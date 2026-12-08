@@ -41,17 +41,7 @@ button.link{border:0;background:none;text-decoration:underline;cursor:pointer;co
 .gate-card button.b{background:#15180a;color:#f4ff2e;border-color:#15180a;font-size:1.1rem;padding:12px}
 #prog{display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 0;font-size:.88rem;color:var(--mute)}
 #prog b{color:var(--ink);font-variant-numeric:tabular-nums}
-</style>
-<div class="wrap">
- <header class="top">
-  <p class="kicker">IELTS Speaking</p>
-  <h1>Laptop mất dữ liệu</h1>
-  <p class="hello"><span id="hello"></span> <button type="button" class="link" id="rename">Đổi tên</button></p>
-  <div id="prog" aria-live="polite"></div>
- </header>
-</div>
-<nav class="tabs" aria-label="Các phần ôn tập"><div class="wrap" id="nav"></div></nav>
-<style>
+
 main{max-width:860px;margin:0 auto;padding:18px 16px 56px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px}
 .panel h2{font-size:1.25rem}
@@ -83,9 +73,7 @@ mark.kw{background:var(--hl);color:inherit}
 mark.st{background:var(--st);color:#15180a;border-bottom:3px solid #15180a}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
 .legend i.kw{background:var(--hl);border:1px solid var(--line)}.legend i.st{background:var(--st);border-bottom:3px solid #15180a}
-</style>
-<main id="main"></main>
-<style>
+
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;align-self:flex-start}
 .seg button{border:0;background:none;padding:8px 14px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
@@ -120,10 +108,48 @@ mark.st{background:var(--st);color:#15180a;border-bottom:3px solid #15180a}
 .checks li.on::before{content:"✓";color:var(--good);font-weight:700}
 .note{font-size:.85rem;color:var(--mute);max-width:70ch}
 footer.f{max-width:860px;margin:0 auto;padding:0 16px 40px}
+
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 0}
+.steps button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border:2px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;font-size:.78rem;font-weight:600;min-width:0}
+.steps button i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font-weight:800;font-size:.8rem}
+.steps button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--edge)}
+.steps button.on i{background:var(--accent-ink);color:var(--accent)}
+.steps button.done i{background:var(--good);color:#fff}
+.steps button:disabled{opacity:.45;cursor:not-allowed}
+.vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 2px}
+.vbar:empty{display:none}
+.vbar .vl{font-weight:700;font-size:.85rem}
+.gate .steps,.gate .vbar{display:none}
+button.b.dis{opacity:.45;pointer-events:none}
+button.b.big{padding:12px 18px;font-size:1.05rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:3px 12px;border-radius:999px;border:1px solid var(--line);font-size:.85rem;color:var(--mute)}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--edge);font-weight:700}
+.chip.done{border-color:var(--good);color:var(--good)}
+.part{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.part.locked{opacity:.55}
+.part h3{font-size:1.05rem}
+.sample{background:var(--hl);border-radius:10px;padding:10px 12px;font:400 1.02rem/1.6 var(--read)}
+.sample p{margin:0 0 6px}
+audio{width:100%}
+.checks li label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.checks li:has(label)::before{content:none}
+.checks li:has(label){display:block}
 </style>
+<div class="wrap">
+ <header class="top">
+  <p class="kicker">IELTS Speaking</p>
+  <h1>Laptop mất dữ liệu</h1>
+  <p class="hello"><span id="hello"></span> <button type="button" class="link" id="rename">Đổi tên</button></p>
+  <nav class="steps" id="steps" aria-label="Các bước"></nav>
+  <div class="vbar" id="vbar"></div>
+ </header>
+</div>
+<main id="main"></main>
 <script>
 (function(){
 'use strict';
+/* ---------- data ---------- */
 var STORY=[
  [{en:"I had a problem with my laptop, so I decided to call a technician.",vi:"Laptop của tôi gặp sự cố nên tôi quyết định gọi thợ kỹ thuật."},
   {en:"At first, I thought it was just a minor technical issue, but unfortunately, the situation turned out to be much worse than I expected.",vi:"Lúc đầu tôi nghĩ đó chỉ là một lỗi kỹ thuật nhỏ, nhưng không may, tình hình hóa ra tệ hơn nhiều so với tôi mong đợi."}],
@@ -150,40 +176,48 @@ var VOCAB=[
 ];
 var GRAM=[
  {id:"s1",title:"Much worse than I expected",vn:"Tệ hơn rất nhiều so với tôi mong đợi",formula:"much / far / a lot + so sánh hơn + than I (had) expected",use:"Dùng khi kết quả khác xa kỳ vọng, tốt hơn hay tệ hơn đều được. Thêm much, far hoặc a lot trước so sánh hơn để nhấn mạnh.",ex:["The exam was much harder than I expected.","The hotel was far cheaper than I had thought."],story:"the situation turned out to be much worse than I expected"},
- {id:"s2",title:"I hadn't backed up my data regularly",vn:"Tôi đã không sao lưu dữ liệu thường xuyên",formula:"I hadn't + V3 (+ regularly / enough / in time)",use:"Quá khứ hoàn thành phủ định: việc bạn đã không làm trước một mốc trong quá khứ. Hay dùng để giải thích nguyên nhân, thường nối với so.",ex:["I hadn't saved the file, so I had to type it again.","She hadn't studied enough, so she failed the test."],story:"I was extremely frustrated because I hadn't backed up my data regularly"},
+ {id:"s2",title:"I hadn't backed up my data regularly",vn:"Tôi đã không sao lưu dữ liệu thường xuyên",formula:"I hadn't + V3 (+ regularly / enough / in time), so ...",use:"Quá khứ hoàn thành phủ định: việc bạn đã không làm trước một mốc trong quá khứ. Hay dùng để giải thích nguyên nhân, thường nối với so.",ex:["I hadn't saved the file, so I had to type it again.","She hadn't studied enough, so she failed the test."],story:"I was extremely frustrated because I hadn't backed up my data regularly"},
  {id:"s3",title:"It took me quite a while to accept the situation",vn:"Tôi đã mất khá nhiều thời gian để chấp nhận tình huống đó",formula:"It took + người + (quite) a while / a long time / 2 hours + to + V",use:"Nói về thời gian cần để làm hoặc vượt qua việc gì. Chủ ngữ là It, sau took là người, rồi đến thời gian và to V.",ex:["It took me quite a while to get used to my new job.","It took us two hours to find the hotel."],story:"it took me quite a while to accept the situation"},
  {id:"s4",title:"Since then, I've learned a valuable lesson",vn:"Kể từ đó, tôi đã rút ra một bài học quý giá",formula:"Since then, I + have + V3 ...",use:"Hiện tại hoàn thành: nói về điều thay đổi hoặc bài học tính từ một sự việc trong quá khứ đến nay. Rất hợp để kết thúc một câu chuyện.",ex:["Since then, I've checked every message twice.","Since then, she has never left her bag alone."],story:"Since then, I've learned a valuable lesson"}
 ];
-var QUIZ=[
- {q:"I had my laptop ___ by a technician.",o:["repair","repaired","repairing"],a:1,w:"Have + vật + V3: nhờ người khác làm việc gì cho mình."},
- {q:"At first it looked easy, but it turned ___ to be much harder.",o:["up","out","off"],a:1,w:"Turn out to be nghĩa là hóa ra là."},
- {q:"You should ___ your files every week.",o:["back up","backup","backed up"],a:0,w:"Back up (hai từ) là động từ. Backup (một từ) là danh từ. Sau should dùng động từ nguyên mẫu."},
- {q:"I hadn't saved the file, ___ I had to type it again.",o:["but","so","although"],a:1,w:"So chỉ kết quả của việc chưa lưu file."},
- {q:"The exam was much harder ___ I expected.",o:["than","that","as"],a:0,w:"So sánh hơn đi với than."},
- {q:"It took me quite a while ___ the situation.",o:["accept","to accept","accepting"],a:1,w:"It took + người + thời gian + to V."},
- {q:"Since then, I've ___ a valuable lesson.",o:["learn","learned","learning"],a:1,w:"Have + V3. Learned hoặc learnt đều được."},
- {q:"My photos are saved on cloud ___, so I can open them on any device.",o:["storage","store","stored"],a:0,w:"Cloud storage là danh từ ghép nghĩa là lưu trữ đám mây."}
-];
-var TR=[
- {g:"s1",vi:"Bài kiểm tra khó hơn nhiều so với tôi mong đợi.",m:"The test was much harder than I expected.",h:"test, much harder"},
- {g:"s1",vi:"Căn phòng khách sạn nhỏ hơn nhiều so với tôi nghĩ.",m:"The hotel room was much smaller than I thought.",h:"hotel room, much smaller"},
- {g:"s2",vi:"Tôi đã không ôn bài thường xuyên nên điểm rất thấp.",m:"I hadn't reviewed my lessons regularly, so my score was very low.",h:"review lessons, regularly, score"},
- {g:"s2",vi:"Tôi đã không kiểm tra xe thường xuyên nên nó hỏng giữa đường.",m:"I hadn't checked my bike regularly, so it broke down on the way.",h:"check, break down, on the way"},
- {g:"s3",vi:"Tôi mất khá lâu để làm quen với thành phố mới.",m:"It took me quite a while to get used to the new city.",h:"get used to"},
- {g:"s3",vi:"Tôi mất khá nhiều thời gian để viết xong bài luận.",m:"It took me quite a while to finish the essay.",h:"finish, essay"},
- {g:"s4",vi:"Kể từ đó, tôi luôn kiểm tra kỹ trước khi nộp bài.",m:"Since then, I have always double-checked my work before submitting it.",h:"double-check, submit"},
- {g:"s4",vi:"Kể từ đó, tôi đã rút ra một bài học quý giá: không bao giờ để việc đến phút cuối.",m:"Since then, I've learned a valuable lesson: never leave things until the last minute.",h:"valuable lesson, the last minute"}
-];
+var TRBY={
+ s1:[{sc:"Xem phim",vi:"Bộ phim hay hơn nhiều so với tôi mong đợi.",m:"The film was much better than I expected.",h:"film, much better"},
+     {sc:"Quán cà phê",vi:"Quán cà phê đó đông hơn nhiều so với tôi nghĩ.",m:"The café was much more crowded than I thought.",h:"café, crowded"},
+     {sc:"Bài tập",vi:"Bài tập về nhà khó hơn rất nhiều so với tôi tưởng.",m:"The homework was far harder than I expected.",h:"homework, far harder"},
+     {sc:"Du lịch",vi:"Chuyến đi Đà Lạt rẻ hơn nhiều so với tôi nghĩ.",m:"The trip to Da Lat was much cheaper than I thought.",h:"trip, much cheaper"},
+     {sc:"Chuyển nhà",vi:"Thành phố mới yên tĩnh hơn nhiều so với tôi mong đợi.",m:"The new city was much quieter than I expected.",h:"new city, quiet"}],
+ s2:[{sc:"Ở trường",vi:"Tôi chưa nộp bài đúng hạn nên bị trừ điểm.",m:"I hadn't submitted my homework on time, so I lost marks.",h:"submit, on time, lose marks"},
+     {sc:"Điện thoại",vi:"Tôi chưa sạc điện thoại nên nó tắt nguồn giữa buổi học.",m:"I hadn't charged my phone, so it turned off during the lesson.",h:"charge, turn off"},
+     {sc:"Ngày thi",vi:"Tôi chưa ăn sáng nên rất đói trong giờ kiểm tra.",m:"I hadn't eaten breakfast, so I felt very hungry during the test.",h:"eat breakfast, hungry"},
+     {sc:"Viết bài",vi:"Tôi chưa lưu bài văn nên phải viết lại từ đầu.",m:"I hadn't saved my essay, so I had to write it again.",h:"save, essay, write again"},
+     {sc:"Lớp học",vi:"Cô ấy chưa ôn từ vựng nên không trả lời được câu hỏi.",m:"She hadn't reviewed the vocabulary, so she couldn't answer the question.",h:"review, vocabulary, answer"}],
+ s3:[{sc:"Đi ăn",vi:"Tôi mất khá lâu để tìm được nhà hàng đó.",m:"It took me quite a while to find that restaurant.",h:"find, restaurant"},
+     {sc:"Thói quen",vi:"Tôi mất khá nhiều thời gian để quen với việc dậy sớm.",m:"It took me quite a while to get used to getting up early.",h:"get used to, get up early"},
+     {sc:"Nấu ăn",vi:"Cô ấy mất khá lâu để học cách nấu món này.",m:"It took her quite a while to learn how to cook this dish.",h:"learn how to cook"},
+     {sc:"Bạn bè",vi:"Bạn tôi mất khá lâu mới tha thứ cho tôi.",m:"It took my friend quite a while to forgive me.",h:"friend, forgive"},
+     {sc:"Thuyết trình",vi:"Tôi mất khá nhiều thời gian để hoàn thành bài thuyết trình.",m:"It took me quite a while to finish the presentation.",h:"finish, presentation"}],
+ s4:[{sc:"Thời tiết",vi:"Kể từ đó, tôi luôn mang theo ô khi ra ngoài.",m:"Since then, I've always carried an umbrella when I go out.",h:"always carry, umbrella"},
+     {sc:"Giờ ngủ",vi:"Kể từ đó, tôi không bao giờ đi ngủ muộn nữa.",m:"Since then, I have never gone to bed late.",h:"never, go to bed late"},
+     {sc:"Tin nhắn",vi:"Kể từ đó, tôi kiểm tra mọi tin nhắn hai lần trước khi gửi.",m:"Since then, I've checked every message twice before sending it.",h:"check, twice, send"},
+     {sc:"Học bài",vi:"Kể từ đó, cô ấy ôn bài mỗi tối.",m:"Since then, she has reviewed her lessons every evening.",h:"review lessons, every evening"},
+     {sc:"Bài học",vi:"Kể từ đó, tôi rút ra một bài học quý giá: hãy bắt đầu sớm.",m:"Since then, I've learned a valuable lesson: start early.",h:"valuable lesson, start early"}]
+};
+var AO=[];(function(){for(var r=0;r<5;r++)['s1','s2','s3','s4'].forEach(function(g){var o=TRBY[g][r];AO.push({g:g,sc:o.sc,vi:o.vi,m:o.m,h:o.h})})})();
 var RE={
  s1:/\b(much|far|a lot|way) (\w+ ){1,2}than i (had )?(expected|thought|imagined)/,
  s2:/\b(hadn't|had not) \w+/,
- s3:/\bit took \w+ (quite )?(a )?(while|long time|lot of time|\d+ \w+|\w+ (minutes|hours|days|weeks|months|years)) to \w+/,
- s4:/\bsince then,? (i've|i have|we've|we have|she has|he has|she's|he's|they've|they have) \w+/
+ s3:/\bit took (\w+ )?(\w+ )?(quite )?(a )?(while|long time|lot of time|\d+ \w+|\w+ (minutes|hours|days|weeks|months|years)) to \w+/,
+ s4:/\bsince then,? (i've|i have|we've|we have|she has|he has|she's|he's|they've|they have|you've|you have) \w+/
 };
-var RETELL_STRUCT=[["s1","much worse than I expected"],["s2","I hadn't + V3"],["s3","It took me quite a while to ..."],["s4","Since then, I've learned ..."]];
-var RETELL_WORDS=[["minor technical issue",/minor (technical )?(issue|problem)/],["turned out to be",/turn(ed|s)? out/],["the repair process",/repair process/],["personal documents",/personal documents/],["work-related files",/work-related files/],["study materials",/study materials/],["back up (my data)",/back(ed)? up/],["external hard drive",/external hard (drive|disk)/],["cloud storage",/cloud storage/],["a valuable lesson",/valuable lesson/]];
-var CUES=["Laptop có vấn đề, gọi thợ","Tưởng lỗi nhỏ, hóa ra tệ hơn mong đợi","Thợ sửa nhưng mất hết dữ liệu: tài liệu cá nhân, tệp công việc, ảnh, tài liệu học","Bực bội vì đã không sao lưu thường xuyên","Mất khá lâu mới chấp nhận","Bài học: luôn sao lưu vào ổ cứng ngoài hoặc đám mây"];
-var TABS=[["doc","Đọc & nghe"],["vocab","Từ vựng"],["grammar","Cấu trúc"],["quiz","Trắc nghiệm"],["translate","Dịch"],["retell","Kể lại"]];
+var PARTS=[
+ {t:"Đoạn 1. Mở đầu: nêu vấn đề",cue:"Nói 2 đến 3 câu: laptop gặp sự cố, bạn gọi thợ, lúc đầu tưởng nhỏ nhưng hóa ra tệ hơn mong đợi.",
+  items:[["much worse than I expected",RE.s1],["a minor technical issue",/minor (technical )?(issue|problem)/],["turned out to be",/turn(ed|s)? out/]],sample:[FLAT[0].en,FLAT[1].en]},
+ {t:"Đoạn 2. Diễn biến: quá trình",cue:"Nói 3 đến 4 câu: thợ thử nhiều cách, dữ liệu bị mất (tài liệu, tệp công việc, ảnh, tài liệu học), bạn bực vì không sao lưu, mất khá lâu mới chấp nhận.",
+  items:[["I hadn't + V3",RE.s2],["It took me quite a while to ...",RE.s3],["the repair process",/repair process/],["personal documents",/personal documents/],["work-related files",/work-related files/],["study materials",/study materials/]],sample:[FLAT[2].en,FLAT[3].en,FLAT[4].en,FLAT[5].en]},
+ {t:"Đoạn 3. Kết luận: bài học",cue:"Nói 2 câu: từ đó bạn rút ra bài học gì và sẽ sao lưu bằng cách nào.",
+  items:[["Since then, I've learned ...",RE.s4],["back up",/back(ed)? up/],["an external hard drive",/external hard (drive|disk)/],["cloud storage",/cloud storage/],["a valuable lesson",/valuable lesson/]],sample:[FLAT[6].en]}
+];
+var STEPS=[["read","Đọc"],["vocab","Từ vựng"],["grammar","Cấu trúc"],["apply","Áp dụng"],["rec","Ghi âm"]];
 
 /* ---------- helpers ---------- */
 function el(tag,at){var e=document.createElement(tag);if(at)for(var k in at){var v=at[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k.indexOf('on')===0)e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}
@@ -198,25 +232,30 @@ function join(a,b){return (a&&!/\s$/.test(a)?a+' ':a)+b}
 var $=function(s){return document.querySelector(s)};
 
 /* ---------- storage ---------- */
-var KEY='laptop-review-v1',ST={name:'',cards:{},quizBest:null,testBest:null,tr:{},retell:'',read:false};
+var KEY='laptop-review-v2',ST={name:'',voice:0,rate:1,step:0,done:{},api:0,ap:{}};
 try{var raw=localStorage.getItem(KEY);if(raw)ST=Object.assign(ST,JSON.parse(raw))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
 
-/* ---------- voice (optional) ---------- */
-var TTS=null,DICT=null,RATE=1,MIC={on:false,ta:null,btn:null,base:''};
-function say(text){if(!TTS)return;TTS.speak(text,{language:'en',rate:RATE}).catch(function(){})}
-function listen(text,label){return el('button',{type:'button',class:'b sm tts-only','aria-label':'Nghe: '+text,onclick:function(){say(text)}},label||'Nghe')}
-function mic(ta){var b=el('button',{type:'button',class:'b sm mic-only','aria-label':'Nói để nhập câu trả lời',onclick:function(){
- if(!DICT)return;if(MIC.on&&MIC.btn===b){DICT.stop();return}
- MIC.ta=ta;MIC.btn=b;MIC.base=ta.value;DICT.start().catch(function(){})}},'Nói');return b}
-function fire(ta){ta.dispatchEvent(new Event('input',{bubbles:true}))}
-function pickVoice(){var vs=window.speechSynthesis?speechSynthesis.getVoices():[];var en=vs.filter(function(v){return /^en[-_]/i.test(v.lang)});return en.filter(function(v){return /en[-_]US/i.test(v.lang)})[0]||en[0]||null}
+/* ---------- voices ---------- */
+var VOPTS=[],TTS=null,DICT=null,MIC={on:false,ta:null,btn:null,base:''};
+var ACC={'en-US':'Mỹ','en-GB':'Anh','en-AU':'Úc','en-IN':'Ấn Độ','en-CA':'Canada','en-IE':'Ireland','en-ZA':'Nam Phi','en-NZ':'New Zealand'};
+function buildVoices(){
+ var vs=('speechSynthesis' in window)?speechSynthesis.getVoices().filter(function(v){return /^en[-_]/i.test(v.lang)}):[];
+ var picked=[];
+ ['en-US','en-GB','en-AU','en-IN','en-CA','en-IE','en-ZA','en-NZ'].forEach(function(l){var v=vs.filter(function(x){return x.lang.replace('_','-')===l&&picked.indexOf(x)<0})[0];if(v)picked.push(v)});
+ vs.forEach(function(v){if(picked.length<6&&picked.indexOf(v)<0)picked.push(v)});
+ VOPTS=picked.slice(0,6).map(function(v){var l=v.lang.replace('_','-');return{voice:v,pitch:1,label:(ACC[l]||l)+' · '+v.name.replace(/^(Microsoft|Google)\s+/,'').replace(/\s*\(.*$/,'').slice(0,16)}});
+ var pit=[[0.7,'trầm'],[1.3,'cao'],[0.85,'ấm'],[1.15,'sáng']],k=0;
+ while(VOPTS.length<4){var base=picked.length?picked[k%picked.length]:null,l=base?base.lang.replace('_','-'):'en-US';VOPTS.push({voice:base,pitch:pit[k%4][0],label:(ACC[l]||'Mỹ')+' · '+pit[k%4][1]});k++}
+ VOPTS.forEach(function(o,i){o.label='Giọng '+(i+1)+' · '+o.label});
+ if(ST.voice>=VOPTS.length)ST.voice=0}
+function cur(){return VOPTS[ST.voice]||VOPTS[0]||{voice:null,pitch:1}}
 function webTTS(){if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance)return null;
  var tok=0,cbLine=function(){},cbState=function(){};
- return{speak:function(x,o){speechSynthesis.cancel();var my=++tok,lines=Array.isArray(x)?x:[{text:x,rate:o&&o.rate}],i=0;
+ return{speak:function(x,rate){speechSynthesis.cancel();var my=++tok,lines=Array.isArray(x)?x:[{text:x}],i=0;
    return new Promise(function(res){function next(){if(my!==tok){res();return}if(i>=lines.length){cbState({state:'idle'});res();return}
-    var l=lines[i++],u=new SpeechSynthesisUtterance(l.text);u.lang='en-US';u.rate=l.rate||1;var v=pickVoice();if(v)u.voice=v;
-    u.onstart=function(){if(my===tok)cbLine({id:l.id})};u.onend=next;u.onerror=function(){if(my===tok){cbState({state:'idle'})}res()};speechSynthesis.speak(u)}next()})},
+    var l=lines[i++],u=new SpeechSynthesisUtterance(l.text),o=cur();u.lang=(o.voice&&o.voice.lang)||'en-US';if(o.voice)u.voice=o.voice;u.pitch=o.pitch||1;u.rate=rate||ST.rate||1;
+    u.onstart=function(){if(my===tok)cbLine({id:l.id})};u.onend=next;u.onerror=function(){if(my===tok)cbState({state:'idle'});res()};speechSynthesis.speak(u)}next()})},
   stop:function(){tok++;speechSynthesis.cancel();cbState({state:'idle'})},onLine:function(f){cbLine=f},onState:function(f){cbState=f}}}
 function webDict(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
  var rec=null,cbP=function(){},cbF=function(){},cbS=function(){};
@@ -225,7 +264,18 @@ function webDict(){var SR=window.SpeechRecognition||window.webkitSpeechRecogniti
    rec.onresult=function(e){var interim='';for(var i=e.resultIndex;i<e.results.length;i++){var r=e.results[i];if(r.isFinal)cbF({text:r[0].transcript.trim()});else interim+=r[0].transcript}if(interim)cbP({text:interim.trim()})};
    try{rec.start()}catch(x){}return Promise.resolve()},
   stop:function(){try{rec&&rec.stop()}catch(x){}return Promise.resolve()},onPartial:function(f){cbP=f},onFinal:function(f){cbF=f},onState:function(f){cbS=f}}}
-(function(){var t=webTTS();if(t){TTS=t;document.body.classList.add('has-tts');
+function say(text,slow){if(TTS)TTS.speak(text,slow?0.7:ST.rate).catch(function(){})}
+function listen(text,label){return el('button',{type:'button',class:'b sm tts-only','aria-label':'Nghe: '+text,onclick:function(){say(text)}},label||'Nghe')}
+function mic(ta){return el('button',{type:'button',class:'b sm mic-only','aria-label':'Nói để nhập câu trả lời',onclick:function(ev){var b=ev.currentTarget;
+ if(!DICT)return;if(MIC.on&&MIC.btn===b){DICT.stop();return}MIC.ta=ta;MIC.btn=b;MIC.base=ta.value;DICT.start().catch(function(){})}},'Nói')}
+function fire(ta){ta.dispatchEvent(new Event('input',{bubbles:true}))}
+function renderVoice(){var box=$('#vbar');if(!box)return;box.replaceChildren();
+ if(!TTS||!ST.name)return;
+ var sel=el('select',{id:'voice','aria-label':'Chọn giọng đọc',onchange:function(e){ST.voice=+e.target.value;save()}},VOPTS.map(function(o,i){return el('option',{value:i,selected:i===ST.voice},o.label)}));
+ var rate=el('select',{id:'rate','aria-label':'Tốc độ đọc',onchange:function(e){ST.rate=+e.target.value;save()}},el('option',{value:'0.8',selected:ST.rate===0.8},'Chậm'),el('option',{value:'1',selected:ST.rate!==0.8},'Vừa'));
+ box.append(el('span',{class:'vl'},'Giọng'),sel,rate,btn('Nghe thử',function(){say('Hello! This is voice number '+(ST.voice+1)+'.')},'sm'))}
+(function(){var t=webTTS();if(t){TTS=t;document.body.classList.add('has-tts');buildVoices();
+  if(speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',function(){buildVoices();renderVoice()});
   t.onLine(function(o){document.querySelectorAll('.sent.now').forEach(function(x){x.classList.remove('now')});var n=o&&o.id&&document.getElementById(o.id);if(n){n.classList.add('now');n.scrollIntoView({block:'nearest',behavior:'smooth'})}});
   t.onState(function(s){if(s&&s.state==='idle')document.querySelectorAll('.sent.now').forEach(function(x){x.classList.remove('now')})})}
  var d=webDict();if(d){DICT=d;document.body.classList.add('has-mic');
@@ -241,162 +291,172 @@ var SHOWVI=false,SHOWHL=true;
 function hl(text){if(!SHOWHL)return[text];var out=[],last=0,m;HRE.lastIndex=0;
  while((m=HRE.exec(text))){if(m.index>last)out.push(text.slice(last,m.index));out.push(el('mark',{class:HC[m[0].toLowerCase()]||'kw'},m[0]));last=m.index+m[0].length}
  if(last<text.length)out.push(text.slice(last));return out}
+function gTitle(id){return GRAM.filter(function(g){return g.id===id})[0]}
+function panel(title){var p=el('section',{class:'panel'});if(title)p.append(el('h2',null,title));return p}
 
-/* ---------- views ---------- */
-function docView(){
- ST.read=true;save();
- var rate=el('select',{id:'rate','aria-label':'Tốc độ đọc',onchange:function(e){RATE=+e.target.value}},
-  el('option',{value:'0.8',selected:RATE===0.8},'Đọc chậm'),el('option',{value:'1',selected:RATE===1},'Đọc bình thường'));
+/* ---------- step 1: read ---------- */
+function readView(){
  var bar=el('div',{class:'bar'},
-  btn('Nghe cả bài',function(){if(!TTS)return;TTS.speak(FLAT.map(function(s,i){return{text:s.en,id:'s'+i,language:'en',rate:RATE}})).catch(function(){})},'prim tts-only'),
+  btn('Nghe cả bài',function(){if(!TTS)return;TTS.speak(FLAT.map(function(s,i){return{text:s.en,id:'s'+i}})).catch(function(){})},'prim tts-only'),
   btn('Dừng',function(){if(TTS)TTS.stop()},'tts-only'),
-  el('span',{class:'tts-only'},rate),
-  el('label',{class:'chk'},el('input',{type:'checkbox',checked:SHOWVI,onchange:function(e){SHOWVI=e.target.checked;render()}}),'Hiện bản dịch'),
-  el('label',{class:'chk'},el('input',{type:'checkbox',checked:SHOWHL,onchange:function(e){SHOWHL=e.target.checked;render()}}),'Tô sáng từ và cấu trúc'));
+  el('label',{class:'chk'},el('input',{type:'checkbox',checked:SHOWVI,onchange:function(e){SHOWVI=e.target.checked;render()}}),'Bản dịch'),
+  el('label',{class:'chk'},el('input',{type:'checkbox',checked:SHOWHL,onchange:function(e){SHOWHL=e.target.checked;render()}}),'Tô sáng'));
  var n=0,story=el('div',{class:'story'},STORY.map(function(p){
   return el('div',{class:'para'},p.map(function(s){var i=n++;
    return el('div',{class:'sent',id:'s'+i},listen(s.en),el('p',{class:'en'},hl(s.en)),SHOWVI?el('p',{class:'vi'},s.vi):null)}))}));
- return el('section',{class:'panel'},el('h2',null,'Bài kể lại'),
-  el('p',{class:'mute',style:'margin:0'},'Đọc to từng câu, rồi tự kể lại.'),
-  bar,
-  el('div',{class:'legend'},el('span',null,el('i',{class:'st'}),'Cấu trúc cần dùng lại'),el('span',null,el('i',{class:'kw'}),'Từ và cụm cần nhớ')),
-  story,
-  el('div',{class:'bar'},btn('Sang phần Từ vựng',function(){go('vocab')},'prim')))}
+ var w=panel('Đọc bài');
+ w.append(bar,el('div',{class:'legend'},el('span',null,el('i',{class:'st'}),'Cấu trúc'),el('span',null,el('i',{class:'kw'}),'Từ cần nhớ')),story,
+  el('div',{class:'bar'},btn('Học từ vựng',function(){complete('read',1)},'prim big')));
+ return w}
 
-var CI=0,FLIP=false,VMODE='cards',VT=null;
-function segBtn(label,mode){return el('button',{type:'button','aria-pressed':String(VMODE===mode),onclick:function(){VMODE=mode;render()}},label)}
+/* ---------- step 2: vocab ---------- */
+var VP=0,CI=0,P=null;
+function newP(){return{items:shuffle(VOCAB.map(function(_,i){return i})),i:0,score:0,fb:null,done:false,opts:{}}}
+function enterPhase(k){VP=k;P=k?newP():null;CI=0;if(k===1)say(VOCAB[P.items[0]].en);render()}
 function vocabView(){
- return el('section',{class:'panel'},el('h2',null,'Từ vựng và cụm từ'),
-  el('div',{class:'seg'},segBtn('Thẻ ghi nhớ','cards'),segBtn('Kiểm tra gõ','test')),
-  VMODE==='cards'?cardsUI():testUI())}
-function cardsUI(){
- var v=VOCAB[CI],known=Object.keys(ST.cards).filter(function(k){return ST.cards[k]===1}).length;
- function rate(val){ST.cards[CI]=val;save();CI=(CI+1)%VOCAB.length;FLIP=false;render()}
- var card=el('button',{type:'button',class:'card','aria-label':'Lật thẻ',onclick:function(){FLIP=!FLIP;render()}},
-  FLIP?[el('span',{class:'vi'},v.vi),el('span',{class:'ex'},v.ex)]:[el('span',{class:'en'},v.en),el('small',null,'Chạm để xem nghĩa')]);
+ if(VP>0&&!P)P=newP();
+ var w=panel('Từ vựng'),names=['Xem thẻ','Nghe và gõ','Chọn nghĩa','Gõ tiếng Anh'];
+ w.append(el('div',{class:'chips'},names.map(function(t,i){return el('span',{class:'chip'+(i===VP?' on':(i<VP?' done':''))},(i+1)+'. '+t)})));
+ w.append(VP===0?cardsUI():(P.done?phaseDone():[phase1UI,phase2UI,phase3UI][VP-1]()));
+ return w}
+function cardsUI(){var v=VOCAB[CI],last=CI===VOCAB.length-1;
  return el('div',{class:'center',style:'align-items:stretch'},
-  el('p',{class:'mute',style:'margin:0'},'Thẻ '+(CI+1)+'/'+VOCAB.length+' · Đã nhớ '+known+'/'+VOCAB.length),
-  card,
-  el('div',{class:'bar'},listen(v.en,'Nghe cụm từ'),FLIP?listen(v.ex,'Nghe câu ví dụ'):null),
-  el('div',{class:'bar'},
-   btn('Trước',function(){CI=(CI+VOCAB.length-1)%VOCAB.length;FLIP=false;render()}),
-   btn('Chưa nhớ',function(){rate(0)}),btn('Đã nhớ',function(){rate(1)},'prim'),
-   btn('Sau',function(){CI=(CI+1)%VOCAB.length;FLIP=false;render()}),
-   btn('Xoá tiến độ thẻ',function(){ST.cards={};CI=0;FLIP=false;save();render()},'sm')))}
-function startTest(){VT={order:shuffle(VOCAB.map(function(_,i){return i})),i:0,score:0,fb:null,done:false};render()}
-function testUI(){
- if(!VT)return el('div',{class:'center'},el('p',null,'12 câu: nhìn nghĩa tiếng Việt và gõ lại cụm tiếng Anh. Khi chấm, hệ thống bỏ qua a, an, the, my và chữ hoa.'),
-  ST.testBest!=null?el('p',{class:'mute',style:'margin:0'},'Điểm cao nhất: '+ST.testBest+'/12'):null,btn('Bắt đầu',startTest,'prim'));
- if(VT.done)return el('div',{class:'center'},el('h3',null,'Kết quả: '+VT.score+'/12'),
-  el('p',{class:'mute',style:'margin:0'},VT.score>=10?'Rất tốt. Sang phần Cấu trúc nhé.':'Quay lại thẻ ghi nhớ, rồi thử lại để vượt điểm cũ.'),
-  el('div',{class:'bar'},btn('Làm lại',startTest,'prim'),btn('Về thẻ ghi nhớ',function(){VMODE='cards';render()})));
- var v=VOCAB[VT.order[VT.i]];
- var inp=el('input',{type:'text',id:'vt-in',autocomplete:'off',autocapitalize:'off',spellcheck:'false','aria-label':'Gõ cụm tiếng Anh',disabled:!!VT.fb});
- function check(){if(VT.fb)return;var ok=stripArt(inp.value)===stripArt(v.en);if(ok)VT.score++;VT.fb={ok:ok,ans:v.en,mine:inp.value};render()}
- function next(){VT.fb=null;VT.i++;if(VT.i>=VOCAB.length){VT.done=true;if(ST.testBest==null||VT.score>ST.testBest)ST.testBest=VT.score;save()}render()}
+  el('p',{class:'mute',style:'margin:0'},(CI+1)+'/'+VOCAB.length),
+  el('div',{class:'card'},el('span',{class:'en'},v.en),el('span',{class:'vi'},v.vi),el('span',{class:'ex'},v.ex)),
+  el('div',{class:'bar'},listen(v.en,'Nghe cụm từ'),listen(v.ex,'Nghe câu ví dụ')),
+  el('div',{class:'bar'},btn('Trước',function(){if(CI>0){CI--;render()}},CI?'':'dis'),
+   last?btn('Bắt đầu kiểm tra',function(){enterPhase(1)},'prim big'):btn('Tiếp',function(){CI++;render()},'prim')))}
+function nextItem(){P.fb=null;P.i++;if(P.i>=P.items.length)P.done=true;else if(VP===1)say(VOCAB[P.items[P.i]].en);render()}
+function typeUI(prompt,sub,answer,opts){
+ var inp=el('input',{type:'text',id:'vt-in',autocomplete:'off',autocapitalize:'off',spellcheck:'false','aria-label':'Gõ câu trả lời tiếng Anh',disabled:!!P.fb});
+ function check(){if(P.fb)return;var ok=stripArt(inp.value)===stripArt(answer);if(ok)P.score++;P.fb={ok:ok,ans:answer,mine:inp.value};render()}
  inp.addEventListener('keydown',function(e){if(e.key==='Enter')check()});
- if(VT.fb)inp.value=VT.fb.mine;
- setTimeout(function(){var x=$('#vt-in');if(x&&!VT.fb)x.focus()},0);
+ if(P.fb)inp.value=P.fb.mine;
+ setTimeout(function(){var x=$('#vt-in');if(x&&!P.fb)x.focus()},0);
  return el('div',{class:'center',style:'align-items:stretch'},
-  el('p',{class:'mute',style:'margin:0'},'Câu '+(VT.i+1)+'/12 · Đúng '+VT.score),
-  el('p',{class:'qq',style:'margin:0'},v.vi),inp,
-  VT.fb?el('div',{class:'fb '+(VT.fb.ok?'good':'bad')},el('p',null,VT.fb.ok?'Đúng.':'Chưa đúng.'),el('p',{class:'ink'},'Đáp án: '+VT.fb.ans)):null,
-  el('div',{class:'bar'},VT.fb?btn(VT.i+1>=VOCAB.length?'Xem kết quả':'Câu tiếp',next,'prim'):btn('Kiểm tra',check,'prim'),VT.fb?listen(VT.fb.ans):null))}
+  el('p',{class:'mute',style:'margin:0'},(P.i+1)+'/'+P.items.length+' · Đúng '+P.score),prompt,sub,inp,
+  P.fb?el('div',{class:'fb '+(P.fb.ok?'good':'bad')},el('p',null,P.fb.ok?'Đúng.':'Chưa đúng.'),el('p',{class:'ink'},P.fb.ans+' · '+opts.vi)):null,
+  el('div',{class:'bar'},P.fb?btn(P.i+1>=P.items.length?'Xem kết quả':'Tiếp',nextItem,'prim'):btn('Kiểm tra',check,'prim'),P.fb?listen(P.fb.ans):null))}
+function phase1UI(){var v=VOCAB[P.items[P.i]];
+ var play=el('div',{class:'bar'},TTS?[btn('Nghe lại',function(){say(v.en)},'prim big'),btn('Nghe chậm',function(){say(v.en,true)},'big')]:el('p',{class:'qq',style:'margin:0'},v.en));
+ return typeUI(play,el('p',{class:'note',style:'margin:0'},TTS?'Nghe và gõ lại cụm từ.':'Trình duyệt không có giọng đọc. Hãy chép lại cụm từ.'),v.en,v)}
+function phase3UI(){var v=VOCAB[P.items[P.i]];return typeUI(el('p',{class:'qq',style:'margin:0'},v.vi),el('p',{class:'note',style:'margin:0'},'Gõ cụm tiếng Anh.'),v.en,v)}
+function phase2UI(){var idx=P.items[P.i],v=VOCAB[idx];
+ if(!P.opts[idx]){var others=shuffle(VOCAB.filter(function(_,i){return i!==idx})).slice(0,2).map(function(o){return o.vi});P.opts[idx]=shuffle([v.vi].concat(others))}
+ var w=el('div',{class:'center',style:'align-items:stretch'},
+  el('p',{class:'mute',style:'margin:0'},(P.i+1)+'/'+P.items.length+' · Đúng '+P.score),
+  el('p',{class:'qq',style:'margin:0'},v.en),el('div',{class:'bar'},listen(v.en)));
+ P.opts[idx].forEach(function(o){var cls='opt'+(P.fb?(o===v.vi?' ok':(o===P.fb.pick?' no':'')):'');
+  w.append(el('button',{type:'button',class:cls,disabled:!!P.fb,onclick:function(){if(o===v.vi)P.score++;P.fb={pick:o,ok:o===v.vi};render()}},o))});
+ if(P.fb)w.append(el('div',{class:'fb '+(P.fb.ok?'good':'bad')},el('p',null,P.fb.ok?'Đúng.':'Chưa đúng. Nghĩa là: '+v.vi)),btn(P.i+1>=P.items.length?'Xem kết quả':'Tiếp',nextItem,'prim'));
+ return w}
+function phaseDone(){var n=P.items.length;
+ return el('div',{class:'center'},el('h3',null,'Kết quả: '+P.score+'/'+n),
+  el('div',{class:'bar'},btn('Làm lại phần này',function(){enterPhase(VP)}),
+   VP<3?btn('Phần tiếp theo',function(){enterPhase(VP+1)},'prim big'):btn('Sang Cấu trúc',function(){complete('vocab',2)},'prim big')))}
 
-function grammarView(){
- return el('section',{class:'panel'},el('h2',null,'4 cấu trúc cần dùng lại'),
-  el('p',{class:'mute',style:'margin:0'},'Mỗi cấu trúc có công thức, cách dùng và hai câu ví dụ. Học xong, sang phần Dịch để dùng ngay.'),
-  GRAM.map(function(g,i){return el('div',{class:'gcard'},
-   el('h3',null,(i+1)+'. '+g.title),el('p',{class:'mute',style:'margin:0'},g.vn),
+/* ---------- step 3: grammar ---------- */
+var GI=0;
+function grammarView(){var g=GRAM[GI],last=GI===GRAM.length-1;
+ var w=panel('Cấu trúc');
+ w.append(el('div',{class:'chips'},GRAM.map(function(_,i){return el('span',{class:'chip'+(i===GI?' on':(i<GI?' done':''))},String(i+1))})),
+  el('div',{class:'gcard'},el('h3',null,g.title),el('p',{class:'mute',style:'margin:0'},g.vn),
    el('span',{class:'formula'},g.formula),el('p',{style:'margin:0'},g.use),
    el('p',{class:'note',style:'margin:0'},'Trong bài: "…'+g.story+'…"'),
-   el('ul',null,g.ex.map(function(x){return el('li',null,el('div',{class:'ex-row'},el('span',null,x),listen(x)))})))}),
-  el('div',{class:'bar'},btn('Làm trắc nghiệm',function(){go('quiz')},'prim'),btn('Sang phần Dịch',function(){go('translate')})))}
-
-var Q=null;
-function quizView(){
- if(!Q)Q={i:0,score:0,pick:null,done:false};
- var w=el('section',{class:'panel'},el('h2',null,'Trắc nghiệm 8 câu'));
- if(Q.done){w.append(el('h3',null,'Kết quả: '+Q.score+'/'+QUIZ.length),
-  el('p',{class:'mute',style:'margin:0'},ST.quizBest!=null?'Điểm cao nhất: '+ST.quizBest+'/'+QUIZ.length:''),
-  el('div',{class:'bar'},btn('Làm lại',function(){Q=null;render()},'prim'),btn('Sang phần Dịch',function(){go('translate')})));return w}
- var q=QUIZ[Q.i];
- w.append(el('p',{class:'mute',style:'margin:0'},'Câu '+(Q.i+1)+'/'+QUIZ.length+' · Đúng '+Q.score),el('p',{class:'qq',style:'margin:0'},q.q));
- q.o.forEach(function(o,k){var cls='opt'+(Q.pick!=null?(k===q.a?' ok':(k===Q.pick?' no':'')):'');
-  w.append(el('button',{type:'button',class:cls,disabled:Q.pick!=null,onclick:function(){Q.pick=k;if(k===q.a)Q.score++;render()}},o))});
- if(Q.pick!=null){w.append(el('div',{class:'fb '+(Q.pick===q.a?'good':'bad')},el('p',null,Q.pick===q.a?'Đúng.':'Chưa đúng. Đáp án: '+q.o[q.a]),el('p',{class:'ink'},q.w)),
-  btn(Q.i+1>=QUIZ.length?'Xem kết quả':'Câu tiếp',function(){Q.pick=null;Q.i++;if(Q.i>=QUIZ.length){Q.done=true;if(ST.quizBest==null||Q.score>ST.quizBest)ST.quizBest=Q.score;save()}render()},'prim'))}
+   el('ul',null,g.ex.map(function(x){return el('li',null,el('div',{class:'ex-row'},el('span',null,x),listen(x)))}))),
+  el('div',{class:'bar'},btn('Trước',function(){if(GI>0){GI--;render()}},GI?'':'dis'),
+   last?btn('Áp dụng',function(){complete('grammar',3)},'prim big'):btn('Tiếp',function(){GI++;render()},'prim')));
  return w}
 
-function gTitle(id){return GRAM.filter(function(g){return g.id===id})[0]}
-function trResult(i,r){
- var g=gTitle(TR[i].g);
- return el('div',{class:'res '+(r.ok?'good':'warn')},
-  el('p',null,r.ok?'Đã dùng đúng cấu trúc: '+g.title:'Chưa thấy cấu trúc: '+g.title+'. Công thức: '+g.formula),
-  el('p',{class:'mute'},'Khớp ý với câu mẫu: '+r.ov+'%'),
-  el('p',null,'Câu mẫu: '+TR[i].m),
-  el('p',{class:'note'},'Đây là một cách dịch. Cách khác vẫn tốt nếu dùng đúng cấu trúc.'))}
-function checkTr(i,text){
- var t=norm(text);if(!t)return null;
- var ok=RE[TR[i].g].test(t);
- var words=Array.from(new Set(norm(TR[i].m).split(' ').filter(function(w){return w.length>3})));
- var mine=new Set(t.split(' ')),hit=words.filter(function(w){return mine.has(w)}).length;
- return{t:text,ok:ok,ov:words.length?Math.round(hit*100/words.length):0}}
-function translateView(){
- var sum=el('p',{class:'mute',style:'margin:0',id:'trsum'});
- function upd(){var n=Object.keys(ST.tr).filter(function(k){return ST.tr[k]&&ST.tr[k].ok}).length;sum.textContent='Đã dùng đúng cấu trúc: '+n+'/'+TR.length+' câu'}
- upd();
- var w=el('section',{class:'panel'},el('h2',null,'Dịch Việt sang Anh để dùng lại cấu trúc'),
-  el('p',{class:'mute',style:'margin:0'},'Mỗi câu gắn với một cấu trúc. Hệ thống kiểm tra bạn có dùng đúng cấu trúc không, rồi cho xem câu mẫu.'),sum);
- TR.forEach(function(it,i){
-  var g=gTitle(it.g),ta=el('textarea',{id:'tr'+i,'aria-label':'Câu dịch số '+(i+1),spellcheck:'false'}),out=el('div');
-  ta.value=(ST.tr[i]&&ST.tr[i].t)||'';
-  if(ST.tr[i]&&ST.tr[i].t&&ST.tr[i].ov!=null)out.append(trResult(i,ST.tr[i]));
-  ta.addEventListener('input',function(){ST.tr[i]=Object.assign({},ST.tr[i],{t:ta.value});save()});
-  w.append(el('div',{class:'titem'},
-   el('p',{class:'note',style:'margin:0'},'Câu '+(i+1)+' · cấu trúc: '+g.title),
-   el('p',{class:'vi',style:'margin:0'},it.vi),
-   el('p',{class:'note',style:'margin:0'},'Gợi ý từ: '+it.h),ta,
-   el('div',{class:'bar'},btn('Kiểm tra',function(){var r=checkTr(i,ta.value);out.replaceChildren(r?(ST.tr[i]=r,save(),trResult(i,r)):el('p',{class:'note'},'Hãy viết câu trả lời trước.'));upd();updateProg()},'prim'),mic(ta),
-    btn('Nghe câu mẫu',function(){say(it.m)},'sm tts-only')),out))});
+/* ---------- step 4: apply ---------- */
+function checkTr(it,text){var t=norm(text);if(!t)return null;
+ var ok=RE[it.g].test(t),words=Array.from(new Set(norm(it.m).split(' ').filter(function(w){return w.length>3}))),mine=new Set(t.split(' ')),hit=words.filter(function(w){return mine.has(w)}).length;
+ return{ok:ok,ov:words.length?Math.round(hit*100/words.length):0}}
+var HINTG=false;
+function applyView(){
+ var i=ST.api,w=panel('Áp dụng');
+ if(i>=AO.length){
+  var first=Object.keys(ST.ap).filter(function(k){return ST.ap[k].ok&&ST.ap[k].tries===1}).length;
+  w.append(el('h3',null,'Đúng ngay lần đầu: '+first+'/'+AO.length),
+   el('div',{class:'bar'},btn('Làm lại',function(){ST.api=0;ST.ap={};save();render()}),btn('Sang Ghi âm',function(){complete('apply',4)},'prim big')));return w}
+ var it=AO[i],g=gTitle(it.g),ta=el('textarea',{id:'ap-in','aria-label':'Câu dịch tiếng Anh',spellcheck:'false'}),out=el('div'),act=el('div',{class:'bar'});
+ ta.value=(ST.ap[i]&&ST.ap[i].t)||'';
+ function redraw(){var s=ST.ap[i];out.replaceChildren();act.replaceChildren();
+  var settled=s&&s.checked&&(s.ok||s.shown);ta.readOnly=!!settled;
+  if(!s||!s.checked){act.append(btn('Kiểm tra',check,'prim big'),mic(ta));return}
+  out.append(el('div',{class:'res '+(s.ok?'good':'warn')},
+   el('p',null,s.ok?'Đã dùng đúng cấu trúc.':'Chưa thấy cấu trúc cần dùng. Công thức: '+g.formula),
+   s.ok?el('p',{class:'mute'},'Khớp ý với câu mẫu: '+s.ov+'%'):null,
+   (s.ok||s.shown)?el('p',null,'Câu mẫu: '+it.m):null,
+   s.ok?el('p',{class:'note'},'Một câu hỏi có thể dịch nhiều cách. Cách khác vẫn đúng nếu dùng đúng cấu trúc.'):null));
+  if(s.ok||s.shown)act.append(btn(i+1>=AO.length?'Xem kết quả':'Câu tiếp',function(){ST.api++;save();render();window.scrollTo(0,0)},'prim big'),listen(it.m,'Nghe câu mẫu'));
+  else act.append(btn('Sửa lại',function(){ST.ap[i].checked=false;save();redraw();ta.focus()},'prim big'),btn('Xem câu mẫu',function(){ST.ap[i].shown=true;save();redraw()}))}
+ function check(){var r=checkTr(it,ta.value);if(!r){out.replaceChildren(el('p',{class:'note'},'Hãy viết câu trả lời trước.'));return}
+  var prev=ST.ap[i]||{};ST.ap[i]={t:ta.value,ok:r.ok,ov:r.ov,tries:(prev.tries||0)+1,checked:true,shown:false};save();redraw()}
+ ta.addEventListener('input',function(){var s=ST.ap[i]||(ST.ap[i]={});s.t=ta.value;save()});
+ w.append(el('p',{class:'mute',style:'margin:0'},'Câu '+(i+1)+'/'+AO.length+' · Tình huống: '+it.sc),
+  el('p',{class:'qq',style:'margin:0'},it.vi),
+  el('p',{class:'note',style:'margin:0'},'Gợi ý từ: '+it.h),
+  el('div',{class:'bar'},btn(HINTG?'Ẩn gợi ý cấu trúc':'Gợi ý cấu trúc',function(){HINTG=!HINTG;ST.ap[i]=Object.assign({},ST.ap[i]);render()},'sm'),HINTG?el('span',{class:'formula'},g.title):null),
+  ta,act,out);
+ redraw();return w}
+
+/* ---------- step 5: record ---------- */
+var RB=[null,null,null],RC={k:-1},PHINT=[false,false,false],RMSG='';
+function startSR(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+ try{var r=new SR();r.lang='en-US';r.continuous=true;r.interimResults=false;
+  r.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)RC.text=join(RC.text||'',e.results[i][0].transcript.trim())};
+  r.onend=function(){if(RC.k>=0&&RC.sr===r){try{r.start()}catch(x){}}};r.onerror=function(){};RC.sr=r;r.start()}catch(x){}}
+function startRec(k){
+ if(RC.k>=0)return;RMSG='';
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){RMSG='Trình duyệt này không ghi âm được. Hãy dùng Chrome, Edge hoặc Safari mới.';render();return}
+ if(TTS)TTS.stop();
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+  var mt=['audio/webm;codecs=opus','audio/webm','audio/mp4'].filter(function(t){return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)})[0];
+  var mr=mt?new MediaRecorder(stream,{mimeType:mt}):new MediaRecorder(stream);
+  RC={k:k,mr:mr,stream:stream,chunks:[],sr:null,text:'',t0:Date.now()};
+  mr.ondataavailable=function(e){if(e.data&&e.data.size)RC.chunks.push(e.data)};
+  mr.onstop=function(){var c=RC;setTimeout(function(){
+   stream.getTracks().forEach(function(t){t.stop()});
+   var ms=Date.now()-c.t0;RC={k:-1};
+   if(ms<1500){RMSG='Bản ghi quá ngắn. Hãy ghi lại.';render();return}
+   var blob=new Blob(c.chunks,{type:mr.mimeType||'audio/webm'});
+   if(RB[k]&&RB[k].url)URL.revokeObjectURL(RB[k].url);
+   RB[k]={url:URL.createObjectURL(blob),ms:ms,text:c.text||'',man:(RB[k]&&RB[k].man)||{}};render()},500)};
+  mr.start();startSR();render()
+ }).catch(function(){RMSG='Không mở được micro. Hãy chọn Cho phép micro khi trình duyệt hỏi.';render()})}
+function stopRec(){if(RC.k<0)return;var sr=RC.sr;RC.sr=null;if(sr){try{sr.stop()}catch(x){}}try{RC.mr.stop()}catch(x){}}
+function partCard(p,k){
+ var open=k===0||!!RB[k-1]||ST.done.rec,r=RB[k],recording=RC.k===k,t=norm(r?r.text:'');
+ var c=el('div',{class:'part'+(open?'':' locked')},el('h3',null,p.t));
+ if(!open){c.append(el('p',{class:'note',style:'margin:0'},'Ghi xong đoạn trước để mở.'));return c}
+ c.append(el('p',{style:'margin:0'},p.cue),
+  el('ul',{class:'checks'},p.items.map(function(it,j){var auto=it[1].test(t),man=r&&r.man&&r.man[j],on=auto||man;
+   return el('li',{class:on?'on':''},el('label',{class:'chk'},el('input',{type:'checkbox',checked:!!on,disabled:!r,onchange:function(e){if(r){r.man[j]=e.target.checked;render()}}}),it[0]))})),
+  el('div',{class:'bar'},btn(PHINT[k]?'Ẩn câu mẫu':'Xem câu mẫu',function(){PHINT[k]=!PHINT[k];render()},'sm')),
+  PHINT[k]?el('div',{class:'sample'},p.sample.map(function(s){return el('p',null,s)}),el('div',{class:'bar'},listen(p.sample.join(' '),'Nghe cả đoạn'))):null,
+  el('div',{class:'bar'},recording?btn('Dừng',stopRec,'rec big'):btn(r?'Ghi lại':'Ghi âm',function(){startRec(k)},'prim big'),recording?el('span',{class:'note'},'Đang ghi…'):null));
+ if(r){c.append(el('audio',{controls:true,src:r.url,'aria-label':'Nghe lại bản ghi'}));
+  if(r.text)c.append(el('p',{class:'note',style:'margin:0'},'Máy nghe được: '+r.text))}
+ return c}
+function recView(){
+ var w=panel('Ghi âm 3 đoạn'),all=RB.every(Boolean);
+ if(ST.done.rec)w.append(el('div',{class:'fb good'},el('p',null,'Hoàn thành bài học, '+ST.name+'!')));
+ else w.append(el('p',{class:'mute',style:'margin:0'},'Kể lại câu chuyện theo 3 đoạn. Nghe lại bản ghi của mình rồi ghi lại nếu muốn.'));
+ if(RMSG)w.append(el('div',{class:'fb bad'},el('p',null,RMSG)));
+ PARTS.forEach(function(p,k){w.append(partCard(p,k))});
+ if(!ST.done.rec)w.append(el('div',{class:'bar'},btn('Hoàn thành',function(){ST.done.rec=1;save();render();window.scrollTo(0,0)},'prim big'+(all?'':' dis'))));
+ else w.append(el('div',{class:'bar'},btn('Học lại từ đầu',function(){ST.done={};ST.step=0;ST.api=0;ST.ap={};VP=0;GI=0;P=null;save();render();window.scrollTo(0,0)})));
+ if(!ST.done.rec&&!all)w.lastChild.append(el('span',{class:'note'},'Cần ghi đủ 3 đoạn.'));
  return w}
 
-var RH=false,RS=false;
-function retellView(){
- var ta=el('textarea',{id:'rt','aria-label':'Bài kể lại của bạn',style:'min-height:170px',spellcheck:'false'}),wc=el('span',{class:'note'}),stat=el('p',{style:'margin:0;font-weight:600'});
- ta.value=ST.retell||'';
- var sl=RETELL_STRUCT.map(function(s){return el('li',{'data-k':s[0]},s[1])}),wl=RETELL_WORDS.map(function(s,i){return el('li',{'data-w':i},s[0])});
- function upd(){var t=norm(ta.value),a=0,b=0;
-  sl.forEach(function(li){var on=RE[li.dataset.k].test(t);li.classList.toggle('on',on);if(on)a++});
-  wl.forEach(function(li){var on=RETELL_WORDS[+li.dataset.w][1].test(t);li.classList.toggle('on',on);if(on)b++});
-  var n=t?t.split(' ').length:0;wc.textContent=n+' từ';
-  stat.textContent=!n?'Hãy bắt đầu kể.':(a>=3&&b>=6?'Rất tốt: bạn đã dùng '+a+'/4 cấu trúc và '+b+'/'+RETELL_WORDS.length+' cụm từ.':'Đã dùng '+a+'/4 cấu trúc và '+b+'/'+RETELL_WORDS.length+' cụm từ. Mục tiêu: ít nhất 3 cấu trúc và 6 cụm từ.');
-  ST.retell=ta.value;save();updateProg()}
- ta.addEventListener('input',upd);
- var w=el('section',{class:'panel'},el('h2',null,'Kể lại câu chuyện'),
-  el('p',{class:'mute',style:'margin:0'},'Không nhìn bài đọc, kể lại bằng lời của bạn trong khoảng 6 đến 8 câu. Gõ hoặc bấm Nói (nếu có). Danh sách bên dưới tự tick khi bạn dùng đúng.'),
-  el('div',{class:'bar'},
-   btn(RH?'Ẩn gợi ý':'Xem gợi ý theo thứ tự',function(){RH=!RH;ST.retell=ta.value;render()}),
-   btn(RS?'Ẩn bài mẫu':'Xem bài mẫu để so sánh',function(){RS=!RS;ST.retell=ta.value;render()})),
-  RH?el('ol',{style:'margin:0;padding-left:22px'},CUES.map(function(c){return el('li',null,c)})):null,
-  ta,el('div',{class:'bar'},mic(ta),wc),stat,
-  el('h3',{style:'font-size:1rem'},'Cấu trúc'),el('ul',{class:'checks'},sl),
-  el('h3',{style:'font-size:1rem'},'Từ và cụm từ'),el('ul',{class:'checks'},wl),
-  RS?el('div',{class:'story'},STORY.map(function(p){return el('p',{style:'margin:0;font:400 1.05rem/1.65 var(--read)'},p.map(function(s){return s.en}).join(' '))})):null);
- setTimeout(upd,0);return w}
-
-var views={doc:docView,vocab:vocabView,grammar:grammarView,quiz:quizView,translate:translateView,retell:retellView};
-var TAB='doc',NAV=$('#nav'),MAIN=$('#main');
-TABS.forEach(function(t){NAV.append(el('button',{type:'button','data-t':t[0],onclick:function(){go(t[0])}},t[1]))});
-function updateProg(){
- var known=Object.keys(ST.cards).filter(function(k){return ST.cards[k]===1}).length,
-  trOk=Object.keys(ST.tr).filter(function(k){return ST.tr[k]&&ST.tr[k].ok}).length,
-  t=norm(ST.retell||''),rs=0;RETELL_STRUCT.forEach(function(s){if(RE[s[0]].test(t))rs++});
- var p=$('#prog');p.replaceChildren(
-  el('span',null,'Thẻ nhớ: ',el('b',null,known+'/'+VOCAB.length)),
-  el('span',null,'Trắc nghiệm: ',el('b',null,ST.quizBest!=null?ST.quizBest+'/'+QUIZ.length:'chưa làm')),
-  el('span',null,'Dịch đúng cấu trúc: ',el('b',null,trOk+'/'+TR.length)),
-  el('span',null,'Kể lại: ',el('b',null,rs+'/4 cấu trúc')))}
+/* ---------- shell ---------- */
+var VIEWS=[readView,vocabView,grammarView,applyView,recView],NAV=$('#steps'),MAIN=$('#main');
+function unlocked(i){return i===0||!!ST.done[STEPS[i-1][0]]}
+function complete(key,next){ST.done[key]=1;ST.step=next;save();render();window.scrollTo(0,0)}
+function go(i){if(!unlocked(i))return;ST.step=i;save();render();window.scrollTo(0,0)}
+function renderSteps(){NAV.replaceChildren.apply(NAV,STEPS.map(function(s,i){var d=!!ST.done[s[0]],on=i===ST.step;
+ return el('button',{type:'button',class:(d?'done ':'')+(on?'on':''),disabled:!unlocked(i),'aria-current':on?'step':'false',onclick:function(){go(i)}},el('i',null,d?'✓':String(i+1)),el('span',null,s[1]))}))}
 function greet(){$('#hello').textContent=ST.name?'Chào, '+ST.name:''}
 function gateView(){var inp=el('input',{type:'text',id:'nm',placeholder:'Tên của bạn',autocomplete:'given-name','aria-label':'Tên của bạn',maxlength:'30'});
  function ok(){var v=inp.value.trim();if(!v){inp.focus();return}ST.name=v;save();render()}
@@ -404,11 +464,12 @@ function gateView(){var inp=el('input',{type:'text',id:'nm',placeholder:'Tên c�
  setTimeout(function(){inp.focus()},0);
  return el('section',{class:'gate-card'},el('p',{class:'gate-q'},'Tên của bạn?'),inp,btn('Bắt đầu',ok,'big'))}
 $('#rename').addEventListener('click',function(){ST.name='';save();render()});
-function render(){if(!ST.name){document.body.classList.add('gate');MAIN.replaceChildren(gateView());return}document.body.classList.remove('gate');greet();MAIN.replaceChildren(views[TAB]());NAV.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-current',b.dataset.t===TAB?'page':'false')});updateProg()}
-function go(t){if(location.hash.slice(1)===t){TAB=t;render();window.scrollTo(0,0)}else location.hash=t}
-function fromHash(){var h=location.hash.slice(1);TAB=views[h]?h:'doc';render();window.scrollTo(0,0)}
-window.addEventListener('hashchange',fromHash);
-fromHash();
+function render(){
+ if(!ST.name){document.body.classList.add('gate');MAIN.replaceChildren(gateView());renderVoice();return}
+ document.body.classList.remove('gate');greet();renderSteps();renderVoice();
+ if(ST.step>=VIEWS.length||!unlocked(ST.step))ST.step=0;
+ MAIN.replaceChildren(VIEWS[ST.step]())}
+render();
 })();
 </script>
 </body>
