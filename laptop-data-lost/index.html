@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laptop mất dữ liệu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{ /* neon yellow fills, ink-colored text and edges */
+--bg:#fcfcf2;--panel:#fff;--ink:#15180a;--mute:#5d6248;--line:#dfe2c4;--accent:#f4ff2e;--accent-ink:#15180a;--edge:#15180a;--hl:#fbff8a;--st:#f4ff2e;--good:#17784a;--bad:#b3361f;--ui:'Be Vietnam Pro',system-ui,sans-serif;--read:'Source Serif 4',Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1106;--panel:#191c0c;--ink:#f3f5e4;--mute:#aab08a;--line:#33381b;--accent:#f4ff2e;--accent-ink:#15180a;--edge:#f4ff2e;--hl:#5a6200;--st:#f4ff2e;--good:#8be28b;--bad:#ff8c74;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1106;--panel:#191c0c;--ink:#f3f5e4;--mute:#aab08a;--line:#33381b;--accent:#f4ff2e;--accent-ink:#15180a;--edge:#f4ff2e;--hl:#5a6200;--st:#f4ff2e;--good:#8be28b;--bad:#ff8c74;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--ui)}
+h1,h2,h3{text-wrap:balance;line-height:1.25;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--edge);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header.top{padding:28px 0 14px}
+header.top p{margin:6px 0 0;color:var(--mute);max-width:60ch}
+header.top p.kicker{color:var(--accent-ink);margin:0 0 8px}
+header.top h1{font-size:clamp(1.5rem,4.5vw,2.1rem);font-weight:700}
+.kicker{display:inline-block;font-size:.8rem;font-weight:700;letter-spacing:.06em;background:var(--accent);color:var(--accent-ink);padding:2px 12px;border-radius:999px;text-transform:uppercase;margin:0 0 8px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px}
+nav.tabs button{border:0;background:none;padding:10px 14px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap;color:var(--mute);font-weight:500;border-bottom:3px solid transparent}
+nav.tabs button[aria-current="page"]{color:var(--accent-ink);background:var(--accent);border-bottom-color:var(--edge);font-weight:700}
+.hello{display:flex;gap:10px;align-items:center;font-weight:600;color:var(--ink)!important}
+button.link{border:0;background:none;text-decoration:underline;cursor:pointer;color:var(--mute);font-size:.85rem;padding:2px}
+.gate nav.tabs,.gate #prog,.gate .hello,.gate footer{display:none}
+.gate-card{margin:8vh auto 0;max-width:420px;background:var(--accent);color:var(--accent-ink);border:3px solid var(--edge);border-radius:22px;padding:28px 24px;display:flex;flex-direction:column;gap:16px}
+.gate-q{font-size:2rem;font-weight:800;line-height:1.1;margin:0}
+.gate-card input{background:#fff;color:#15180a;border:3px solid #15180a;font-size:1.2rem;padding:12px 14px}
+.gate-card button.b{background:#15180a;color:#f4ff2e;border-color:#15180a;font-size:1.1rem;padding:12px}
+#prog{display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 0;font-size:.88rem;color:var(--mute)}
+#prog b{color:var(--ink);font-variant-numeric:tabular-nums}
+</style>
+<div class="wrap">
+ <header class="top">
+  <p class="kicker">IELTS Speaking</p>
+  <h1>Laptop mất dữ liệu</h1>
+  <p class="hello"><span id="hello"></span> <button type="button" class="link" id="rename">Đổi tên</button></p>
+  <div id="prog" aria-live="polite"></div>
+ </header>
+</div>
+<nav class="tabs" aria-label="Các phần ôn tập"><div class="wrap" id="nav"></div></nav>
+<style>
+main{max-width:860px;margin:0 auto;padding:18px 16px 56px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.panel h2{font-size:1.25rem}
+.mute{color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+button.b{border:1px solid var(--line);background:var(--panel);padding:8px 14px;border-radius:9px;cursor:pointer;font-weight:500}
+button.b:hover{border-color:var(--edge)}
+button.b.prim{background:var(--accent);color:var(--accent-ink);border:2px solid var(--edge);font-weight:700}
+button.b[disabled]{opacity:.5;cursor:default}
+button.b.sm{padding:4px 10px;font-size:.85rem}
+.tts-only,.mic-only{display:none!important}
+.has-tts .tts-only{display:inline-flex!important}
+.has-mic .mic-only{display:inline-flex!important}
+button.rec{background:var(--bad)!important;color:#fff!important;border-color:var(--bad)!important}
+label.chk{display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-size:.92rem}
+select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+textarea,input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:92px;resize:vertical}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--mute)}
+.story{display:flex;flex-direction:column;gap:18px}
+.para{display:flex;flex-direction:column;gap:6px}
+.sent{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:8px 10px;border-radius:10px;border:1px solid transparent}
+.sent.now{background:var(--hl);border-color:var(--edge)}
+.sent .en{font:400 1.12rem/1.65 var(--read);margin:0}
+.sent .vi{grid-column:2;margin:0;color:var(--mute);font-size:.92rem}
+.sent .tts-only{grid-row:1;align-self:start;margin-top:4px}
+mark{border-radius:4px;padding:0 3px;color:inherit}
+mark.kw{background:var(--hl);color:inherit}
+mark.st{background:var(--st);color:#15180a;border-bottom:3px solid #15180a}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.legend i.kw{background:var(--hl);border:1px solid var(--line)}.legend i.st{background:var(--st);border-bottom:3px solid #15180a}
+</style>
+<main id="main"></main>
+<style>
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;align-self:flex-start}
+.seg button{border:0;background:none;padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.card{display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;min-height:190px;padding:22px;border:2px solid var(--line);border-radius:16px;background:var(--bg);cursor:pointer;width:100%}
+.card .en{font-size:1.5rem;font-weight:700}
+.card .vi{font-size:1.35rem;font-weight:700;background:var(--accent);color:var(--accent-ink);padding:2px 12px;border-radius:8px}
+.card .ex{font:italic 1.05rem/1.5 var(--read)}
+.card small{color:var(--mute)}
+.center{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.fb{padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
+.fb.good{border-color:var(--good);color:var(--good)}.fb.bad{border-color:var(--bad);color:var(--bad)}
+.fb p{margin:0}.fb p+p{margin-top:4px}.fb .ink{color:var(--ink)}
+.gcard{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.gcard h3{font:600 1.15rem/1.3 var(--read)}
+.formula{font-weight:700;background:var(--st);color:#15180a;padding:6px 10px;border-radius:8px;align-self:flex-start}
+.gcard ul{margin:0;padding-left:20px}
+.ex-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.opt{display:block;width:100%;text-align:left;padding:10px 14px;margin-top:8px;border:1px solid var(--line);background:var(--panel);border-radius:10px;cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--edge)}
+.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--panel))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--panel))}
+.qq{font:600 1.15rem/1.5 var(--read)}
+.titem{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.titem .vi{font-weight:600}
+.res{padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
+.res.good{border-color:var(--good)}.res.warn{border-color:var(--bad)}
+.res p{margin:0}.res p+p{margin-top:4px}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 12px;list-style:none;padding:0;margin:0}
+.checks li{padding:4px 8px;border-radius:8px;border:1px solid var(--line);font-size:.92rem;display:flex;gap:8px}
+.checks li.on{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))}
+.checks li::before{content:"○";color:var(--mute)}
+.checks li.on::before{content:"✓";color:var(--good);font-weight:700}
+.note{font-size:.85rem;color:var(--mute);max-width:70ch}
+footer.f{max-width:860px;margin:0 auto;padding:0 16px 40px}
+</style>
+<script>
+(function(){
+'use strict';
+var STORY=[
+ [{en:"I had a problem with my laptop, so I decided to call a technician.",vi:"Laptop của tôi gặp sự cố nên tôi quyết định gọi thợ kỹ thuật."},
+  {en:"At first, I thought it was just a minor technical issue, but unfortunately, the situation turned out to be much worse than I expected.",vi:"Lúc đầu tôi nghĩ đó chỉ là một lỗi kỹ thuật nhỏ, nhưng không may, tình hình hóa ra tệ hơn nhiều so với tôi mong đợi."}],
+ [{en:"The technician tried several ways to fix the problem, but somehow, all of my important data was lost during the repair process.",vi:"Người thợ đã thử nhiều cách để sửa, nhưng không hiểu sao toàn bộ dữ liệu quan trọng của tôi bị mất trong quá trình sửa chữa."},
+  {en:"This included my personal documents, work-related files, photos, and some important study materials that I had collected over the years.",vi:"Trong đó có tài liệu cá nhân, tệp liên quan đến công việc, ảnh và một số tài liệu học tập quan trọng mà tôi đã tích lũy qua nhiều năm."}],
+ [{en:"I was extremely frustrated and disappointed because I hadn't backed up my data regularly.",vi:"Tôi cực kỳ bực bội và thất vọng vì đã không sao lưu dữ liệu thường xuyên."},
+  {en:"I felt like I had lost a lot of valuable information, and it took me quite a while to accept the situation.",vi:"Tôi cảm thấy như mình đã mất rất nhiều thông tin có giá trị, và tôi phải mất khá lâu mới chấp nhận được chuyện đó."}],
+ [{en:"Since then, I've learned a valuable lesson: always back up important files to an external hard drive or cloud storage to avoid losing them in the future.",vi:"Kể từ đó, tôi rút ra một bài học quý giá: luôn sao lưu các tệp quan trọng vào ổ cứng ngoài hoặc lưu trữ đám mây để tránh mất chúng trong tương lai."}]
+];
+var FLAT=[].concat.apply([],STORY);
+var VOCAB=[
+ {en:"Have a laptop repaired",vi:"Mang laptop đi sửa",ex:"I had my laptop repaired at a small shop near my house."},
+ {en:"A minor technical issue",vi:"Một lỗi kỹ thuật nhỏ",ex:"It looked like a minor technical issue at first."},
+ {en:"Turn out to be",vi:"Hóa ra là",ex:"The trip turned out to be more expensive than planned."},
+ {en:"The repair process",vi:"Quá trình sửa chữa",ex:"The repair process took three days."},
+ {en:"Personal documents",vi:"Tài liệu cá nhân",ex:"Keep your personal documents in a safe folder."},
+ {en:"Work-related files",vi:"Tệp liên quan đến công việc",ex:"I keep all my work-related files in one place."},
+ {en:"Study materials",vi:"Tài liệu học tập",ex:"I lost all my study materials for the IELTS exam."},
+ {en:"Back up my data",vi:"Sao lưu dữ liệu",ex:"I back up my data every Sunday evening."},
+ {en:"Lose valuable information",vi:"Mất thông tin có giá trị",ex:"Without a backup, you may lose valuable information."},
+ {en:"External hard drive",vi:"Ổ cứng ngoài",ex:"I copied my photos to an external hard drive."},
+ {en:"Cloud storage",vi:"Lưu trữ đám mây",ex:"Cloud storage lets me open my files on any device."},
+ {en:"Learn a valuable lesson",vi:"Rút ra một bài học quý giá",ex:"I learned a valuable lesson from that mistake."}
+];
+var GRAM=[
+ {id:"s1",title:"Much worse than I expected",vn:"Tệ hơn rất nhiều so với tôi mong đợi",formula:"much / far / a lot + so sánh hơn + than I (had) expected",use:"Dùng khi kết quả khác xa kỳ vọng, tốt hơn hay tệ hơn đều được. Thêm much, far hoặc a lot trước so sánh hơn để nhấn mạnh.",ex:["The exam was much harder than I expected.","The hotel was far cheaper than I had thought."],story:"the situation turned out to be much worse than I expected"},
+ {id:"s2",title:"I hadn't backed up my data regularly",vn:"Tôi đã không sao lưu dữ liệu thường xuyên",formula:"I hadn't + V3 (+ regularly / enough / in time)",use:"Quá khứ hoàn thành phủ định: việc bạn đã không làm trước một mốc trong quá khứ. Hay dùng để giải thích nguyên nhân, thường nối với so.",ex:["I hadn't saved the file, so I had to type it again.","She hadn't studied enough, so she failed the test."],story:"I was extremely frustrated because I hadn't backed up my data regularly"},
+ {id:"s3",title:"It took me quite a while to accept the situation",vn:"Tôi đã mất khá nhiều thời gian để chấp nhận tình huống đó",formula:"It took + người + (quite) a while / a long time / 2 hours + to + V",use:"Nói về thời gian cần để làm hoặc vượt qua việc gì. Chủ ngữ là It, sau took là người, rồi đến thời gian và to V.",ex:["It took me quite a while to get used to my new job.","It took us two hours to find the hotel."],story:"it took me quite a while to accept the situation"},
+ {id:"s4",title:"Since then, I've learned a valuable lesson",vn:"Kể từ đó, tôi đã rút ra một bài học quý giá",formula:"Since then, I + have + V3 ...",use:"Hiện tại hoàn thành: nói về điều thay đổi hoặc bài học tính từ một sự việc trong quá khứ đến nay. Rất hợp để kết thúc một câu chuyện.",ex:["Since then, I've checked every message twice.","Since then, she has never left her bag alone."],story:"Since then, I've learned a valuable lesson"}
+];
+var QUIZ=[
+ {q:"I had my laptop ___ by a technician.",o:["repair","repaired","repairing"],a:1,w:"Have + vật + V3: nhờ người khác làm việc gì cho mình."},
+ {q:"At first it looked easy, but it turned ___ to be much harder.",o:["up","out","off"],a:1,w:"Turn out to be nghĩa là hóa ra là."},
+ {q:"You should ___ your files every week.",o:["back up","backup","backed up"],a:0,w:"Back up (hai từ) là động từ. Backup (một từ) là danh từ. Sau should dùng động từ nguyên mẫu."},
+ {q:"I hadn't saved the file, ___ I had to type it again.",o:["but","so","although"],a:1,w:"So chỉ kết quả của việc chưa lưu file."},
+ {q:"The exam was much harder ___ I expected.",o:["than","that","as"],a:0,w:"So sánh hơn đi với than."},
+ {q:"It took me quite a while ___ the situation.",o:["accept","to accept","accepting"],a:1,w:"It took + người + thời gian + to V."},
+ {q:"Since then, I've ___ a valuable lesson.",o:["learn","learned","learning"],a:1,w:"Have + V3. Learned hoặc learnt đều được."},
+ {q:"My photos are saved on cloud ___, so I can open them on any device.",o:["storage","store","stored"],a:0,w:"Cloud storage là danh từ ghép nghĩa là lưu trữ đám mây."}
+];
+var TR=[
+ {g:"s1",vi:"Bài kiểm tra khó hơn nhiều so với tôi mong đợi.",m:"The test was much harder than I expected.",h:"test, much harder"},
+ {g:"s1",vi:"Căn phòng khách sạn nhỏ hơn nhiều so với tôi nghĩ.",m:"The hotel room was much smaller than I thought.",h:"hotel room, much smaller"},
+ {g:"s2",vi:"Tôi đã không ôn bài thường xuyên nên điểm rất thấp.",m:"I hadn't reviewed my lessons regularly, so my score was very low.",h:"review lessons, regularly, score"},
+ {g:"s2",vi:"Tôi đã không kiểm tra xe thường xuyên nên nó hỏng giữa đường.",m:"I hadn't checked my bike regularly, so it broke down on the way.",h:"check, break down, on the way"},
+ {g:"s3",vi:"Tôi mất khá lâu để làm quen với thành phố mới.",m:"It took me quite a while to get used to the new city.",h:"get used to"},
+ {g:"s3",vi:"Tôi mất khá nhiều thời gian để viết xong bài luận.",m:"It took me quite a while to finish the essay.",h:"finish, essay"},
+ {g:"s4",vi:"Kể từ đó, tôi luôn kiểm tra kỹ trước khi nộp bài.",m:"Since then, I have always double-checked my work before submitting it.",h:"double-check, submit"},
+ {g:"s4",vi:"Kể từ đó, tôi đã rút ra một bài học quý giá: không bao giờ để việc đến phút cuối.",m:"Since then, I've learned a valuable lesson: never leave things until the last minute.",h:"valuable lesson, the last minute"}
+];
+var RE={
+ s1:/\b(much|far|a lot|way) (\w+ ){1,2}than i (had )?(expected|thought|imagined)/,
+ s2:/\b(hadn't|had not) \w+/,
+ s3:/\bit took \w+ (quite )?(a )?(while|long time|lot of time|\d+ \w+|\w+ (minutes|hours|days|weeks|months|years)) to \w+/,
+ s4:/\bsince then,? (i've|i have|we've|we have|she has|he has|she's|he's|they've|they have) \w+/
+};
+var RETELL_STRUCT=[["s1","much worse than I expected"],["s2","I hadn't + V3"],["s3","It took me quite a while to ..."],["s4","Since then, I've learned ..."]];
+var RETELL_WORDS=[["minor technical issue",/minor (technical )?(issue|problem)/],["turned out to be",/turn(ed|s)? out/],["the repair process",/repair process/],["personal documents",/personal documents/],["work-related files",/work-related files/],["study materials",/study materials/],["back up (my data)",/back(ed)? up/],["external hard drive",/external hard (drive|disk)/],["cloud storage",/cloud storage/],["a valuable lesson",/valuable lesson/]];
+var CUES=["Laptop có vấn đề, gọi thợ","Tưởng lỗi nhỏ, hóa ra tệ hơn mong đợi","Thợ sửa nhưng mất hết dữ liệu: tài liệu cá nhân, tệp công việc, ảnh, tài liệu học","Bực bội vì đã không sao lưu thường xuyên","Mất khá lâu mới chấp nhận","Bài học: luôn sao lưu vào ổ cứng ngoài hoặc đám mây"];
+var TABS=[["doc","Đọc & nghe"],["vocab","Từ vựng"],["grammar","Cấu trúc"],["quiz","Trắc nghiệm"],["translate","Dịch"],["retell","Kể lại"]];
+
+/* ---------- helpers ---------- */
+function el(tag,at){var e=document.createElement(tag);if(at)for(var k in at){var v=at[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k.indexOf('on')===0)e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}
+ for(var i=2;i<arguments.length;i++){var c=arguments[i];if(Array.isArray(c)){c.forEach(function(x){if(x!=null&&x!==false)e.append(x instanceof Node?x:String(x))})}else if(c!=null&&c!==false)e.append(c instanceof Node?c:String(c))}
+ return e}
+function btn(label,fn,cls){return el('button',{type:'button',class:'b '+(cls||''),onclick:fn},label)}
+function norm(s){return String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' \-]/g,' ').replace(/\s+/g,' ').trim()}
+function stripArt(s){return norm(s).replace(/\b(a|an|the|my|your)\b/g,'').replace(/\s+/g,' ').trim()}
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function join(a,b){return (a&&!/\s$/.test(a)?a+' ':a)+b}
+var $=function(s){return document.querySelector(s)};
+
+/* ---------- storage ---------- */
+var KEY='laptop-review-v1',ST={name:'',cards:{},quizBest:null,testBest:null,tr:{},retell:'',read:false};
+try{var raw=localStorage.getItem(KEY);if(raw)ST=Object.assign(ST,JSON.parse(raw))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+
+/* ---------- voice (optional) ---------- */
+var TTS=null,DICT=null,RATE=1,MIC={on:false,ta:null,btn:null,base:''};
+function say(text){if(!TTS)return;TTS.speak(text,{language:'en',rate:RATE}).catch(function(){})}
+function listen(text,label){return el('button',{type:'button',class:'b sm tts-only','aria-label':'Nghe: '+text,onclick:function(){say(text)}},label||'Nghe')}
+function mic(ta){var b=el('button',{type:'button',class:'b sm mic-only','aria-label':'Nói để nhập câu trả lời',onclick:function(){
+ if(!DICT)return;if(MIC.on&&MIC.btn===b){DICT.stop();return}
+ MIC.ta=ta;MIC.btn=b;MIC.base=ta.value;DICT.start().catch(function(){})}},'Nói');return b}
+function fire(ta){ta.dispatchEvent(new Event('input',{bubbles:true}))}
+function pickVoice(){var vs=window.speechSynthesis?speechSynthesis.getVoices():[];var en=vs.filter(function(v){return /^en[-_]/i.test(v.lang)});return en.filter(function(v){return /en[-_]US/i.test(v.lang)})[0]||en[0]||null}
+function webTTS(){if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance)return null;
+ var tok=0,cbLine=function(){},cbState=function(){};
+ return{speak:function(x,o){speechSynthesis.cancel();var my=++tok,lines=Array.isArray(x)?x:[{text:x,rate:o&&o.rate}],i=0;
+   return new Promise(function(res){function next(){if(my!==tok){res();return}if(i>=lines.length){cbState({state:'idle'});res();return}
+    var l=lines[i++],u=new SpeechSynthesisUtterance(l.text);u.lang='en-US';u.rate=l.rate||1;var v=pickVoice();if(v)u.voice=v;
+    u.onstart=function(){if(my===tok)cbLine({id:l.id})};u.onend=next;u.onerror=function(){if(my===tok){cbState({state:'idle'})}res()};speechSynthesis.speak(u)}next()})},
+  stop:function(){tok++;speechSynthesis.cancel();cbState({state:'idle'})},onLine:function(f){cbLine=f},onState:function(f){cbState=f}}}
+function webDict(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+ var rec=null,cbP=function(){},cbF=function(){},cbS=function(){};
+ return{start:function(){rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=true;
+   rec.onstart=function(){cbS({state:'listening'})};rec.onend=function(){cbS({state:'idle'})};rec.onerror=function(){cbS({state:'idle'})};
+   rec.onresult=function(e){var interim='';for(var i=e.resultIndex;i<e.results.length;i++){var r=e.results[i];if(r.isFinal)cbF({text:r[0].transcript.trim()});else interim+=r[0].transcript}if(interim)cbP({text:interim.trim()})};
+   try{rec.start()}catch(x){}return Promise.resolve()},
+  stop:function(){try{rec&&rec.stop()}catch(x){}return Promise.resolve()},onPartial:function(f){cbP=f},onFinal:function(f){cbF=f},onState:function(f){cbS=f}}}
+(function(){var t=webTTS();if(t){TTS=t;document.body.classList.add('has-tts');
+  t.onLine(function(o){document.querySelectorAll('.sent.now').forEach(function(x){x.classList.remove('now')});var n=o&&o.id&&document.getElementById(o.id);if(n){n.classList.add('now');n.scrollIntoView({block:'nearest',behavior:'smooth'})}});
+  t.onState(function(s){if(s&&s.state==='idle')document.querySelectorAll('.sent.now').forEach(function(x){x.classList.remove('now')})})}
+ var d=webDict();if(d){DICT=d;document.body.classList.add('has-mic');
+  d.onPartial(function(o){if(MIC.ta&&MIC.on){MIC.ta.value=join(MIC.base,o.text);fire(MIC.ta)}});
+  d.onFinal(function(o){if(MIC.ta){MIC.base=join(MIC.base,o.text);MIC.ta.value=MIC.base;fire(MIC.ta)}});
+  d.onState(function(s){MIC.on=s.state==='listening';if(MIC.btn){MIC.btn.textContent=MIC.on?'Dừng':'Nói';MIC.btn.classList.toggle('rec',MIC.on)}})}})();
+
+/* ---------- highlight ---------- */
+var PH=[["much worse than I expected","st"],["I hadn't backed up","st"],["it took me quite a while to accept","st"],["Since then, I've learned a valuable lesson","st"],["minor technical issue","kw"],["turned out to be","kw"],["repair process","kw"],["personal documents","kw"],["work-related files","kw"],["study materials","kw"],["valuable information","kw"],["external hard drive","kw"],["cloud storage","kw"],["back up","kw"]];
+var HRE=new RegExp('('+PH.map(function(p){return p[0]}).sort(function(a,b){return b.length-a.length}).map(esc).join('|')+')','gi'),HC={};
+PH.forEach(function(p){HC[p[0].toLowerCase()]=p[1]});
+var SHOWVI=false,SHOWHL=true;
+function hl(text){if(!SHOWHL)return[text];var out=[],last=0,m;HRE.lastIndex=0;
+ while((m=HRE.exec(text))){if(m.index>last)out.push(text.slice(last,m.index));out.push(el('mark',{class:HC[m[0].toLowerCase()]||'kw'},m[0]));last=m.index+m[0].length}
+ if(last<text.length)out.push(text.slice(last));return out}
+
+/* ---------- views ---------- */
+function docView(){
+ ST.read=true;save();
+ var rate=el('select',{id:'rate','aria-label':'Tốc độ đọc',onchange:function(e){RATE=+e.target.value}},
+  el('option',{value:'0.8',selected:RATE===0.8},'Đọc chậm'),el('option',{value:'1',selected:RATE===1},'Đọc bình thường'));
+ var bar=el('div',{class:'bar'},
+  btn('Nghe cả bài',function(){if(!TTS)return;TTS.speak(FLAT.map(function(s,i){return{text:s.en,id:'s'+i,language:'en',rate:RATE}})).catch(function(){})},'prim tts-only'),
+  btn('Dừng',function(){if(TTS)TTS.stop()},'tts-only'),
+  el('span',{class:'tts-only'},rate),
+  el('label',{class:'chk'},el('input',{type:'checkbox',checked:SHOWVI,onchange:function(e){SHOWVI=e.target.checked;render()}}),'Hiện bản dịch'),
+  el('label',{class:'chk'},el('input',{type:'checkbox',checked:SHOWHL,onchange:function(e){SHOWHL=e.target.checked;render()}}),'Tô sáng từ và cấu trúc'));
+ var n=0,story=el('div',{class:'story'},STORY.map(function(p){
+  return el('div',{class:'para'},p.map(function(s){var i=n++;
+   return el('div',{class:'sent',id:'s'+i},listen(s.en),el('p',{class:'en'},hl(s.en)),SHOWVI?el('p',{class:'vi'},s.vi):null)}))}));
+ return el('section',{class:'panel'},el('h2',null,'Bài kể lại'),
+  el('p',{class:'mute',style:'margin:0'},'Đọc to từng câu, rồi tự kể lại.'),
+  bar,
+  el('div',{class:'legend'},el('span',null,el('i',{class:'st'}),'Cấu trúc cần dùng lại'),el('span',null,el('i',{class:'kw'}),'Từ và cụm cần nhớ')),
+  story,
+  el('div',{class:'bar'},btn('Sang phần Từ vựng',function(){go('vocab')},'prim')))}
+
+var CI=0,FLIP=false,VMODE='cards',VT=null;
+function segBtn(label,mode){return el('button',{type:'button','aria-pressed':String(VMODE===mode),onclick:function(){VMODE=mode;render()}},label)}
+function vocabView(){
+ return el('section',{class:'panel'},el('h2',null,'Từ vựng và cụm từ'),
+  el('div',{class:'seg'},segBtn('Thẻ ghi nhớ','cards'),segBtn('Kiểm tra gõ','test')),
+  VMODE==='cards'?cardsUI():testUI())}
+function cardsUI(){
+ var v=VOCAB[CI],known=Object.keys(ST.cards).filter(function(k){return ST.cards[k]===1}).length;
+ function rate(val){ST.cards[CI]=val;save();CI=(CI+1)%VOCAB.length;FLIP=false;render()}
+ var card=el('button',{type:'button',class:'card','aria-label':'Lật thẻ',onclick:function(){FLIP=!FLIP;render()}},
+  FLIP?[el('span',{class:'vi'},v.vi),el('span',{class:'ex'},v.ex)]:[el('span',{class:'en'},v.en),el('small',null,'Chạm để xem nghĩa')]);
+ return el('div',{class:'center',style:'align-items:stretch'},
+  el('p',{class:'mute',style:'margin:0'},'Thẻ '+(CI+1)+'/'+VOCAB.length+' · Đã nhớ '+known+'/'+VOCAB.length),
+  card,
+  el('div',{class:'bar'},listen(v.en,'Nghe cụm từ'),FLIP?listen(v.ex,'Nghe câu ví dụ'):null),
+  el('div',{class:'bar'},
+   btn('Trước',function(){CI=(CI+VOCAB.length-1)%VOCAB.length;FLIP=false;render()}),
+   btn('Chưa nhớ',function(){rate(0)}),btn('Đã nhớ',function(){rate(1)},'prim'),
+   btn('Sau',function(){CI=(CI+1)%VOCAB.length;FLIP=false;render()}),
+   btn('Xoá tiến độ thẻ',function(){ST.cards={};CI=0;FLIP=false;save();render()},'sm')))}
+function startTest(){VT={order:shuffle(VOCAB.map(function(_,i){return i})),i:0,score:0,fb:null,done:false};render()}
+function testUI(){
+ if(!VT)return el('div',{class:'center'},el('p',null,'12 câu: nhìn nghĩa tiếng Việt và gõ lại cụm tiếng Anh. Khi chấm, hệ thống bỏ qua a, an, the, my và chữ hoa.'),
+  ST.testBest!=null?el('p',{class:'mute',style:'margin:0'},'Điểm cao nhất: '+ST.testBest+'/12'):null,btn('Bắt đầu',startTest,'prim'));
+ if(VT.done)return el('div',{class:'center'},el('h3',null,'Kết quả: '+VT.score+'/12'),
+  el('p',{class:'mute',style:'margin:0'},VT.score>=10?'Rất tốt. Sang phần Cấu trúc nhé.':'Quay lại thẻ ghi nhớ, rồi thử lại để vượt điểm cũ.'),
+  el('div',{class:'bar'},btn('Làm lại',startTest,'prim'),btn('Về thẻ ghi nhớ',function(){VMODE='cards';render()})));
+ var v=VOCAB[VT.order[VT.i]];
+ var inp=el('input',{type:'text',id:'vt-in',autocomplete:'off',autocapitalize:'off',spellcheck:'false','aria-label':'Gõ cụm tiếng Anh',disabled:!!VT.fb});
+ function check(){if(VT.fb)return;var ok=stripArt(inp.value)===stripArt(v.en);if(ok)VT.score++;VT.fb={ok:ok,ans:v.en,mine:inp.value};render()}
+ function next(){VT.fb=null;VT.i++;if(VT.i>=VOCAB.length){VT.done=true;if(ST.testBest==null||VT.score>ST.testBest)ST.testBest=VT.score;save()}render()}
+ inp.addEventListener('keydown',function(e){if(e.key==='Enter')check()});
+ if(VT.fb)inp.value=VT.fb.mine;
+ setTimeout(function(){var x=$('#vt-in');if(x&&!VT.fb)x.focus()},0);
+ return el('div',{class:'center',style:'align-items:stretch'},
+  el('p',{class:'mute',style:'margin:0'},'Câu '+(VT.i+1)+'/12 · Đúng '+VT.score),
+  el('p',{class:'qq',style:'margin:0'},v.vi),inp,
+  VT.fb?el('div',{class:'fb '+(VT.fb.ok?'good':'bad')},el('p',null,VT.fb.ok?'Đúng.':'Chưa đúng.'),el('p',{class:'ink'},'Đáp án: '+VT.fb.ans)):null,
+  el('div',{class:'bar'},VT.fb?btn(VT.i+1>=VOCAB.length?'Xem kết quả':'Câu tiếp',next,'prim'):btn('Kiểm tra',check,'prim'),VT.fb?listen(VT.fb.ans):null))}
+
+function grammarView(){
+ return el('section',{class:'panel'},el('h2',null,'4 cấu trúc cần dùng lại'),
+  el('p',{class:'mute',style:'margin:0'},'Mỗi cấu trúc có công thức, cách dùng và hai câu ví dụ. Học xong, sang phần Dịch để dùng ngay.'),
+  GRAM.map(function(g,i){return el('div',{class:'gcard'},
+   el('h3',null,(i+1)+'. '+g.title),el('p',{class:'mute',style:'margin:0'},g.vn),
+   el('span',{class:'formula'},g.formula),el('p',{style:'margin:0'},g.use),
+   el('p',{class:'note',style:'margin:0'},'Trong bài: "…'+g.story+'…"'),
+   el('ul',null,g.ex.map(function(x){return el('li',null,el('div',{class:'ex-row'},el('span',null,x),listen(x)))})))}),
+  el('div',{class:'bar'},btn('Làm trắc nghiệm',function(){go('quiz')},'prim'),btn('Sang phần Dịch',function(){go('translate')})))}
+
+var Q=null;
+function quizView(){
+ if(!Q)Q={i:0,score:0,pick:null,done:false};
+ var w=el('section',{class:'panel'},el('h2',null,'Trắc nghiệm 8 câu'));
+ if(Q.done){w.append(el('h3',null,'Kết quả: '+Q.score+'/'+QUIZ.length),
+  el('p',{class:'mute',style:'margin:0'},ST.quizBest!=null?'Điểm cao nhất: '+ST.quizBest+'/'+QUIZ.length:''),
+  el('div',{class:'bar'},btn('Làm lại',function(){Q=null;render()},'prim'),btn('Sang phần Dịch',function(){go('translate')})));return w}
+ var q=QUIZ[Q.i];
+ w.append(el('p',{class:'mute',style:'margin:0'},'Câu '+(Q.i+1)+'/'+QUIZ.length+' · Đúng '+Q.score),el('p',{class:'qq',style:'margin:0'},q.q));
+ q.o.forEach(function(o,k){var cls='opt'+(Q.pick!=null?(k===q.a?' ok':(k===Q.pick?' no':'')):'');
+  w.append(el('button',{type:'button',class:cls,disabled:Q.pick!=null,onclick:function(){Q.pick=k;if(k===q.a)Q.score++;render()}},o))});
+ if(Q.pick!=null){w.append(el('div',{class:'fb '+(Q.pick===q.a?'good':'bad')},el('p',null,Q.pick===q.a?'Đúng.':'Chưa đúng. Đáp án: '+q.o[q.a]),el('p',{class:'ink'},q.w)),
+  btn(Q.i+1>=QUIZ.length?'Xem kết quả':'Câu tiếp',function(){Q.pick=null;Q.i++;if(Q.i>=QUIZ.length){Q.done=true;if(ST.quizBest==null||Q.score>ST.quizBest)ST.quizBest=Q.score;save()}render()},'prim'))}
+ return w}
+
+function gTitle(id){return GRAM.filter(function(g){return g.id===id})[0]}
+function trResult(i,r){
+ var g=gTitle(TR[i].g);
+ return el('div',{class:'res '+(r.ok?'good':'warn')},
+  el('p',null,r.ok?'Đã dùng đúng cấu trúc: '+g.title:'Chưa thấy cấu trúc: '+g.title+'. Công thức: '+g.formula),
+  el('p',{class:'mute'},'Khớp ý với câu mẫu: '+r.ov+'%'),
+  el('p',null,'Câu mẫu: '+TR[i].m),
+  el('p',{class:'note'},'Đây là một cách dịch. Cách khác vẫn tốt nếu dùng đúng cấu trúc.'))}
+function checkTr(i,text){
+ var t=norm(text);if(!t)return null;
+ var ok=RE[TR[i].g].test(t);
+ var words=Array.from(new Set(norm(TR[i].m).split(' ').filter(function(w){return w.length>3})));
+ var mine=new Set(t.split(' ')),hit=words.filter(function(w){return mine.has(w)}).length;
+ return{t:text,ok:ok,ov:words.length?Math.round(hit*100/words.length):0}}
+function translateView(){
+ var sum=el('p',{class:'mute',style:'margin:0',id:'trsum'});
+ function upd(){var n=Object.keys(ST.tr).filter(function(k){return ST.tr[k]&&ST.tr[k].ok}).length;sum.textContent='Đã dùng đúng cấu trúc: '+n+'/'+TR.length+' câu'}
+ upd();
+ var w=el('section',{class:'panel'},el('h2',null,'Dịch Việt sang Anh để dùng lại cấu trúc'),
+  el('p',{class:'mute',style:'margin:0'},'Mỗi câu gắn với một cấu trúc. Hệ thống kiểm tra bạn có dùng đúng cấu trúc không, rồi cho xem câu mẫu.'),sum);
+ TR.forEach(function(it,i){
+  var g=gTitle(it.g),ta=el('textarea',{id:'tr'+i,'aria-label':'Câu dịch số '+(i+1),spellcheck:'false'}),out=el('div');
+  ta.value=(ST.tr[i]&&ST.tr[i].t)||'';
+  if(ST.tr[i]&&ST.tr[i].t&&ST.tr[i].ov!=null)out.append(trResult(i,ST.tr[i]));
+  ta.addEventListener('input',function(){ST.tr[i]=Object.assign({},ST.tr[i],{t:ta.value});save()});
+  w.append(el('div',{class:'titem'},
+   el('p',{class:'note',style:'margin:0'},'Câu '+(i+1)+' · cấu trúc: '+g.title),
+   el('p',{class:'vi',style:'margin:0'},it.vi),
+   el('p',{class:'note',style:'margin:0'},'Gợi ý từ: '+it.h),ta,
+   el('div',{class:'bar'},btn('Kiểm tra',function(){var r=checkTr(i,ta.value);out.replaceChildren(r?(ST.tr[i]=r,save(),trResult(i,r)):el('p',{class:'note'},'Hãy viết câu trả lời trước.'));upd();updateProg()},'prim'),mic(ta),
+    btn('Nghe câu mẫu',function(){say(it.m)},'sm tts-only')),out))});
+ return w}
+
+var RH=false,RS=false;
+function retellView(){
+ var ta=el('textarea',{id:'rt','aria-label':'Bài kể lại của bạn',style:'min-height:170px',spellcheck:'false'}),wc=el('span',{class:'note'}),stat=el('p',{style:'margin:0;font-weight:600'});
+ ta.value=ST.retell||'';
+ var sl=RETELL_STRUCT.map(function(s){return el('li',{'data-k':s[0]},s[1])}),wl=RETELL_WORDS.map(function(s,i){return el('li',{'data-w':i},s[0])});
+ function upd(){var t=norm(ta.value),a=0,b=0;
+  sl.forEach(function(li){var on=RE[li.dataset.k].test(t);li.classList.toggle('on',on);if(on)a++});
+  wl.forEach(function(li){var on=RETELL_WORDS[+li.dataset.w][1].test(t);li.classList.toggle('on',on);if(on)b++});
+  var n=t?t.split(' ').length:0;wc.textContent=n+' từ';
+  stat.textContent=!n?'Hãy bắt đầu kể.':(a>=3&&b>=6?'Rất tốt: bạn đã dùng '+a+'/4 cấu trúc và '+b+'/'+RETELL_WORDS.length+' cụm từ.':'Đã dùng '+a+'/4 cấu trúc và '+b+'/'+RETELL_WORDS.length+' cụm từ. Mục tiêu: ít nhất 3 cấu trúc và 6 cụm từ.');
+  ST.retell=ta.value;save();updateProg()}
+ ta.addEventListener('input',upd);
+ var w=el('section',{class:'panel'},el('h2',null,'Kể lại câu chuyện'),
+  el('p',{class:'mute',style:'margin:0'},'Không nhìn bài đọc, kể lại bằng lời của bạn trong khoảng 6 đến 8 câu. Gõ hoặc bấm Nói (nếu có). Danh sách bên dưới tự tick khi bạn dùng đúng.'),
+  el('div',{class:'bar'},
+   btn(RH?'Ẩn gợi ý':'Xem gợi ý theo thứ tự',function(){RH=!RH;ST.retell=ta.value;render()}),
+   btn(RS?'Ẩn bài mẫu':'Xem bài mẫu để so sánh',function(){RS=!RS;ST.retell=ta.value;render()})),
+  RH?el('ol',{style:'margin:0;padding-left:22px'},CUES.map(function(c){return el('li',null,c)})):null,
+  ta,el('div',{class:'bar'},mic(ta),wc),stat,
+  el('h3',{style:'font-size:1rem'},'Cấu trúc'),el('ul',{class:'checks'},sl),
+  el('h3',{style:'font-size:1rem'},'Từ và cụm từ'),el('ul',{class:'checks'},wl),
+  RS?el('div',{class:'story'},STORY.map(function(p){return el('p',{style:'margin:0;font:400 1.05rem/1.65 var(--read)'},p.map(function(s){return s.en}).join(' '))})):null);
+ setTimeout(upd,0);return w}
+
+var views={doc:docView,vocab:vocabView,grammar:grammarView,quiz:quizView,translate:translateView,retell:retellView};
+var TAB='doc',NAV=$('#nav'),MAIN=$('#main');
+TABS.forEach(function(t){NAV.append(el('button',{type:'button','data-t':t[0],onclick:function(){go(t[0])}},t[1]))});
+function updateProg(){
+ var known=Object.keys(ST.cards).filter(function(k){return ST.cards[k]===1}).length,
+  trOk=Object.keys(ST.tr).filter(function(k){return ST.tr[k]&&ST.tr[k].ok}).length,
+  t=norm(ST.retell||''),rs=0;RETELL_STRUCT.forEach(function(s){if(RE[s[0]].test(t))rs++});
+ var p=$('#prog');p.replaceChildren(
+  el('span',null,'Thẻ nhớ: ',el('b',null,known+'/'+VOCAB.length)),
+  el('span',null,'Trắc nghiệm: ',el('b',null,ST.quizBest!=null?ST.quizBest+'/'+QUIZ.length:'chưa làm')),
+  el('span',null,'Dịch đúng cấu trúc: ',el('b',null,trOk+'/'+TR.length)),
+  el('span',null,'Kể lại: ',el('b',null,rs+'/4 cấu trúc')))}
+function greet(){$('#hello').textContent=ST.name?'Chào, '+ST.name:''}
+function gateView(){var inp=el('input',{type:'text',id:'nm',placeholder:'Tên của bạn',autocomplete:'given-name','aria-label':'Tên của bạn',maxlength:'30'});
+ function ok(){var v=inp.value.trim();if(!v){inp.focus();return}ST.name=v;save();render()}
+ inp.addEventListener('keydown',function(e){if(e.key==='Enter')ok()});
+ setTimeout(function(){inp.focus()},0);
+ return el('section',{class:'gate-card'},el('p',{class:'gate-q'},'Tên của bạn?'),inp,btn('Bắt đầu',ok,'big'))}
+$('#rename').addEventListener('click',function(){ST.name='';save();render()});
+function render(){if(!ST.name){document.body.classList.add('gate');MAIN.replaceChildren(gateView());return}document.body.classList.remove('gate');greet();MAIN.replaceChildren(views[TAB]());NAV.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-current',b.dataset.t===TAB?'page':'false')});updateProg()}
+function go(t){if(location.hash.slice(1)===t){TAB=t;render();window.scrollTo(0,0)}else location.hash=t}
+function fromHash(){var h=location.hash.slice(1);TAB=views[h]?h:'doc';render();window.scrollTo(0,0)}
+window.addEventListener('hashchange',fromHash);
+fromHash();
+})();
+</script>
+</body>
+</html>
