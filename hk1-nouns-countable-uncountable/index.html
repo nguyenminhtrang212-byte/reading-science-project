@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Danh từ đếm được và danh từ không đếm được</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f4fc; --surface: #ffffff; --ink: #14202e; --muted: #55667a; --line: #d9e1ea;
+  --accent: #6b3fc4; --accent-ink: #ffffff; --soft: #f3effc;
+  --bad: #b8400d; --good: #11713b; --badbg: #fbe9e1; --goodbg: #e2f4e8; --warm: #fff6dc; --warmline: #e8c96a;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1620; --surface: #162130; --ink: #e8eef6; --muted: #9db0c6; --line: #2a3a50;
+    --accent: #b79cf0; --accent-ink: #140a28; --soft: #241a3a;
+    --bad: #ff9a66; --good: #6fe0a0; --badbg: #3a2418; --goodbg: #14301f; --warm: #33290f; --warmline: #6b5a14; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.65; padding-bottom: 130px; }
+button, select, input { font: inherit; color: inherit; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+header.top { padding: 18px 0 8px; }
+.kicker-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.kicker { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: .02em; }
+.voice { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.voice select { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 10px; min-height: 40px; max-width: 220px; font-size: 14px; }
+h1 { font-family: var(--font-display); font-size: clamp(24px, 5vw, 34px); line-height: 1.15; margin: 6px 0 12px; text-wrap: balance; }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; font-size: 13.5px; display: inline-flex; gap: 6px; align-items: center; min-height: 34px; cursor: pointer; }
+.chip .n { display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: var(--line); font-size: 11.5px; font-weight: 600; }
+.chip.cur { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.chip.cur .n { background: var(--accent); color: var(--accent-ink); }
+.chip.done .n { background: var(--good); color: #fff; }
+.chip.lock { opacity: .55; cursor: not-allowed; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 18px; min-height: 46px; font-weight: 500; cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; margin: 14px 0; }
+.card h2 { font-family: var(--font-display); font-size: 24px; line-height: 1.25; margin: 4px 0 8px; }
+.card h3 { font-size: 18px; margin: 18px 0 6px; color: var(--accent); }
+.muted { color: var(--muted); }
+.badge { display: inline-block; font-size: 12.5px; font-weight: 600; letter-spacing: .03em; padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--accent); border: 1px solid var(--line); }
+.teacher { display: flex; gap: 12px; align-items: flex-start; background: var(--warm); border: 1px solid var(--warmline); border-radius: 16px; padding: 12px 14px; margin: 12px 0; }
+.teacher .av { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+.teacher .tx { font-size: 16.5px; }
+.formula { background: var(--soft); border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; padding: 10px 14px; margin: 10px 0; font-weight: 600; font-size: 18px; }
+.ex { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.ex .t { font-size: 18px; }
+.wl { line-height: 1.9; }
+.ex b { color: var(--accent); }
+.spk { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font-size: 17px; cursor: pointer; flex: none; }
+.spk.big { width: 58px; height: 58px; font-size: 24px; background: var(--accent); color: var(--accent-ink); }
+table.t { width: 100%; border-collapse: collapse; font-size: 16px; margin: 8px 0; }
+table.t th, table.t td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+table.t th { background: var(--soft); }
+table.m td:nth-child(1) { color: var(--bad); }
+table.m td:nth-child(2) { color: var(--good); font-weight: 600; }
+.opts { display: grid; gap: 10px; margin-top: 14px; }
+.opts.two { grid-template-columns: 1fr 1fr; }
+@media (max-width: 520px) { .opts.two { grid-template-columns: 1fr; } }
+.opt { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 2px solid var(--line); background: var(--surface); border-radius: 14px; padding: 12px 16px; min-height: 54px; text-align: left; cursor: pointer; font-size: 18px; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt.right { border-color: var(--good); background: var(--goodbg); }
+.opt.wrong { border-color: var(--bad); background: var(--badbg); opacity: .8; }
+.opt:disabled { cursor: default; }
+.q { font-size: 20px; line-height: 1.55; margin: 6px 0 4px; }
+.q .sentence { font-size: 20px; }
+.fillrow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+input.ans { flex: 1; min-width: 200px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 50px; font-size: 18px; background: var(--surface); }
+input.ans:disabled { opacity: .8; }
+input.ans.right { border-color: var(--good); background: var(--goodbg); }
+.fb { margin-top: 14px; padding: 12px 16px; border-radius: 12px; font-size: 16.5px; }
+.fb.ok { background: var(--goodbg); border: 1px solid var(--good); }
+.fb.no { background: var(--badbg); border: 1px solid var(--bad); }
+.fb.info { background: var(--soft); border: 1px solid var(--line); }
+.tick { display: flex; gap: 10px; align-items: center; margin-top: 16px; font-size: 16px; cursor: pointer; }
+.tick input { width: 22px; height: 22px; accent-color: var(--accent); }
+input.name { width: 100%; max-width: 380px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 48px; background: var(--surface); }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding: 10px 0 14px; }
+.dock .wrap { display: grid; gap: 8px; }
+.bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+.dockrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dockrow .lbl { font-size: 14px; color: var(--muted); text-align: center; flex: 1; }
+.note { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: var(--soft); border: 1px solid var(--line); }
+.note.ok { background: var(--goodbg); border-color: var(--good); }
+.note.err { background: var(--badbg); border-color: var(--bad); }
+.stage { min-height: 300px; }
+table.res { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 10px; }
+table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker-row">
+      <div class="kicker">Ôn thi HK1 · Danh từ đếm được và không đếm được</div>
+      <label class="voice">Giọng đọc <select id="voiceSel" aria-label="Chọn giọng đọc"></select></label>
+    </div>
+    <h1>Danh từ đếm được và danh từ không đếm được</h1>
+    <div class="steps" id="steps"></div>
+  </header>
+  <main class="stage" id="stage"></main>
+</div>
+<div class="dock">
+  <div class="wrap">
+    <div class="bar"><i id="barfill" style="width:0"></i></div>
+    <div class="dockrow">
+      <button class="btn" id="back">← Quay lại</button>
+      <div class="lbl" id="lbl"></div>
+      <button class="btn primary" id="next">Tiếp tục →</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnf8X3_Xfk9F_8HQtBwSFU_s28sRjxKb0aFaHCA4ybmMJvgaztBAbdvaFzITdbVXBt/exec";
+  var CFG = {"id": "n-count", "lesson": "Danh tu dem duoc va khong dem duoc", "kicker": "Ôn thi HK1 · Danh từ đếm được và không đếm được", "hello": "Chào em, hôm nay mình học về danh từ đếm được và không đếm được", "intro": "<p>Đây là điểm ngữ pháp mà học sinh Việt Nam hay sai nhất, và lý do rất dễ hiểu: <b>tiếng Việt đếm được gần như mọi thứ</b>, còn tiếng Anh thì không.</p><p>Bài này đi theo một đường thẳng: cô giải thích danh từ là gì, cho em hai ô lý thuyết, kiểm tra em mười câu, dạy em các danh từ số nhiều bất quy tắc, rồi đi thật sâu vào phần danh từ không đếm được — phần khó nhớ nhất.</p><p>Em cứ đi chậm, sai thì thử lại, cô luôn có lời giải thích cho em.</p>", "steps": ["Mở đầu", "Mục tiêu", "Lý thuyết", "Kiểm tra", "Bất quy tắc", "Đi sâu", "Luyện tập", "Nộp bài"], "scenes": [{"k": "intro", "step": 0}, {"k": "teach", "step": 1, "title": "Hôm nay em học gì", "badge": "Mục tiêu", "tickText": "Em đã đọc mục tiêu", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Hôm nay cô và em học một điểm ngữ pháp mà học sinh Việt Nam hay sai nhất: <b>danh từ đếm được và danh từ không đếm được</b>. Sai ở đây không phải vì em kém, mà vì tiếng Việt và tiếng Anh đếm theo hai cách khác nhau.</div></div><h3>Học xong bài này em sẽ làm được bốn việc</h3><ol><li>Nhìn một danh từ là biết nó <b>đếm được</b> hay <b>không đếm được</b>.</li><li>Dùng đúng <b>a / an · many / much · few / little</b>.</li><li>Nhớ được các <b>danh từ số nhiều bất quy tắc</b> (children, people, feet…).</li><li>Đếm được những từ tiếng Anh không cho đếm thẳng: <b>a piece of advice</b>, <b>two bowls of rice</b>.</li></ol><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Bài này hơi dài, khoảng 35 phút. Em không cần làm hết trong một lần — trang em đang đứng được lưu lại, lần sau mở lại là học tiếp từ đúng chỗ đó.</div></div>"}, {"k": "teach", "step": 2, "title": "Danh từ là gì, và hai loại danh từ", "badge": "", "tickText": "Em đã đọc và hiểu hai ô trên", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Trước hết, <b>danh từ</b> là từ gọi tên một người, một vật, một nơi chốn hay một điều gì đó: <i>student, village, water, happiness</i>. Trong câu, danh từ hay đứng làm chủ ngữ hoặc tân ngữ.</div></div><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Tiếng Anh chia danh từ thành <b>hai loại</b>. Em đọc kỹ hai ô dưới đây, vì mười câu hỏi ngay sau sẽ hỏi đúng những gì nằm trong đó.</div></div><h3>Ô 1 · DANH TỪ ĐẾM ĐƯỢC <span style=\"font-weight:400\">(countable noun)</span></h3><table class=\"t m\"><tr><th>Đặc điểm</th><th>Ví dụ</th></tr><tr><td>Có <b>2 dạng hình thái</b>: số ít và số nhiều</td><td>a book → two book<b>s</b></td></tr><tr><td>Thường kết thúc bằng <b>-s</b> khi ở số nhiều</td><td>student<b>s</b>, village<b>s</b>, apple<b>s</b></td></tr><tr><td>Đứng sau <b>a / an</b> là đếm được <b>số ít</b></td><td><b>a</b> chair, <b>an</b> apple</td></tr><tr><td>Đứng sau <b>số đếm</b> (one, two, three)</td><td><b>three</b> books, <b>five</b> students</td></tr><tr><td>Đứng sau <b>many, few, a few</b> là đếm được <b>số nhiều</b></td><td><b>many</b> friends, <b>a few</b> eggs</td></tr></table><div class=\"ex\"><span class=\"t\">I have <b>two books</b> and <b>a few friends</b>.</span> <button class=\"spk\" data-say=\"I have two books and a few friends.\" aria-label=\"Nghe\">🔊</button></div><h3>Ô 2 · DANH TỪ KHÔNG ĐẾM ĐƯỢC <span style=\"font-weight:400\">(uncountable noun)</span></h3><table class=\"t m\"><tr><th>Đặc điểm</th><th>Ví dụ</th></tr><tr><td>Chỉ có <b>1 dạng hình thái</b> — không bao giờ thêm -s</td><td>water, rice, money, advice</td></tr><tr><td>Có thể <b>đứng một mình</b>, hoặc đi với <b>the</b>, hoặc đi với một danh từ khác</td><td>I like <b>music</b>. · <b>The water</b> is cold. · <b>air pollution</b></td></tr><tr><td><b>Không bao giờ</b> dùng với <b>a / an</b></td><td>❌ <s>a water</s> · ❌ <s>an advice</s></td></tr><tr><td>Không dùng <b>trực tiếp với số đếm</b>. Phải mượn một danh từ đếm được chỉ <b>đơn vị đo</b></td><td>❌ <s>one rice</s> → ✅ <b>one bowl of</b> rice · <b>two bowls of</b> rice</td></tr><tr><td>Đứng sau <b>much, little, a little, a little bit of</b></td><td><b>much</b> money · <b>little</b> trouble · <b>a little bit of</b> sleep</td></tr></table><div class=\"ex\"><span class=\"t\">There is <b>much water</b> and <b>a little rice</b> in the kitchen.</span> <button class=\"spk\" data-say=\"There is much water and a little rice in the kitchen.\" aria-label=\"Nghe\">🔊</button></div><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Em nhớ hai cặp đối nhau này là làm được quá nửa bài tập: <b>many</b> ↔ <b>much</b>, và <b>a few</b> ↔ <b>a little</b>. Bên trái đi với đếm được, bên phải đi với không đếm được.</div></div>"}, {"k": "q", "step": 3, "stage": "Kiểm tra lý thuyết", "it": {"t": "mc", "p": "Danh từ đứng sau <b>a</b> hoặc <b>an</b> là loại danh từ gì?", "o": ["Đếm được, số ít", "Đếm được, số nhiều", "Không đếm được", "Cả hai loại đều được"], "a": 0, "x": "Ô 1: <b>đứng sau a/an là danh từ đếm được số ít</b>. Danh từ không đếm được thì không bao giờ đi với a/an.", "hint": "Xem lại Ô 1, dòng nói về a/an."}, "lead": ""}, {"k": "q", "step": 3, "stage": "Kiểm tra lý thuyết", "it": {"t": "mc", "p": "Từ nào sau đây là danh từ <b>không đếm được</b>?", "o": ["chair", "water", "book", "student"], "a": 1, "x": "<b>water</b> không đếm được: nó chỉ có một dạng, không thêm -s, không đi với a/an. Ba từ kia đều đếm được.", "hint": "Từ nào em không thể nói 'two …' một cách trực tiếp?"}, "lead": ""}, {"k": "q", "step": 3, "stage": "Kiểm tra lý thuyết", "it": {"t": "fill", "p": "Điền <b>much</b> hoặc <b>many</b>: There isn't ____ money in my wallet.", "acc": ["much"], "x": "<b>money</b> là danh từ không đếm được, mà Ô 2 nói danh từ không đếm được đứng sau <b>much</b>.", "hint": "Ô 2: đứng sau much, little, a little là danh từ không đếm được."}, "lead": ""}, {"k": "q", "step": 3, "stage": "Kiểm tra lý thuyết", "it": {"t": "fill", "p": "Điền <b>much</b> hoặc <b>many</b>: How ____ students are there in your class?", "acc": ["many"], "x": "<b>students</b> là danh từ đếm được số nhiều, mà Ô 1 nói đếm được số nhiều đứng sau <b>many, few, a few</b>.", "hint": "Ô 1: đứng sau many, few, a few là danh từ đếm được số nhiều."}, "lead": ""}, {"k": "q", "step": 3, "stage": "Kiểm tra lý thuyết", "it": {"t": "fill", "p": "Hoàn thành: two ____ of rice (bát cơm)", "acc": ["bowls"], "x": "Không đếm thẳng <i>rice</i> được, phải mượn một danh từ chỉ đơn vị đo: one bowl of rice → two <b>bowls</b> of rice. Chú ý chữ <b>s</b> nằm ở <i>bowls</i>, không phải ở <i>rice</i>.", "hint": "Ô 2: phải dùng kèm một danh từ đếm được chỉ đơn vị đo, và chính từ đó mới thêm -s."}, "lead": ""}, {"k": "q", "step": 3, "stage": "Kiểm tra lý thuyết", "it": {"t": "mc", "p": "Câu nào <b>đúng</b>?", "o": ["She gave me an advice.", "She gave me a advice.", "She gave me some advice.", "She gave me two advices."], "a": 2, "x": "<b>advice</b> không đếm được, nên không đi với a/an và không thêm -s. Dùng <b>some advice</b>, hoặc muốn đếm thì <b>a piece of advice</b>.", "hint": "Ô 2: không bao giờ dùng với a/an, và chỉ có một dạng hình thái."}, "lead": ""}, {"k": "q", "step": 3, "stage": "Kiểm tra lý thuyết", "it": {"t": "mc", "p": "<b>a little</b> đi với danh từ loại nào?", "o": ["Đếm được số ít", "Đếm được số nhiều", "Không đếm được", "Không đi với danh từ nào"], "a": 2, "x": "Ô 2: đứng sau <b>much, little, a little, a little bit of</b> là danh từ không đếm được. Ví dụ: a little money, a little time.", "hint": "Nhớ cặp đối nhau: a few ↔ a little."}, "lead": ""}, {"k": "q", "step": 3, "stage": "Kiểm tra lý thuyết", "it": {"t": "fill", "p": "Điền <b>a few</b> hoặc <b>a little</b>: I have ____ friends in this school.", "acc": ["a few"], "x": "<b>friends</b> đếm được số nhiều, nên dùng <b>a few</b>. Nếu là danh từ không đếm được thì mới dùng a little.", "hint": "Ô 1: đứng sau many, few, a few là danh từ đếm được số nhiều."}, "lead": ""}, {"k": "q", "step": 3, "stage": "Kiểm tra lý thuyết", "it": {"t": "mc", "p": "Danh từ không đếm được có mấy dạng hình thái?", "o": ["Một dạng duy nhất", "Hai dạng: số ít và số nhiều", "Ba dạng", "Tuỳ từng từ"], "a": 0, "x": "Ô 2, dòng đầu tiên: danh từ không đếm được <b>chỉ có 1 dạng hình thái</b>. Đó là lý do <i>information</i> không bao giờ thành <i>informations</i>.", "hint": "So sánh với Ô 1: đếm được có 2 dạng, còn không đếm được thì sao?"}, "lead": ""}, {"k": "q", "step": 3, "stage": "Kiểm tra lý thuyết", "it": {"t": "mc", "p": "Câu nào <b>sai</b>?", "o": ["The water is cold.", "I like music.", "There is a music in the room.", "We need air pollution control."], "a": 2, "x": "Sai ở <b>a music</b>. <i>music</i> không đếm được nên không đi với a/an. Phải nói <i>There is music in the room.</i> Ba câu kia đều đúng: đứng một mình, đi với <i>the</i>, hoặc đi với danh từ khác — đúng như Ô 2 mô tả.", "hint": "Ô 2: không bao giờ dùng với a/an."}, "lead": ""}, {"k": "teach", "step": 4, "title": "Danh từ đếm được số nhiều bất quy tắc", "badge": "Bất quy tắc", "tickText": "Em đã chép lại bảng này", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Hầu hết danh từ đếm được chỉ cần thêm <b>-s</b>. Nhưng có một nhóm nhỏ đổi hẳn hình dạng, và đề thi rất hay hỏi đúng nhóm này. Em chép bảng ra vở rồi đọc to mỗi cặp một lần nhé.</div></div><h3>Đổi nguyên âm bên trong</h3><table class=\"t\"><tr><th>Số ít</th><th>Số nhiều</th><th>Nghĩa</th></tr><tr><td>man</td><td><b>men</b></td><td>đàn ông</td></tr><tr><td>woman</td><td><b>women</b></td><td>phụ nữ</td></tr><tr><td>foot</td><td><b>feet</b></td><td>bàn chân</td></tr><tr><td>tooth</td><td><b>teeth</b></td><td>răng</td></tr><tr><td>goose</td><td><b>geese</b></td><td>con ngỗng</td></tr><tr><td>mouse</td><td><b>mice</b></td><td>con chuột</td></tr></table><h3>Đổi hẳn sang từ khác</h3><table class=\"t\"><tr><th>Số ít</th><th>Số nhiều</th><th>Nghĩa</th></tr><tr><td>child</td><td><b>children</b></td><td>trẻ em</td></tr><tr><td>person</td><td><b>people</b></td><td>người</td></tr></table><h3>Giữ nguyên, không đổi gì cả</h3><table class=\"t\"><tr><th>Số ít</th><th>Số nhiều</th><th>Nghĩa</th></tr><tr><td>sheep</td><td><b>sheep</b></td><td>con cừu</td></tr><tr><td>fish</td><td><b>fish</b></td><td>con cá</td></tr><tr><td>deer</td><td><b>deer</b></td><td>con hươu</td></tr></table><h3>Đuôi -f / -fe đổi thành -ves</h3><table class=\"t\"><tr><th>Số ít</th><th>Số nhiều</th><th>Nghĩa</th></tr><tr><td>leaf</td><td><b>leaves</b></td><td>chiếc lá</td></tr><tr><td>knife</td><td><b>knives</b></td><td>con dao</td></tr><tr><td>wife</td><td><b>wives</b></td><td>người vợ</td></tr><tr><td>life</td><td><b>lives</b></td><td>cuộc đời</td></tr></table><h3>Đuôi -o: phần lớn thêm -es, nhưng có ngoại lệ</h3><p class=\"wl\"><b>Thêm -es:</b> potato → potato<b>es</b> · tomato → tomato<b>es</b> · hero → hero<b>es</b><br><b>Chỉ thêm -s:</b> photo → photo<b>s</b> · piano → piano<b>s</b> · video → video<b>s</b></p><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Mẹo nhớ nhóm đuôi -o: những thứ <b>ăn được</b> và <b>người hùng</b> thì thêm <b>-es</b> (potatoes, tomatoes, heroes). Những từ mượn từ tiếng nước ngoài, nói về nghệ thuật và máy móc, thì chỉ thêm <b>-s</b> (photos, pianos, videos).</div></div>"}, {"k": "q", "step": 4, "stage": "Bất quy tắc", "it": {"t": "fill", "p": "Số nhiều của <b>child</b> là gì?", "acc": ["children"], "x": "child → <b>children</b>. Đây là từ đổi hẳn sang dạng khác, không thêm -s.", "hint": "Nhóm 'đổi hẳn sang từ khác'."}, "lead": ""}, {"k": "q", "step": 4, "stage": "Bất quy tắc", "it": {"t": "fill", "p": "Số nhiều của <b>person</b> là gì?", "acc": ["people", "persons"], "x": "person → <b>people</b>. (Dạng <i>persons</i> cũng tồn tại nhưng chỉ dùng trong văn bản luật, trong đề thi em cứ dùng <b>people</b>.)", "hint": "Nhóm 'đổi hẳn sang từ khác'."}, "lead": ""}, {"k": "q", "step": 4, "stage": "Bất quy tắc", "it": {"t": "mc", "p": "Số nhiều của <b>tooth</b> là gì?", "o": ["tooths", "teeth", "toothes", "tooth"], "a": 1, "x": "tooth → <b>teeth</b>, đổi nguyên âm bên trong, giống foot → feet và goose → geese.", "hint": "Nhóm 'đổi nguyên âm bên trong' — cùng kiểu với foot."}, "lead": ""}, {"k": "q", "step": 4, "stage": "Bất quy tắc", "it": {"t": "fill", "p": "Hoàn thành: There are many ____ (leaf) on the ground.", "acc": ["leaves"], "x": "leaf → <b>leaves</b>. Đuôi <b>-f</b> đổi thành <b>-ves</b>, giống knife → knives, wife → wives.", "hint": "Nhóm đuôi -f / -fe."}, "lead": ""}, {"k": "q", "step": 4, "stage": "Bất quy tắc", "it": {"t": "mc", "p": "Câu nào <b>đúng</b>?", "o": ["I saw three sheeps in the field.", "I saw three sheep in the field.", "I saw three sheepes in the field.", "I saw three sheepies in the field."], "a": 1, "x": "<b>sheep</b> giữ nguyên ở số nhiều, giống <i>fish</i> và <i>deer</i>. Không bao giờ có <i>sheeps</i>.", "hint": "Nhóm 'giữ nguyên, không đổi gì cả'."}, "lead": ""}, {"k": "q", "step": 4, "stage": "Bất quy tắc", "it": {"t": "fill", "p": "Hoàn thành: My mother bought two kilos of ____ (tomato).", "acc": ["tomatoes"], "x": "tomato → <b>tomatoes</b>. Đuôi -o của những thứ ăn được thì thêm <b>-es</b>.", "hint": "Mẹo: thứ ăn được và người hùng thì thêm -es."}, "lead": ""}, {"k": "q", "step": 4, "stage": "Bất quy tắc", "it": {"t": "fill", "p": "Hoàn thành: She took a lot of ____ (photo) on the trip.", "acc": ["photos"], "x": "photo → <b>photos</b>, chỉ thêm <b>-s</b>. Đây là ngoại lệ của nhóm đuôi -o, cùng nhóm với piano và video.", "hint": "Photo là từ về nghệ thuật, không phải thứ ăn được."}, "lead": ""}, {"k": "q", "step": 4, "stage": "Bất quy tắc", "it": {"t": "mc", "p": "Số nhiều của <b>mouse</b> (con chuột) là gì?", "o": ["mouses", "mices", "mice", "mouse"], "a": 2, "x": "mouse → <b>mice</b>, đổi nguyên âm bên trong. (Riêng con chuột máy tính thì người ta hay viết <i>mouses</i>, nhưng trong đề thi em cứ dùng <b>mice</b>.)", "hint": "Nhóm 'đổi nguyên âm bên trong'."}, "lead": ""}, {"k": "q", "step": 4, "stage": "Bất quy tắc", "it": {"t": "fill", "p": "Hoàn thành: Two ____ (woman) are waiting outside.", "acc": ["women"], "x": "woman → <b>women</b>. Chú ý: chữ viết đổi <i>a</i> thành <i>e</i>, nhưng khi đọc thì âm đầu đổi: /ˈwʊmən/ → /ˈwɪmɪn/.", "hint": "Nhóm 'đổi nguyên âm bên trong', cùng kiểu với man → men."}, "lead": ""}, {"k": "q", "step": 4, "stage": "Bất quy tắc", "it": {"t": "mc", "p": "Câu nào <b>sai</b>?", "o": ["My feet hurt after the walk.", "There are five knives on the table.", "The childrens are playing outside.", "We caught three fish yesterday."], "a": 2, "x": "Sai ở <b>childrens</b>. <i>children</i> đã là số nhiều rồi, không thêm -s lần nữa. Đây là lỗi học sinh hay mắc nhất trong cả nhóm bất quy tắc.", "hint": "Một trong bốn câu có từ đã là số nhiều rồi mà vẫn bị thêm -s."}, "lead": ""}, {"k": "teach", "step": 5, "title": "Đi sâu (1): phép thử cắt đôi", "badge": "Đi sâu", "tickText": "Em đã hiểu phép thử cắt đôi", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Từ đây trở đi là phần khó nhất của cả bài, và cũng là phần đáng giá nhất. Cô nói thẳng lý do học sinh Việt Nam hay sai: <b>tiếng Việt đếm được gần như mọi thứ</b>. Mình nói <i>hai lời khuyên</i>, <i>ba tin tức</i>, <i>bốn đồ đạc</i> — nghe hoàn toàn bình thường. Nhưng tiếng Anh thì không cho đếm những thứ đó. Vì vậy em cần một cách nghĩ khác, chứ không phải học thuộc.</div></div><h3>Phép thử: em tưởng tượng mình cắt đôi vật đó ra</h3><table class=\"t m\"><tr><th>Cắt đôi…</th><th>Kết quả</th><th>Kết luận</th></tr><tr><td>một <b>cái ghế</b></td><td>hai nửa cái ghế — mỗi nửa <b>không còn là cái ghế</b></td><td>đếm được</td></tr><tr><td><b>nước</b></td><td>vẫn là nước, chia nhỏ bao nhiêu lần cũng là nước</td><td><b>không đếm được</b></td></tr><tr><td>một <b>quyển sách</b></td><td>hai nửa quyển — không còn đọc được</td><td>đếm được</td></tr><tr><td><b>cơm</b></td><td>vẫn là cơm</td><td><b>không đếm được</b></td></tr></table><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Vì sao phép thử này đúng? Vì tiếng Anh đếm những thứ <b>có ranh giới riêng, có hình dạng riêng</b>. Cái ghế có chân, có lưng — thiếu một phần là hỏng. Còn nước thì chẳng có ranh giới nào cả, nó chỉ là một thứ <b>chất</b> trải ra.</div></div><h3>Thử với ba từ khó nhất</h3><table class=\"t m\"><tr><th>Từ</th><th>Cắt đôi thì sao</th><th>Kết luận</th></tr><tr><td><b>bread</b> (bánh mì)</td><td>cắt đôi ổ bánh — vẫn là bánh mì</td><td>không đếm được ❗</td></tr><tr><td><b>advice</b> (lời khuyên)</td><td>một nửa lời khuyên vẫn là lời khuyên</td><td>không đếm được</td></tr><tr><td><b>furniture</b> (đồ đạc)</td><td>một nửa số đồ đạc vẫn là đồ đạc</td><td>không đếm được</td></tr></table><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Từ <b>bread</b> làm rất nhiều bạn ngạc nhiên. Tiếng Việt nói <i>hai cái bánh mì</i> nên em tưởng nó đếm được. Nhưng tiếng Anh coi bánh mì là một thứ <b>chất</b>, giống như cơm. Muốn đếm thì phải nói <b>two loaves of bread</b> (hai ổ) hoặc <b>two slices of bread</b> (hai lát).</div></div>"}, {"k": "teach", "step": 5, "title": "Đi sâu (2): mẹo loại từ — em đã biết rồi mà không để ý", "badge": "", "tickText": "Em đã hiểu mẹo loại từ", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Đây là mẹo cô thấy hiệu quả nhất, vì nó không bắt em học cái mới. Nó chỉ cho em thấy <b>em đã làm đúng việc này trong tiếng Việt từ bé rồi</b>.</div></div><h3>Trong tiếng Việt em không bao giờ đếm thẳng những từ này</h3><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Em có nói <i>một khuyên</i> bao giờ chưa? Không. Em nói <b>một lời khuyên</b>. Em có nói <i>hai tin</i> không? Không, em nói <b>hai mẩu tin</b>. Những chữ <b>lời · mẩu · tờ · bát · cục · miếng</b> đó gọi là <b>loại từ</b> — nó giống như một cái hộp để đựng thứ không có hình dạng.</div></div><h3>Tiếng Anh làm y hệt, chỉ khác tên gọi</h3><table class=\"t m\"><tr><th>Tiếng Việt</th><th>Tiếng Anh</th></tr><tr><td>một <b>lời</b> khuyên</td><td><b>a piece of</b> advice</td></tr><tr><td>hai <b>mẩu</b> tin</td><td><b>two pieces of</b> news</td></tr><tr><td>một <b>tờ</b> giấy</td><td><b>a sheet of</b> paper</td></tr><tr><td>một <b>bát</b> cơm</td><td><b>a bowl of</b> rice</td></tr><tr><td>một <b>cục</b> xà phòng</td><td><b>a bar of</b> soap</td></tr><tr><td>hai <b>ly</b> nước</td><td><b>two glasses of</b> water</td></tr></table><div class=\"formula\">Tiếng Việt cần <b>loại từ</b> ở đâu thì tiếng Anh cần <b>\"a … of\"</b> ở đó.</div><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Em để ý một chi tiết nhỏ nhưng ăn điểm: chữ <b>s</b> nằm ở <b>loại từ</b>, không nằm ở danh từ không đếm được. <i>two piece<b>s</b> of advice</i>, chứ không phải <i>two piece of advice<b>s</b></i>.</div></div><h3>Bảng đơn vị đo hay dùng nhất</h3><table class=\"t\"><tr><th>Đơn vị</th><th>Đi với</th></tr><tr><td>a piece of</td><td>advice, information, news, furniture, paper, cake, music</td></tr><tr><td>a glass of / a cup of</td><td>water, milk / tea, coffee</td></tr><tr><td>a bowl of</td><td>rice, soup, noodles</td></tr><tr><td>a bottle of / a can of</td><td>water, wine / Coke, beer</td></tr><tr><td>a loaf of / a slice of</td><td>bread</td></tr><tr><td>a bar of</td><td>soap, chocolate</td></tr><tr><td>a kilo of / a bag of</td><td>sugar, rice, salt</td></tr><tr><td>an item of</td><td>clothing, news</td></tr></table>"}, {"k": "teach", "step": 5, "title": "Đi sâu (3): ba nhóm danh từ không đếm được", "badge": "", "tickText": "Em đã đọc ba nhóm", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Nếu em thích sắp xếp cho gọn đầu, thì gần như mọi danh từ không đếm được rơi vào một trong ba nhóm sau. Em đọc qua thôi, không cần học thuộc — phép thử cắt đôi vẫn là thứ em dùng khi đi thi.</div></div><h3>Nhóm 1 · Chất liệu, thứ đổ ra được</h3><p class=\"wl\">water · milk · rice · sugar · salt · sand · gold · oil · air · coffee · tea · soup</p><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Nhóm này dễ nhất. Đổ ra bàn thì nó loang ra, không có hình dạng cố định.</div></div><h3>Nhóm 2 · Khái niệm không sờ được</h3><p class=\"wl\">information · advice · knowledge · news · music · love · time · happiness · work · homework · traffic · weather · progress · research</p><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Nhóm này khó hơn vì tiếng Việt đếm chúng thoải mái. Em nhớ: những thứ này <b>không có ranh giới</b> — em không chỉ ra được chỗ nào một lời khuyên kết thúc và lời khuyên tiếp theo bắt đầu.</div></div><h3>Nhóm 3 · Nhóm gộp — tiếng Anh coi cả loại là một khối</h3><table class=\"t m\"><tr><th>Từ gộp (không đếm được)</th><th>Các món bên trong (đếm được)</th></tr><tr><td><b>furniture</b> (đồ đạc)</td><td>a table, two chairs, three beds</td></tr><tr><td><b>luggage / baggage</b> (hành lý)</td><td>a suitcase, two bags</td></tr><tr><td><b>equipment</b> (thiết bị)</td><td>a machine, two computers</td></tr><tr><td><b>money</b> (tiền)</td><td>a coin, two notes, three dollars</td></tr><tr><td><b>clothing</b> (quần áo)</td><td>a shirt, two skirts</td></tr><tr><td><b>food</b> (thức ăn)</td><td>an apple, two eggs</td></tr></table><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Nhóm 3 chính là chỗ nhiều bạn thấy vô lý nhất: rõ ràng đếm được từng cái bàn cái ghế, sao <i>furniture</i> lại không đếm được? Vì tiếng Anh dùng <b>hai cấp</b>: tên gọi chung của cả loại thì không đếm, còn muốn đếm thì em gọi tên <b>từng món cụ thể</b>. Nói <b>three pieces of furniture</b>, hoặc nói thẳng <b>three chairs</b>.</div></div>"}, {"k": "teach", "step": 5, "title": "Đi sâu (4): mười lăm từ bẫy nhất", "badge": "", "tickText": "Em đã đọc kỹ danh sách bẫy", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Đây là những từ mà tiếng Việt đếm được nhưng tiếng Anh <b>tuyệt đối không</b>. Cô xếp theo mức độ hay ra đề. Em đọc to từng từ, và nhớ: <b>không bao giờ có -s, không bao giờ có a/an</b>.</div></div><table class=\"t m\"><tr><th>Từ</th><th>Sai và đúng</th></tr><tr><td><b>information</b><br><span style=\"font-size:14px\">thông tin</span></td><td>❌ <s>informations</s><br>✅ some information · a piece of information</td></tr><tr><td><b>advice</b><br><span style=\"font-size:14px\">lời khuyên</span></td><td>❌ <s>an advice</s><br>✅ some advice · a piece of advice</td></tr><tr><td><b>news</b><br><span style=\"font-size:14px\">tin tức</span></td><td>❌ <s>a news</s><br>✅ some news · The news <b>is</b> good.</td></tr><tr><td><b>furniture</b><br><span style=\"font-size:14px\">đồ đạc</span></td><td>❌ <s>furnitures</s><br>✅ a lot of furniture</td></tr><tr><td><b>luggage</b><br><span style=\"font-size:14px\">hành lý</span></td><td>❌ <s>luggages</s><br>✅ two pieces of luggage</td></tr><tr><td><b>equipment</b><br><span style=\"font-size:14px\">thiết bị</span></td><td>❌ <s>equipments</s><br>✅ new equipment</td></tr><tr><td><b>homework</b><br><span style=\"font-size:14px\">bài tập về nhà</span></td><td>❌ <s>homeworks</s><br>✅ a lot of homework</td></tr><tr><td><b>work</b><br><span style=\"font-size:14px\">công việc</span></td><td>❌ <s>a work</s><br>✅ much work · a job (đếm được)</td></tr><tr><td><b>money</b><br><span style=\"font-size:14px\">tiền</span></td><td>❌ <s>moneys</s><br>✅ much money</td></tr><tr><td><b>bread</b><br><span style=\"font-size:14px\">bánh mì</span></td><td>❌ <s>two breads</s><br>✅ two loaves of bread</td></tr><tr><td><b>traffic</b><br><span style=\"font-size:14px\">giao thông</span></td><td>❌ <s>traffics</s><br>✅ heavy traffic</td></tr><tr><td><b>weather</b><br><span style=\"font-size:14px\">thời tiết</span></td><td>❌ <s>a weather</s><br>✅ good weather</td></tr><tr><td><b>knowledge</b><br><span style=\"font-size:14px\">kiến thức</span></td><td>❌ <s>knowledges</s><br>✅ a lot of knowledge</td></tr><tr><td><b>progress</b><br><span style=\"font-size:14px\">tiến bộ</span></td><td>❌ <s>progresses</s><br>✅ much progress</td></tr><tr><td><b>accommodation</b><br><span style=\"font-size:14px\">chỗ ở</span></td><td>❌ <s>accommodations</s><br>✅ cheap accommodation</td></tr></table><h3>Ba từ nhớ riêng</h3><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\"><b>news</b> có chữ s ở cuối nhưng <b>không phải số nhiều</b> — nó là danh từ không đếm được, nên động từ phải chia số ít: <i>The news <b>is</b> good.</i> chứ không phải <i>are</i>.</div></div><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\"><b>work</b> không đếm được khi nghĩa là <i>công việc nói chung</i>. Muốn nói <i>một công việc</i> thì dùng từ khác: <b>a job</b>.</div></div><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\"><b>people</b> thì ngược lại: nó trông như số ít nhưng là <b>số nhiều</b> của <i>person</i>, nên động từ chia số nhiều: <i>Many people <b>are</b> here.</i></div></div>"}, {"k": "teach", "step": 5, "title": "Đi sâu (5): từ vừa đếm được vừa không", "badge": "", "tickText": "Em đã hiểu nhóm từ hai mặt", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Cuối cùng là một nhóm thú vị: cùng một từ, đếm được thì nghĩa này, không đếm được thì nghĩa khác. Em không cần nhớ hết, chỉ cần biết <b>hiện tượng này có tồn tại</b> để không hoang mang khi gặp.</div></div><table class=\"t m\"><tr><th>Từ</th><th>Không đếm được</th><th>Đếm được</th></tr><tr><td>hair</td><td>tóc nói chung — <i>She has long hair.</i></td><td>sợi tóc — <i>two hair<b>s</b> in my soup</i></td></tr><tr><td>paper</td><td>giấy — <i>I need some paper.</i></td><td>tờ báo, bài báo — <i>a paper</i></td></tr><tr><td>glass</td><td>thuỷ tinh — <i>made of glass</i></td><td>cái cốc — <i>two glass<b>es</b></i></td></tr><tr><td>time</td><td>thời gian — <i>I have no time.</i></td><td>lần — <i>three time<b>s</b></i></td></tr><tr><td>room</td><td>chỗ trống — <i>Is there room for me?</i></td><td>căn phòng — <i>three room<b>s</b></i></td></tr><tr><td>chicken</td><td>thịt gà — <i>I ate chicken.</i></td><td>con gà — <i>two chicken<b>s</b></i></td></tr><tr><td>experience</td><td>kinh nghiệm — <i>She has experience.</i></td><td>trải nghiệm — <i>a wonderful experience</i></td></tr></table><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Cách phân biệt rất gọn: khi nói về <b>chất</b> hay <b>điều trừu tượng</b> thì không đếm được; khi nói về <b>một vật cụ thể, một lần cụ thể</b> thì đếm được. Phép thử cắt đôi vẫn dùng được: cắt đôi <i>thuỷ tinh</i> vẫn là thuỷ tinh, nhưng cắt đôi <i>cái cốc</i> thì hỏng cái cốc.</div></div>"}, {"k": "q", "step": 6, "stage": "Luyện tập", "it": {"t": "mc", "p": "Câu nào <b>đúng</b>?", "o": ["I need two informations.", "I need two pieces of information.", "I need two information.", "I need an information."], "a": 1, "x": "<b>information</b> không đếm được, muốn đếm thì mượn đơn vị: <b>two pieces of information</b>. Chú ý chữ s nằm ở <i>pieces</i>, không ở <i>information</i>.", "hint": "Nhớ mẹo loại từ: tiếng Việt nói 'hai mẩu thông tin'."}, "lead": ""}, {"k": "q", "step": 6, "stage": "Luyện tập", "it": {"t": "fill", "p": "Dịch sang tiếng Anh phần in đậm: Mẹ mua <b>hai ổ bánh mì</b>. → My mother bought ____ bread.", "acc": ["two loaves of"], "x": "<b>two loaves of</b> bread. <i>bread</i> không đếm được, phải mượn đơn vị <i>loaf</i>, và chính <i>loaf</i> mới đổi thành số nhiều <b>loaves</b> (đuôi -f → -ves).", "hint": "Đơn vị của bánh mì là loaf. Số nhiều của loaf là gì?"}, "lead": ""}, {"k": "q", "step": 6, "stage": "Luyện tập", "it": {"t": "mc", "p": "<b>The news ____ very good today.</b>", "o": ["are", "is", "were", "be"], "a": 1, "x": "<b>is</b>. Chữ s cuối của <i>news</i> không phải dấu hiệu số nhiều — <i>news</i> là danh từ không đếm được nên động từ chia số ít.", "hint": "news trông giống số nhiều nhưng thật ra là gì?"}, "lead": ""}, {"k": "q", "step": 6, "stage": "Luyện tập", "it": {"t": "mc", "p": "<b>Many people ____ in the countryside.</b>", "o": ["lives", "is living", "live", "was living"], "a": 2, "x": "<b>live</b>. <i>people</i> là số nhiều của <i>person</i>, nên động từ chia số nhiều, không thêm -s.", "hint": "people là số ít hay số nhiều?"}, "lead": ""}, {"k": "q", "step": 6, "stage": "Luyện tập", "it": {"t": "fill", "p": "Điền một từ: There isn't ____ furniture in my new room. <i>(much / many)</i>", "acc": ["much"], "x": "<b>much</b>. <i>furniture</i> là từ gộp, không đếm được, nên đi với <i>much</i> chứ không phải <i>many</i>.", "hint": "furniture thuộc nhóm 3 — nhóm gộp, không đếm được."}, "lead": ""}, {"k": "q", "step": 6, "stage": "Luyện tập", "it": {"t": "mc", "p": "Từ nào trong nhóm sau là <b>đếm được</b>?", "o": ["luggage", "equipment", "suitcase", "accommodation"], "a": 2, "x": "<b>suitcase</b> (cái vali) đếm được: a suitcase, two suitcases. Còn <i>luggage</i> là từ gộp chỉ cả hành lý nói chung, không đếm được.", "hint": "Nhớ nhóm 3: từ gộp không đếm được, nhưng từng món bên trong thì đếm được."}, "lead": ""}, {"k": "q", "step": 6, "stage": "Luyện tập", "it": {"t": "fill", "p": "Chọn <b>a little</b> hoặc <b>a few</b>: I still have ____ homework to do tonight.", "acc": ["a little"], "x": "<b>a little</b>. <i>homework</i> không đếm được (không bao giờ có <i>homeworks</i>), nên dùng <i>a little</i>.", "hint": "homework nằm trong danh sách mười lăm từ bẫy."}, "lead": ""}, {"k": "q", "step": 6, "stage": "Luyện tập", "it": {"t": "mc", "p": "Câu nào <b>sai</b>?", "o": ["She has long hair.", "I found two hairs in my soup.", "She has a long hairs.", "My hair is black."], "a": 2, "x": "Sai ở <b>a long hairs</b> — vừa có <i>a</i> vừa có <i>-s</i>, không bao giờ đi cùng nhau. Đúng phải là <i>She has long hair.</i> (tóc nói chung).", "hint": "a/an đi với số ít. Một câu có cả a lẫn -s thì chắc chắn sai."}, "lead": ""}, {"k": "q", "step": 6, "stage": "Luyện tập", "it": {"t": "fill", "p": "Hoàn thành: My father gave me ____ piece of advice yesterday. <i>(a / an / the)</i>", "acc": ["a"], "x": "<b>a</b> piece of advice. Mạo từ <i>a</i> đứng trước <b>piece</b> (đếm được), chứ không đứng trước <i>advice</i>. Đây là lý do <i>an advice</i> sai còn <i>a piece of advice</i> đúng.", "hint": "a/an đứng trước đơn vị đo, không đứng trước danh từ không đếm được."}, "lead": ""}, {"k": "q", "step": 6, "stage": "Luyện tập", "it": {"t": "mc", "p": "Dùng phép thử cắt đôi: từ nào <b>không đếm được</b>?", "o": ["bottle", "sand", "pencil", "window"], "a": 1, "x": "<b>sand</b> (cát). Cắt đôi cát thì vẫn là cát — không có ranh giới. Còn chai, bút chì, cửa sổ thì cắt đôi là hỏng, nên chúng đếm được.", "hint": "Cắt đôi từng thứ ra, thứ nào vẫn giữ nguyên tên gọi?"}, "lead": ""}, {"k": "end", "step": 7}]};
+  var LESSON = CFG.lesson, KEY = "gram-" + CFG.id;
+  var $ = function (s) { return document.querySelector(s); };
+  function strip(h) { var d = document.createElement("div"); d.innerHTML = h; return d.textContent; }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function norm(s) { return String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9'\s-]/g, " ").replace(/\s+/g, " ").trim(); }
+
+  var S = { i: 0, name: "", tick: {}, res: {}, submitted: false };
+  try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv && typeof sv === "object") { S.name = sv.name || ""; S.tick = sv.tick || {}; S.res = sv.res || {}; S.submitted = !!sv.submitted; S.i = sv.i || 0; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  /* speech */
+  var synth = window.speechSynthesis || null, voices = [], voiceName = "";
+  function loadVoices() {
+    if (!synth) return;
+    voices = synth.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+    var sel = $("#voiceSel"); sel.innerHTML = "";
+    if (!voices.length) { sel.innerHTML = "<option>Máy chưa có giọng đọc</option>"; return; }
+    voices.sort(function (a, b) { return (/en-GB/i.test(b.lang) ? 1 : 0) - (/en-GB/i.test(a.lang) ? 1 : 0); });
+    voices.forEach(function (v) { var o = document.createElement("option"); o.value = v.name; o.textContent = v.name + " (" + v.lang + ")"; sel.appendChild(o); });
+    if (!voiceName) voiceName = voices[0].name;
+    sel.value = voiceName;
+  }
+  if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+  $("#voiceSel").addEventListener("change", function (e) { voiceName = e.target.value; });
+  function say(t) {
+    if (!synth) { alert("Trình duyệt này chưa hỗ trợ đọc mẫu. Em thử mở bằng Chrome hoặc Safari."); return; }
+    synth.cancel();
+    var u = new SpeechSynthesisUtterance(t); u.lang = "en-GB"; u.rate = 0.9;
+    var v = voices.filter(function (x) { return x.name === voiceName; })[0]; if (v) { u.voice = v; u.lang = v.lang; }
+    synth.speak(u);
+  }
+  function bindSay(root) { Array.prototype.forEach.call(root.querySelectorAll("[data-say]"), function (b) { b.onclick = function (ev) { ev.stopPropagation(); say(b.getAttribute("data-say")); }; }); }
+
+  /* scenes */
+  var SC = CFG.scenes.map(function (s, n) { s.id = "s" + n; return s; });
+  var NQ = SC.filter(function (s) { return s.k === "q"; }).length;
+  var qn = 0; SC.forEach(function (s) { if (s.k === "q") s.n = ++qn; });
+  if (S.i >= SC.length || S.i < 0) S.i = 0;
+
+  function solved(id) { var r = S.res[id]; return !!(r && r.done); }
+  function sceneOk(s) {
+    if (s.k === "intro") return S.name.trim().length >= 2;
+    if (s.k === "teach") return !!S.tick[s.id];
+    if (s.k === "q") return solved(s.id);
+    return false;
+  }
+  function maxOpen() { var m = 0; for (var j = 0; j < SC.length; j++) { m = j; if (!sceneOk(SC[j])) break; } return m; }
+  function stepReach(st) { for (var j = 0; j < SC.length; j++) if (SC[j].step === st) return j <= maxOpen(); return false; }
+  function renderSteps() {
+    var cur = SC[S.i].step, h = "";
+    CFG.steps.forEach(function (nm, st) {
+      var cls = "chip" + (st === cur ? " cur" : "") + (st < cur ? " done" : "") + (stepReach(st) ? "" : " lock");
+      h += '<button class="' + cls + '" data-st="' + st + '"><span class="n">' + (st < cur ? "✓" : st + 1) + "</span>" + nm + "</button>";
+    });
+    $("#steps").innerHTML = h;
+    Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (b) {
+      b.onclick = function () {
+        var st = +b.getAttribute("data-st"); if (!stepReach(st)) return;
+        for (var j = 0; j < SC.length; j++) if (SC[j].step === st) { S.i = j; break; }
+        save(); render();
+      };
+    });
+  }
+
+  function sceneIntro() {
+    return '<div class="card"><span class="badge">' + CFG.kicker + '</span><h2>' + CFG.hello + '</h2>' + CFG.intro +
+      '<label for="nm"><b>Em tên là gì?</b></label><br><input class="name" id="nm" autocomplete="name" placeholder="Họ và tên" value="' + esc(S.name) + '"></div>';
+  }
+  function sceneTeach(s) {
+    return '<div class="card">' + (s.badge ? '<span class="badge">' + s.badge + "</span>" : "") + "<h2>" + s.title + "</h2>" + s.html +
+      '<label class="tick"><input type="checkbox" id="tk"' + (S.tick[s.id] ? " checked" : "") + "> " + (s.tickText || "Em đã đọc và hiểu") + "</label></div>";
+  }
+  function qScene(s) {
+    var it = s.it, r = S.res[s.id] || { tries: 0, wrong: [] }, done = !!r.done, h = "";
+    var tags = { mc: "Chọn đáp án", fill: "Điền từ", err: "Tìm lỗi sai", rw: "Viết lại câu" };
+    h += '<div class="card"><div class="muted">Câu ' + s.n + "/" + NQ + " · <b>" + s.stage + "</b> · " + (it.tag || tags[it.t]) + "</div>";
+    if (s.lead) h += '<div class="teacher"><div class="av">Cô</div><div class="tx">' + s.lead + "</div></div>";
+    h += '<div class="q">' + it.p + (it.say ? ' <button class="spk" data-say="' + esc(it.say) + '" aria-label="Nghe">🔊</button>' : "") + "</div>";
+    if (it.t === "mc") {
+      h += '<div class="opts' + (it.o.length === 2 ? " two" : "") + '">';
+      it.o.forEach(function (o, j) {
+        var c = "opt"; if (r.wrong && r.wrong.indexOf(j) > -1) c += " wrong"; if (done && j === it.a) c += " right";
+        var dis = done || (r.wrong && r.wrong.indexOf(j) > -1);
+        h += '<button class="' + c + '" data-o="' + j + '"' + (dis ? " disabled" : "") + "><span>" + o + "</span></button>";
+      });
+      h += "</div>";
+    } else {
+      var val = done ? (r.shown ? "" : r.ans) : "";
+      h += '<div class="fillrow"><input class="ans' + (done && !r.shown ? " right" : "") + '" id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ đáp án của em" value="' + esc(val) + '"' + (done ? " disabled" : "") + '><button class="btn primary" id="chk"' + (done ? " disabled" : "") + ">Kiểm tra</button></div>";
+    }
+    if (done) h += '<div class="fb ' + (r.shown ? "info" : "ok") + '">' + (r.shown ? "<b>Đáp án:</b> " + (it.t === "mc" ? "" : "<b>" + it.acc[0] + "</b>. ") : "<b>Đúng rồi!</b> ") + it.x + "</div>";
+    else if (r.tries > 0) h += '<div class="fb no"><b>Chưa đúng rồi, em thử lại nhé.</b> ' + (it.hint || "Đọc kỹ lại đề và nhớ phần cô vừa giảng.") + "</div>";
+    return h + "</div>";
+  }
+  function maxTries(it) { return it.t === "mc" ? 2 : 3; }
+  function answerMC(s, val) {
+    var it = s.it, r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
+    if (r.done) return;
+    var ok = (val === it.a); r.tries++; if (r.first === null) r.first = ok;
+    r.ans = strip(it.o[val]);
+    if (ok) r.done = true; else { r.wrong.push(val); if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; } }
+    save(); render();
+  }
+  function answerFill(s, text) {
+    var it = s.it, r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
+    if (r.done || !text.trim()) return;
+    var ok = it.acc.some(function (a) { return norm(a) === norm(text); });
+    r.tries++; if (r.first === null) r.first = ok; r.ans = text.trim();
+    if (ok) r.done = true; else { r.wrong.push(text); if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; } }
+    save(); render();
+    if (!r.done) { var a = $("#ans"); if (a) a.focus(); }
+  }
+  function stageStats() {
+    var by = {}, order = [];
+    SC.forEach(function (s) { if (s.k !== "q") return; if (!by[s.stage]) { by[s.stage] = { ok: 0, total: 0 }; order.push(s.stage); } by[s.stage].total++; var r = S.res[s.id]; if (r && r.first && !r.shown) by[s.stage].ok++; });
+    return { by: by, order: order };
+  }
+  function scoreInfo() { var st = stageStats(), ok = 0, t = 0; st.order.forEach(function (k) { ok += st.by[k].ok; t += st.by[k].total; }); return { ok: ok, total: t }; }
+  function sceneEnd() {
+    var st = stageStats(), sc = scoreInfo(), h = '<div class="card"><h2>Em đã đi hết bài học rồi!</h2>';
+    h += "<p>Em làm đúng ngay lần đầu <b>" + sc.ok + "/" + sc.total + "</b> câu.</p><table class=\"res\"><tr><th>Phần</th><th>Đúng lần đầu</th></tr>";
+    st.order.forEach(function (k) { h += "<tr><td>" + k + "</td><td>" + st.by[k].ok + "/" + st.by[k].total + "</td></tr>"; });
+    h += "</table>";
+    var pct = sc.total ? sc.ok / sc.total : 0;
+    h += '<div class="teacher"><div class="av">Cô</div><div class="tx">' + (pct >= 0.85 ? "Em làm rất tốt! Kiến thức của em đã vững. Cô tự hào về em." : pct >= 0.6 ? "Em đã nắm được phần lớn rồi. Em xem lại những câu bên dưới, hôm sau làm lại một lần nữa là chắc hẳn nhé." : "Không sao đâu em, sai là cách học nhanh nhất. Em đọc lại phần Bài mới và Bẫy cần tránh, rồi làm lại, cô tin em sẽ tiến bộ.") + "</div></div>";
+    var miss = SC.filter(function (s) { if (s.k !== "q") return false; var r = S.res[s.id]; return !(r && r.first); });
+    if (miss.length) { h += "<b>Những câu cần ôn lại:</b><table class=\"res\">"; miss.forEach(function (s) { h += "<tr><td>Câu " + s.n + "</td><td>" + strip(s.it.p).slice(0, 90) + "<br>" + s.it.x + "</td></tr>"; }); h += "</table>"; }
+    h += '<div style="margin-top:16px"><button class="btn primary" id="subBtn"' + (S.submitted ? " disabled" : "") + ">" + (S.submitted ? "Đã nộp" : "Nộp bài cho cô") + '</button></div><div id="subMsg">' + (S.submitted ? '<div class="note ok">Đã nộp bài cho cô. Em có thể đóng trang này.</div>' : "") + "</div></div>";
+    return h;
+  }
+
+  function render() {
+    var s = SC[S.i], st = $("#stage");
+    st.innerHTML = s.k === "intro" ? sceneIntro() : s.k === "teach" ? sceneTeach(s) : s.k === "q" ? qScene(s) : sceneEnd();
+    bindSay(st);
+    if (s.k === "intro") $("#nm").oninput = function (e) { S.name = e.target.value; save(); upd(); };
+    if (s.k === "teach") $("#tk").onchange = function (e) { S.tick[s.id] = e.target.checked; save(); upd(); };
+    if (s.k === "q") {
+      if (s.it.t === "mc") Array.prototype.forEach.call(st.querySelectorAll("[data-o]"), function (b) { b.onclick = function () { answerMC(s, +b.getAttribute("data-o")); }; });
+      else { var a = $("#ans"), c = $("#chk"); c.onclick = function () { answerFill(s, a.value); }; a.onkeydown = function (e) { if (e.key === "Enter") answerFill(s, a.value); }; }
+    }
+    if (s.k === "end") { var b = $("#subBtn"); if (b) b.onclick = submitAll; }
+    renderSteps(); upd(); window.scrollTo(0, 0);
+  }
+  function upd() {
+    var s = SC[S.i];
+    $("#barfill").style.width = Math.round((S.i / (SC.length - 1)) * 100) + "%";
+    $("#lbl").textContent = (S.i + 1) + " / " + SC.length;
+    $("#back").disabled = S.i === 0;
+    var nx = $("#next"); nx.style.visibility = s.k === "end" ? "hidden" : "visible"; nx.disabled = !sceneOk(s);
+    renderSteps();
+  }
+  $("#back").onclick = function () { if (S.i > 0) { S.i--; save(); render(); } };
+  $("#next").onclick = function () { if (sceneOk(SC[S.i]) && S.i < SC.length - 1) { S.i++; save(); render(); } };
+
+  async function post(obj) {
+    var body = JSON.stringify(obj), headers = { "Content-Type": "text/plain;charset=utf-8" };
+    try { var r = await fetch(SCRIPT_URL, { method: "POST", headers: headers, body: body, redirect: "follow" }); var j = await r.json(); return j && j.ok === true; }
+    catch (e) { try { await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: headers, body: body }); return true; } catch (e2) { return false; } }
+  }
+  async function submitAll() {
+    var btn = $("#subBtn"), msg = $("#subMsg"); if (S.submitted) return;
+    btn.disabled = true; msg.innerHTML = '<div class="note">Đang gửi bài. Em đừng đóng trang nhé.</div>';
+    var details = [], sc = scoreInfo();
+    SC.forEach(function (s) {
+      if (s.k !== "q") return;
+      var r = S.res[s.id] || {}, it = s.it, correct = it.t === "mc" ? strip(it.o[it.a]) : it.acc[0];
+      details.push({ part: s.stage, question: strip(it.p), answer: r.ans || "", correct: correct, result: (r.first && !r.shown ? "✅ Đúng lần đầu" : "❌ Sai lần đầu") + (r.tries > 1 ? " (" + r.tries + " lượt thử)" : "") + (r.shown ? ", đã xem đáp án" : "") });
+    });
+    var ok = await post({ type: "submit", name: S.name.trim(), lesson: LESSON, summary: { recordings: 0, avg: null, full: null, writes: "Grammar", quiz: sc.ok + "/" + sc.total }, details: details });
+    if (!ok) { msg.innerHTML = '<div class="note err">Chưa gửi được. Em kiểm tra mạng rồi bấm lại nhé.</div>'; btn.disabled = false; return; }
+    S.submitted = true; save(); btn.textContent = "Đã nộp";
+    msg.innerHTML = '<div class="note ok">Đã nộp bài cho cô. Em làm tốt lắm! Em có thể đóng trang này.</div>';
+  }
+  render();
+})();
+</script>
+</body>
+</html>
