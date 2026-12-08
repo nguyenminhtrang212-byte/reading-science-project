@@ -458,7 +458,7 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
   function wireSay(el) { el.querySelectorAll(".eg-say").forEach(function (b) { b.addEventListener("click", function () { sayText(b.getAttribute("data-say")); }); }); }
 
   add({ step: 0, title: "Chào mừng", render: function (el) {
-    head(el, "Lớp 7 · Đề thi thử HK1 · Phần 2", "Chào em! Phần 2 của đề thi thử 📝");
+    head(el, "Lớp 7 · Ngữ pháp Units 1–5", "Chào em! ✍️");
     el.insertAdjacentHTML("beforeend",
       '<p class="lead">Link này là <b>Đọc, Viết và Nói</b> (khoảng 25 phút). Em nên làm Link 1 trước. Có bài email để cô chấm riêng và 3 ghi âm.</p>' +
       '<div class="vex">Welcome to part two!</div>' +
@@ -496,7 +496,7 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
           b.addEventListener("click", function () {
             if (r.done) return;
             var en = /^[\x00-\x7F]+$/.test(o), blank = /___/.test(it.q);
-            if (en) sayText(o === right && blank ? strip(it.q.split("<small")[0]).replace(/___/, o) : o);
+            if (en) sayText(o === right && blank ? strip(/<small>/.test(it.q) && /___/.test(it.q.split("<small>")[1] || "") ? it.q.split("<small>")[1] : it.q.split("<small")[0]).replace(/___/, o) : o);
             if (o === right) { r.ans = o; b.classList.add("right"); box.querySelectorAll("button").forEach(function (x) { x.disabled = true; }); good(); }
             else { b.classList.add("wrong"); b.disabled = true; bad("Chưa đúng, em chọn lại nhé 💪<br><b>💡 Giải thích:</b> " + it.x); }
           });
