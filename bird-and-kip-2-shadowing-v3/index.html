@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bird and Kip 2: Luyện đọc nhấn âm và shadowing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f2f5f9; --surface:#ffffff; --ink:#14202e; --muted:#55667a; --line:#d9e1ea;
+  --accent:#0e7a70; --accent-ink:#ffffff; --bad:#b8400d; --good:#11713b; --now:#d7efe9;
+  --font-display:"Fraunces",Georgia,"Times New Roman",serif;
+  --font-body:"Lexend",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:#0e1620; --surface:#162130; --ink:#e8eef6; --muted:#9db0c6; --line:#2a3a50;
+    --accent:#4fd1c5; --accent-ink:#06201d; --bad:#ff9a66; --good:#6fe0a0; --now:#1c4a46; color-scheme: dark;
+  }
+}
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html, body { margin:0; }
+body { background:var(--bg); color:var(--ink); font-family:var(--font-body); font-size:17px; line-height:1.6; padding-bottom:120px; }
+button, input, select { font:inherit; color:inherit; }
+.wrap { max-width:860px; margin:0 auto; padding:0 16px; }
+header.top { padding:18px 0 8px; }
+.kicker { font-size:13px; font-weight:500; color:var(--muted); letter-spacing:.02em; }
+h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-height:1.1; margin:6px 0 12px; text-wrap:balance; }
+.steps { display:flex; gap:6px; flex-wrap:wrap; }
+.chip { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:5px 12px; font-size:14px; display:inline-flex; gap:6px; align-items:center; }
+.chip .n { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--line); font-size:12px; font-weight:600; }
+.chip.cur { border-color:var(--accent); color:var(--accent); font-weight:600; }
+.chip.cur .n { background:var(--accent); color:var(--accent-ink); }
+.chip.done .n { background:var(--good); color:var(--accent-ink); }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid var(--line); background:var(--surface); padding:9px 16px; border-radius:10px; cursor:pointer; font-size:15px; font-weight:500; min-height:44px; }
+.btn:hover { border-color:var(--accent); }
+.btn:focus-visible, .ico:focus-visible, .opt:focus-visible, input:focus-visible, select:focus-visible, .wcard:focus-within { outline:3px solid var(--accent); outline-offset:2px; }
+.btn.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+.btn.rec { background:var(--bad); border-color:var(--bad); color:#fff; }
+.btn:disabled { opacity:.5; cursor:not-allowed; }
+.btn svg, .ico svg { width:18px; height:18px; flex:none; }
+.ico { border:1px solid var(--line); background:transparent; width:44px; height:44px; border-radius:10px; display:grid; place-items:center; cursor:pointer; color:var(--muted); flex:none; }
+.ico:hover { color:var(--accent); border-color:var(--accent); }
+.stage { max-width:860px; margin:12px auto 0; padding:0 16px; }
+.scene { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:22px 24px; animation:rise .25s ease both; }
+@keyframes rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+.s-kicker { font-size:12px; font-weight:600; color:var(--accent); text-transform:uppercase; letter-spacing:.07em; }
+.scene h2 { font-family:var(--font-display); font-size:clamp(23px,4.5vw,31px); line-height:1.15; margin:4px 0 10px; text-wrap:balance; }
+.lead { font-size:18px; margin:0 0 12px; }
+.sub { margin:0 0 12px; color:var(--muted); font-size:15px; }
+.note { margin:12px 0 0; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--bg); font-size:15px; }
+.note.ok { border-color:var(--good); } .note.err { border-color:var(--bad); }
+.field { width:100%; border:1px solid var(--line); border-radius:10px; background:var(--bg); padding:10px 12px; line-height:1.5; font-size:20px; }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:14px; }
+.spacer { flex:1; }
+
+/* video */
+.vbox { position:relative; background:#000; border-radius:14px; overflow:hidden; }
+.vbox video { display:block; width:100%; aspect-ratio:16/9; background:#000; }
+.subs { position:absolute; left:0; right:0; bottom:0; padding:10px 12px 12px; text-align:center; pointer-events:none; }
+.vbox.hasctl .subs { bottom:46px; }
+.subs.hasc { background:linear-gradient(transparent,rgba(0,0,0,.72) 40%); }
+.subs .en { color:#fff; font-weight:600; font-size:clamp(16px,3.4vw,26px); line-height:1.3; text-shadow:0 1px 3px #000; }
+.subs .fx { color:#ffd0a0; font-weight:700; font-style:italic; font-size:clamp(17px,3.6vw,28px); line-height:1.3; text-shadow:0 1px 3px #000; }
+.subs .dir { color:#c9e8ff; font-style:italic; font-size:clamp(13px,2.6vw,19px); line-height:1.3; margin-top:2px; text-shadow:0 1px 3px #000; }
+.subs .en b, .subs .fx b { font-weight:900; color:#8fe3ff; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px; }
+.subs .en { font-weight:500; }
+.blank { display:inline-block; min-width:90px; border-bottom:3px solid var(--accent); }
+.subs .vi { color:#ffe27a; font-size:clamp(14px,2.8vw,21px); line-height:1.3; margin-top:2px; text-shadow:0 1px 3px #000; }
+.seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; background:var(--surface); }
+.seg button { border:0; background:transparent; padding:8px 14px; cursor:pointer; font-size:14px; min-height:40px; }
+.seg button[aria-pressed="true"] { background:var(--accent); color:var(--accent-ink); font-weight:600; }
+.count { position:absolute; inset:0; display:grid; place-items:center; background:rgba(0,0,0,.55); color:#fff; font-family:var(--font-display); font-size:96px; font-weight:700; }
+.recdot { display:inline-block; width:10px; height:10px; border-radius:50%; background:#e53935; margin-right:6px; animation:pulse 1s infinite; }
+@keyframes pulse { 50% { opacity:.25; } }
+
+/* vocabulary pick */
+.lvl { margin-top:16px; }
+.lvl h3 { margin:0 0 6px; font-size:16px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.lvl .tag { font-size:12px; font-weight:600; border:1px solid var(--accent); color:var(--accent); border-radius:999px; padding:1px 10px; }
+.lvl .mini { font-size:13px; padding:4px 10px; min-height:32px; }
+.wgrid { display:flex; flex-wrap:wrap; gap:8px; }
+.wcard { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:12px; padding:4px 6px 4px 12px; background:var(--bg); }
+.wcard:has(input:checked) { border-color:var(--accent); background:var(--now); }
+.wcard label { display:inline-flex; align-items:center; gap:8px; cursor:pointer; padding:6px 0; font-size:17px; }
+.wcard input { width:20px; height:20px; accent-color:var(--accent); }
+.wcard .ico { width:34px; height:34px; border-radius:8px; }
+.wcard .ico svg { width:16px; height:16px; }
+
+/* exercises */
+.dots { display:flex; gap:4px; margin:0 0 10px; flex-wrap:wrap; }
+.dots i { width:8px; height:8px; border-radius:50%; background:var(--line); }
+.dots i.on { background:var(--accent); }
+.tbadge { display:inline-block; margin-bottom:4px; font-size:12px; font-weight:600; color:var(--accent); border:1px solid var(--accent); border-radius:999px; padding:1px 10px; }
+.vbig { font-family:var(--font-display); font-size:clamp(34px,8vw,54px); font-weight:700; line-height:1.1; margin:8px 0 12px; }
+.opts { display:grid; gap:8px; margin-top:8px; }
+.opt { text-align:left; border:1px solid var(--line); background:var(--bg); border-radius:12px; padding:12px 14px; cursor:pointer; font-size:19px; min-height:52px; }
+.opt:hover:not(:disabled) { border-color:var(--accent); }
+.opt.sel { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.opt .kn { display:inline-block; min-width:22px; opacity:.55; font-weight:700; }
+.opt.good { border-color:var(--good); background:color-mix(in srgb, var(--good) 18%, var(--bg)); }
+.opt.bad { border-color:var(--bad); background:color-mix(in srgb, var(--bad) 18%, var(--bg)); }
+.fb { margin-top:10px; font-size:17px; min-height:26px; }
+.fb .ok { color:var(--good); font-weight:600; } .fb .no { color:var(--bad); font-weight:600; }
+.score { font-family:var(--font-display); font-size:48px; font-weight:700; line-height:1; margin:4px 0 8px; }
+.reslist { display:grid; gap:6px; margin-top:10px; }
+.res { display:grid; grid-template-columns:1fr auto; gap:8px; padding:8px 12px; border:1px solid var(--line); border-radius:10px; font-size:16px; }
+.res .ok { color:var(--good); font-weight:600; } .res .no { color:var(--bad); font-weight:600; }
+.kv { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:8px 0; font-size:16px; }
+.kv b { color:var(--muted); font-weight:500; }
+
+.dock { position:fixed; left:0; right:0; bottom:0; background:var(--surface); border-top:1px solid var(--line); padding:10px 16px calc(10px + env(safe-area-inset-bottom)); }
+.dock-in { max-width:860px; margin:0 auto; }
+.timeline { height:6px; border-radius:99px; background:var(--line); overflow:hidden; margin-bottom:8px; }
+.timeline i { display:block; height:100%; background:var(--accent); width:0; transition:width .25s; }
+.dock-row { display:flex; align-items:center; gap:10px; }
+.dock-row .lbl { flex:1; text-align:center; font-size:14px; color:var(--muted); }
+.need { text-align:center; font-size:13px; color:var(--bad); min-height:18px; margin-bottom:2px; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+@media (prefers-reduced-motion: reduce) { .scene { animation:none; } .recdot { animation:none; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="kicker">Video · Luyện nói theo người kể chuyện · Little Fox</div>
+  <h1>Bird and Kip 2: Bird's New Neighbor</h1>
+  <div class="steps" id="steps"></div>
+</div></header>
+<main class="stage" id="stage"></main>
+<div class="dock"><div class="dock-in">
+  <div class="need" id="need" aria-live="polite"></div>
+  <div class="timeline"><i id="bar"></i></div>
+  <div class="dock-row">
+    <button class="btn" id="backBtn" type="button">← Quay lại</button>
+    <div class="lbl" id="pos"></div>
+    <button class="btn primary" id="nextBtn" type="button">Tiếp theo →</button>
+  </div>
+</div></div>
+
+<script>
+(function () {
+  "use strict";
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnf8X3_Xfk9F_8HQtBwSFU_s28sRjxKb0aFaHCA4ybmMJvgaztBAbdvaFzITdbVXBt/exec";
+  var LESSON = "Video shadowing v3 (chỉ giọng học sinh) - Bird and Kip 2 - Bird's New Neighbor";
+    var BG_AUDIO = "bg.mp3"; /* nếu có: bản ghi dùng nhạc nền này (không có người kể) thay cho âm thanh video gốc */
+    var REC_DESC = "nhạc nền + giọng em, không có giọng người kể";
+    var VIDEO_ORIG = "original.mp4";  /* video gốc có giọng người kể */
+  var SPK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+
+  /* ---- Lời thoại: [bắt đầu(s), kết thúc(s), tiếng Anh, tiếng Việt, loại: s = lời kể, x = tiếng động, d = chú thích trong ngoặc]. ---- */
+  var CUES = [[18.15, 21.1, "‹Bird› did ‹not› ‹like› ‹hav›ing a ‹neigh›bor.", "Bird không thích có hàng xóm.", "s"], [21.65, 25.45, "‹Kip› was ‹loud›, and he ‹dropped› ‹a›corns.", "Kip ồn ào và làm rơi quả sồi.", "s"], [28.0, 30.6, "“I ‹need› a ‹break›,” said ‹Bird›.", "“Mình cần nghỉ một chút,” Bird nói.", "s"], [31.0, 33.8, "“I ‹think› I'll ‹go› to the ‹beach›.”", "“Mình nghĩ mình sẽ đi biển.”", "s"], [41.75, 43.7, "‹Bird› ‹walked› in the ‹sand›.", "Bird đi bộ trên cát.", "s"], [44.75, 48.1, "She ‹dipped› her ‹toes› in the ‹wa›ter.", "Cô nhúng ngón chân xuống nước.", "s"], [58.15, 59.65, "She ‹ate› a ‹snack›.", "Cô ăn một chút đồ ăn nhẹ.", "s"], [59.9, 62.65, "“I ‹love› the ‹beach›,” she said.", "“Mình yêu biển,” cô nói.", "s"], [66.05, 68.65, "‹Just› ‹then›, ‹Bird› ‹saw› ‹some›thing.", "Đúng lúc đó, Bird nhìn thấy thứ gì đó.", "s"], [72.75, 75.35, "There was a ‹big› ‹hawk› in the ‹sky›.", "Có một con diều hâu lớn trên bầu trời.", "s"], [77.0, 82.0, "“Oh ‹no›,” said ‹Bird›. “That ‹hawk› will ‹eat› me.”", "“Ôi không,” Bird nói. “Con diều hâu đó sẽ ăn thịt mình!”", "s"], [83.45, 87.85, "‹Bird› ‹found› a ‹good› ‹place› to ‹hide›.", "Bird tìm được một chỗ tốt để trốn.", "s"], [101.55, 105.3, "At ‹last›, the ‹hawk› was ‹gone›.", "Cuối cùng, con diều hâu cũng đi mất.", "s"], [107.2, 108.95, "‹Bird› ‹flew› ‹back› ‹home›.", "Bird bay về nhà.", "s"], [120.25, 123.1, "“I ‹saw› a ‹big› ‹hawk›,” said ‹Bird›.", "“Mình đã thấy một con diều hâu lớn,” Bird nói.", "s"], [123.95, 126.0, "“Oh ‹no›,” said ‹Kip›.", "“Ôi không,” Kip nói.", "s"], [126.4, 128.35, "“I ‹don't› ‹like› ‹hawks›.”", "“Mình không thích diều hâu.”", "s"], [128.65, 130.45, "“‹Where› was it?”", "“Nó ở đâu vậy?”", "s"], [130.75, 133.4, "“It was at the ‹beach›,” said ‹Bird›.", "“Nó ở ngoài biển,” Bird nói.", "s"], [134.45, 137.5, "“Will it ‹come› ‹here›?” asks ‹Kip›.", "“Nó có đến đây không?” Kip hỏi.", "s"], [138.05, 141.1, "“I don't ‹think› so,” said ‹Bird›.", "“Mình không nghĩ vậy,” Bird nói.", "s"], [141.7, 144.35, "“This ‹tree› is a very ‹safe› ‹place›.”", "“Cái cây này là một nơi rất an toàn.”", "s"]];
+
+  /* ---- Điểm dừng shadowing, cùng thứ tự với CUES: [giây video dừng, số giây chờ, giây bắt đầu nói] (null = chỉ hiện chữ). ---- */
+  var PAUSES = [[21.2, 6.9, 18.15], [25.55, 8.3, 21.65], [30.7, 6.3, 28.0], [33.9, 6.7, 31.0], [43.8, 5.3, 41.75], [48.2, 7.5, 44.75], [59.75, 4.6, 58.15], [62.75, 6.6, 59.9], [68.75, 6.3, 66.05], [75.45, 6.3, 72.75], [82.1, 10.2, 77.0], [87.95, 9.2, 83.45], [105.4, 8.2, 101.55], [109.05, 5.0, 107.2], [123.2, 6.7, 120.25], [126.1, 5.5, 123.95], [128.45, 5.3, 126.4], [130.55, 5.1, 128.65], [133.5, 6.4, 130.75], [137.6, 7.1, 134.45], [141.2, 7.1, 138.05], [144.45, 6.4, 141.7]];
+  /* PZ/CZ: chỉ các câu có điểm dừng (câu trong ngoặc chỉ hiện chữ, không dừng) */
+  var PZ = PAUSES.filter(Boolean), CZ = CUES.filter(function (c, i) { return PAUSES[i]; });
+  var LEAD = 0.35; /* phụ đề shadowing hiện sớm 0.35 giây trước lời người kể */
+
+  /* ---- Từ vựng (dưới 30 từ). level = mức ước lượng theo CEFR ---- */
+  var LEVELS = [
+    { id: "A1", name: "A1 · Cơ bản" },
+    { id: "A2", name: "A2 · Sơ cấp" },
+    { id: "B1", name: "B1 · Trung cấp" },
+    { id: "B2+", name: "B2+ · Từ mới, ít gặp" }
+  ];
+  var VOC = [{"en": "neighbor", "vi": "hàng xóm", "lv": "B1", "ex": "Bird did not like having a ___.", "exvi": "Bird không thích có hàng xóm.", "ans": "neighbor"}, {"en": "acorn", "vi": "quả sồi", "lv": "B2+", "ex": "Kip was loud, and he dropped ___.", "exvi": "Kip ồn ào và làm rơi quả sồi.", "ans": "acorns"}, {"en": "need a break", "vi": "cần nghỉ một chút", "lv": "B1", "ex": "“I ___,” said Bird.", "exvi": "“Mình cần nghỉ một chút,” Bird nói.", "ans": "need a break"}, {"en": "go to the beach", "vi": "đi biển", "lv": "A2", "ex": "“I think I'll ___.”", "exvi": "“Mình nghĩ mình sẽ đi biển.”", "ans": "go to the beach"}, {"en": "dip her toes in the water", "vi": "nhúng ngón chân xuống nước", "lv": "B1", "ex": "She ___ in the water.", "exvi": "Cô nhúng ngón chân xuống nước.", "ans": "dipped her toes"}, {"en": "walk in the sand", "vi": "đi bộ trên cát", "lv": "A2", "ex": "Bird ___.", "exvi": "Bird đi bộ trên cát.", "ans": "walked in the sand"}, {"en": "hawk in the sky", "vi": "diều hâu trên bầu trời", "lv": "B2+", "ex": "“Oh no,” said Bird. “That ___ will eat me.”", "exvi": "“Ôi không, con diều hâu đó sẽ ăn thịt mình!”", "ans": "hawk"}, {"en": "hide", "vi": "trốn, ẩn nấp", "lv": "A2", "ex": "Bird found a good place to ___.", "exvi": "Bird tìm được một chỗ tốt để trốn.", "ans": "hide"}, {"en": "fly → flew", "vi": "bay (quá khứ: flew)", "lv": "A2", "ex": "Bird ___ back home.", "exvi": "Bird bay về nhà.", "ans": "flew", "say": "fly. flew.", "typ": "flew"}, {"en": "I don't think so", "vi": "Mình không nghĩ vậy", "lv": "A2", "ex": "“Will it come here?” asks Kip. “___,” said Bird.", "exvi": "“Nó có đến đây không?” Kip hỏi. “Mình không nghĩ vậy,” Bird nói.", "ans": "I don't think so", "say": "I don't think so."}, {"en": "safe place", "vi": "nơi an toàn", "lv": "A2", "ex": "This tree is a very ___.", "exvi": "Cái cây này là một nơi rất an toàn.", "ans": "safe place"}].map(function (w, i) { w.id = i; return w; });
+  var MAX_WORDS = 11, MIN_PICK = 0;
+  function sayOf(w) { return w.say || w.en; }
+  function typOf(w) { return w.typ || w.en; }
+
+  /* ---- trạng thái ---- */
+  var S = { name: "", mode: "both", watched: false, shadowDone: false, rec: null, picked: [], items: [], res: {}, submitted: false, idx: 0, maxIdx: 0 };
+  try { var nm = localStorage.getItem("bk_name"); if (nm) S.name = nm; } catch (e) {}
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var PHR = [
+    { id: "p0", en: "I need a break.", vi: "Mình cần nghỉ một chút." },
+    { id: "p1", en: "There was a big hawk in the sky.", vi: "Có một con diều hâu lớn trên bầu trời." },
+    { id: "p2", en: "Bird found a good place to hide.", vi: "Bird tìm được một chỗ tốt để trốn." },
+    { id: "p3", en: "Bird flew back home.", vi: "Bird bay về nhà." },
+    { id: "p4", en: "I don't think so.", vi: "Mình không nghĩ vậy." }
+  ];
+  function itemW(it) { return it.p != null ? PHR[it.p] : VOC[it.w]; }
+  function norm(s) { return String(s).toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim(); }
+
+  /* ---- đọc từ bằng giọng máy ---- */
+  var voice = null;
+  function pickVoice() {
+    if (!window.speechSynthesis) return;
+    var vs = speechSynthesis.getVoices() || [];
+    voice = vs.filter(function (v) { return /^en[-_]US/i.test(v.lang); })[0] || vs.filter(function (v) { return /^en/i.test(v.lang); })[0] || null;
+  }
+  if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  function say(text, rate) {
+    if (!window.speechSynthesis) return;
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = rate || 0.9;
+      if (voice) u.voice = voice;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  /* ---- phụ đề ---- */
+  function plain(t) { return String(t).replace(/[‹›]/g, ""); }
+  function hl(t) { return esc(t).replace(/‹/g, "<b>").replace(/›/g, "</b>"); }
+  function cueLines(c, d) {
+    var L = [];
+    if (!c || S.mode === "off") return L;
+    var k = c[4] === "x" ? "fx" : "en";
+    if (S.mode === "en" || S.mode === "both") L.push({ k: k, t: c[2] });
+    if (S.mode === "vi" || S.mode === "both") L.push({ k: "vi", t: c[3] });
+    if (d) L.push({ k: "dir", t: S.mode === "vi" ? d[3] : (S.mode === "en" ? d[2] : d[2] + " · " + d[3]) });
+    return L;
+  }
+  function cueHTML(c, d) {
+    return cueLines(c, d).map(function (l) { return '<div class="' + l.k + '">' + ((l.k === "vi" || l.k === "dir") ? esc(l.t) : hl(l.t)) + "</div>"; }).join("");
+  }
+  function cuesAt(t) {
+    var c = null, d = null;
+    for (var i = 0; i < CUES.length; i++) {
+      if (t >= CUES[i][0] && t < CUES[i][1]) { if (CUES[i][4] === "d") d = CUES[i]; else if (!c) c = CUES[i]; }
+    }
+    return [c, d];
+  }
+  function dirFor(c) {
+    if (!c) return null;
+    for (var i = 0; i < CUES.length; i++) { if (CUES[i][4] === "d" && CUES[i][0] >= c[0] - 0.01 && CUES[i][0] < c[1] + 0.2) return CUES[i]; }
+    return null;
+  }
+  function subHTML(t) { var a = cuesAt(t); return cueHTML(a[0], a[1]); }
+  function modeBar(onChange) {
+    var d = document.createElement("div"); d.className = "seg"; d.setAttribute("role", "group"); d.setAttribute("aria-label", "Chế độ phụ đề");
+    [["en", "English"], ["vi", "Tiếng Việt"], ["both", "Song ngữ"], ["off", "Tắt"]].forEach(function (m) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = m[1]; b.setAttribute("aria-pressed", S.mode === m[0] ? "true" : "false");
+      b.addEventListener("click", function () {
+        S.mode = m[0];
+        Array.prototype.forEach.call(d.children, function (x) { x.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true"); onChange();
+      });
+      d.appendChild(b);
+    });
+    return d;
+  }
+  function bindSubs(video, subs) {
+    var raf = 0;
+    function upd() { var h = subHTML(video.currentTime || 0); if (subs._h !== h) { subs._h = h; subs.innerHTML = h; subs.classList.toggle("hasc", !!h); } }
+    function loop() { upd(); raf = requestAnimationFrame(loop); }
+    video.addEventListener("play", function () { cancelAnimationFrame(raf); loop(); });
+    video.addEventListener("pause", function () { cancelAnimationFrame(raf); upd(); });
+    video.addEventListener("seeked", upd); video.addEventListener("ended", function () { cancelAnimationFrame(raf); upd(); });
+    return upd;
+  }
+
+  /* ---- ghi âm trộn với nhạc nền của video ---- */
+  function pickMime() {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+    var c = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+    for (var i = 0; i < c.length; i++) { if (MediaRecorder.isTypeSupported(c[i])) return c[i]; }
+    return "";
+  }
+  async function toWav(blob) {
+    var AC = window.AudioContext || window.webkitAudioContext, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    var ctx = new AC(), arr = await blob.arrayBuffer();
+    var buf = await new Promise(function (res, rej) { var p = ctx.decodeAudioData(arr, res, rej); if (p && p.then) p.then(res, rej); });
+    try { ctx.close(); } catch (e) {}
+    var sr = buf.duration > 120 ? 11025 : 16000, len = Math.max(1, Math.ceil(buf.duration * sr));
+    var off = new OAC(1, len, sr), src = off.createBufferSource();
+    src.buffer = buf; src.connect(off.destination); src.start();
+    var out = await new Promise(function (res, rej) { off.oncomplete = function (e) { res(e.renderedBuffer); }; var p = off.startRendering(); if (p && p.then) p.then(res, rej); });
+    var f = out.getChannelData(0), n = f.length, view = new DataView(new ArrayBuffer(44 + n * 2));
+    function wr(o, s) { for (var i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); }
+    wr(0, "RIFF"); view.setUint32(4, 36 + n * 2, true); wr(8, "WAVE"); wr(12, "fmt "); view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, sr, true); view.setUint32(28, sr * 2, true);
+    view.setUint16(32, 2, true); view.setUint16(34, 16, true); wr(36, "data"); view.setUint32(40, n * 2, true);
+    for (var i = 0; i < n; i++) { var s = Math.max(-1, Math.min(1, f[i])); view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true); }
+    return new Blob([view], { type: "audio/wav" });
+  }
+  function blobToB64(b) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { var u = String(r.result), k = u.indexOf("base64,"); res(k >= 0 ? u.slice(k + 7) : ""); }; r.onerror = rej; r.readAsDataURL(b); }); }
+  async function post(obj) {
+    var body = JSON.stringify(obj), headers = { "Content-Type": "text/plain;charset=utf-8" };
+    try {
+      var r = await fetch(SCRIPT_URL, { method: "POST", headers: headers, body: body, redirect: "follow" });
+      var j = await r.json(); return j && j.ok === true;
+    } catch (e) {
+      try { await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: headers, body: body }); return true; } catch (e2) { return false; }
+    }
+  }
+
+  /* ================== CÁC TRANG ================== */
+  var PAGES = [];
+  var GROUPS = ["Mở đầu", "Xem video", "Từ vựng", "Luyện tập", "Shadowing", "Nộp bài"];
+
+  function scene(g, kicker, title) {
+    var el = document.createElement("section"); el.className = "scene";
+    el.innerHTML = '<div class="s-kicker">' + esc(kicker) + "</div><h2>" + esc(title) + "</h2>";
+    return el;
+  }
+
+  /* 0. Mở đầu */
+  function pgIntro() {
+    return {
+      g: 0, done: function () { return S.name.trim().length >= 2; }, need: "Em nhập tên (ít nhất 2 chữ cái) để tiếp tục.",
+      render: function (host) {
+        var el = scene(0, "Chào em", "Cùng luyện nói với Bird và Kip");
+        el.insertAdjacentHTML("beforeend",
+          '<p class="lead">Hôm nay em sẽ xem một đoạn phim ngắn, học một số từ vựng, rồi luyện nói bằng kỹ thuật <b>shadowing</b>: nghe người kể chuyện đọc một câu và nhại lại ngay.</p>' +
+          '<div class="kv"><b>1</b><span>Xem video gốc (chọn phụ đề English, Tiếng Việt hoặc song ngữ)</span><b>2</b><span>Làm quen 11 từ và cụm từ, rồi luyện nhiều vòng bằng nhiều kiểu bài (5–10 phút)</span><b>3</b><span>Shadowing: nghe từng câu, chú ý chữ <b>đậm</b> (âm cần nhấn), nghe tiếng bíp thì nhại lại và ghi âm</span><b>4</b><span>Nộp bài cho cô</span></div>' +
+          '<div class="note">🎧 Em nên <b>đeo tai nghe</b> khi ghi âm để bản thu rõ giọng em.</div>' +
+          '<label for="nameIn" style="display:block;margin-top:14px;font-weight:500">Tên của em</label>' +
+          '<input class="field" id="nameIn" autocomplete="name" placeholder="Ví dụ: Nguyễn Minh Anh" value="' + esc(S.name) + '">');
+        host.appendChild(el);
+        $("#nameIn", el).addEventListener("input", function (e) { S.name = e.target.value; try { localStorage.setItem("bk_name", S.name); } catch (x) {} sync(); });
+      }
+    };
+  }
+
+
+  /* 4. Shadowing: video gốc tự dừng sau mỗi câu, có tiếng bíp, em nhại lại và ghi âm */
+  var EDIT = /[?&]edit=1/.test(location.search);
+  function pgShadow() {
+    return {
+      g: 4, done: function () { return !!(S.rec && S.rec.complete); }, need: "Em bấm \"Ghi âm bài nộp\" và đi hết video shadowing để tiếp tục.",
+      render: function (host) {
+        var el = scene(4, "Bước 3", "Shadowing: nghe rồi nhại lại ngay");
+        el.insertAdjacentHTML("beforeend",
+          '<p class="sub"><b>Shadowing</b> là nghe một câu rồi <b>nhại lại ngay</b>, bắt chước cả giọng điệu và tốc độ của người kể. Video sẽ <b>tự dừng sau mỗi câu</b> để em nói theo.</p>' +
+          '<div class="kv"><b>Bíp cao</b><span>Đến lượt em! Video dừng, em nhại lại câu vừa nghe.</span><b>Bíp thấp</b><span>Hết giờ nói, video chạy tiếp.</span></div>' +
+          '<div class="note">Chữ <b>đậm</b> trong phụ đề là chỗ em cần <b>nhấn mạnh</b> khi đọc: nhấn đúng chỗ, bắt chước cả nhịp điệu của người kể.</div><div class="note">Em bấm <b>Luyện thử</b> vài lần cho quen. Khi sẵn sàng, bấm <b>Ghi âm bài nộp</b> và đi hết video. Bản ghi gồm ' + REC_DESC + '.' + (BG_AUDIO ? ' Phần người kể đang nói sẽ được cắt khỏi bản ghi để video ngắn gọn.' : '') + ' 🎧 Em nên đeo tai nghe.</div>');
+        var mb = document.createElement("div"); mb.className = "row"; mb.style.marginBottom = "10px";
+        var box = document.createElement("div"); box.className = "vbox";
+        var v = document.createElement("video"); v.src = VIDEO_ORIG; v.controls = false; v.preload = "auto"; v.setAttribute("playsinline", "");
+        var subs = document.createElement("div"); subs.className = "subs";
+        box.appendChild(v); box.appendChild(subs);
+        var wbox = document.createElement("div"); wbox.className = "note"; wbox.hidden = true; wbox.style.fontWeight = "600";
+        wbox.innerHTML = '<div class="wlab"></div><div class="timeline" style="margin:8px 0 0"><i class="wbar"></i></div>';
+        var wlab = $(".wlab", wbox), wbar = $(".wbar", wbox);
+        var pi = 0, waiting = false, running = false, recMode = false, force = -1, timer = 0, raf = 0, endedFlag = false;
+        function upd() { var h = force >= 0 ? cueHTML(CZ[force], dirFor(CZ[force])) : subHTML((v.currentTime || 0) + LEAD); if (subs._h !== h) { subs._h = h; subs.innerHTML = h; subs.classList.toggle("hasc", !!h); } }
+        mb.appendChild(modeBar(upd)); el.appendChild(mb); el.appendChild(box); el.appendChild(wbox);
+        var row = document.createElement("div"); row.className = "row";
+        function mk(txt, cls) { var b = document.createElement("button"); b.type = "button"; b.className = "btn" + (cls ? " " + cls : ""); b.textContent = txt; return b; }
+        var tryBtn = mk("▶ Luyện thử (không ghi âm)", "primary"), recBtn = mk("● Ghi âm bài nộp", "rec"), stopBtn = mk("■ Dừng"), again = mk("↺ Nghe lại câu"), skip = mk("Bỏ qua thời gian chờ");
+        stopBtn.hidden = true; skip.hidden = true; again.disabled = true;
+        [tryBtn, recBtn, again, skip, stopBtn].forEach(function (b) { row.appendChild(b); });
+        el.appendChild(row);
+        var msg = document.createElement("div"); el.appendChild(msg);
+        var play = document.createElement("div"); el.appendChild(play);
+        v.addEventListener("error", function () { msg.innerHTML = '<div class="note err">Video chưa tải được. Em kiểm tra mạng rồi tải lại trang (F5) nhé.</div>'; });
+
+        /* âm thanh: video gốc + mic (chỉ mở mic trong lúc em nói) + tiếng bíp */
+        var AC = window.AudioContext || window.webkitAudioContext, ctx = null, dest = null, micGain = null, micSrc = null, micStream = null, mr = null, chunks = [], t0 = 0;
+        var cutN = !!BG_AUDIO, pausedMs = 0, pauseT = 0, bgEl = null, vmr = null, vchunks = [], vdone = Promise.resolve(null), vtimer = 0, cv = null, c2 = null;
+        function ensureAudio() {
+          if (ctx || !AC) return;
+          ctx = new AC();
+          var vs = ctx.createMediaElementSource(v), gv = ctx.createGain(); gv.gain.value = 0.9;
+          dest = ctx.createMediaStreamDestination(); vs.connect(ctx.destination);
+          if (BG_AUDIO) {
+            bgEl = new Audio(BG_AUDIO); bgEl.preload = "auto";
+            var bs = ctx.createMediaElementSource(bgEl); bs.connect(gv); gv.connect(dest);
+            v.addEventListener("play", function () { try { bgEl.currentTime = v.currentTime; bgEl.play(); } catch (e) {} });
+            v.addEventListener("pause", function () { try { bgEl.pause(); } catch (e) {} });
+            v.addEventListener("seeked", function () { try { bgEl.currentTime = v.currentTime; } catch (e) {} });
+          } else { vs.connect(gv); gv.connect(dest); }
+        }
+        function beep(f, d, vol) {
+          if (!ctx) return;
+          var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+          o.type = "sine"; o.frequency.value = f;
+          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.setValueAtTime(vol, t + d - 0.03); g.gain.linearRampToValueAtTime(0, t + d);
+          o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d + 0.02);
+        }
+        function mic(on) { if (micGain && ctx) micGain.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.02); }
+        function alive() { return document.body.contains(box); }
+        function cleanup() { clearInterval(vtimer); clearInterval(timer); cancelAnimationFrame(raf); try { if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
+
+
+        /* ---- video nộp bài: khung video + phụ đề + âm thanh đã trộn ---- */
+        var CW = 480, CH = 270;
+        function wrapText(g, txt, maxW) {
+          var words = String(txt).split(" "), lines = [], cur = "";
+          words.forEach(function (w) { var t2 = cur ? cur + " " + w : w; if (g.measureText(plain(t2)).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t2; });
+          if (cur) lines.push(cur); return lines;
+        }
+        function drawFrame() {
+          if (!c2) return;
+          try { c2.drawImage(v, 0, 0, CW, CH); } catch (e) { c2.fillStyle = "#000"; c2.fillRect(0, 0, CW, CH); }
+          var c = null, d = null;
+          if (force >= 0) { c = CZ[force]; d = dirFor(c); } else { var a = cuesAt((v.currentTime || 0) + LEAD); c = a[0]; d = a[1]; }
+          var L = cueLines(c, d), sty = { en: ["#fff", "500 17px sans-serif", "900 17px sans-serif", "#8fe3ff"], fx: ["#ffd0a0", "italic 700 18px sans-serif", "italic 900 18px sans-serif", "#ffd0a0"], vi: ["#ffe27a", "14px sans-serif", "14px sans-serif"], dir: ["#c9e8ff", "italic 13px sans-serif", "italic 13px sans-serif"] };
+          var out = [];
+          L.forEach(function (l) { c2.font = sty[l.k][1]; wrapText(c2, l.t, CW - 24).forEach(function (t2) { out.push({ t: t2, k: l.k }); }); });
+          if (out.length) {
+            var hh = out.length * 21 + 14; c2.fillStyle = "rgba(0,0,0,.62)"; c2.fillRect(0, CH - hh, CW, hh);
+            c2.textAlign = "left"; c2.textBaseline = "middle";
+            out.forEach(function (o, i) {
+              var st = sty[o.k], segs = String(o.t).split(/(‹[^›]*›)/).filter(Boolean).map(function (p) { return p.charAt(0) === "‹" ? [p.slice(1, -1), true] : [p, false]; }), tw = 0;
+              segs.forEach(function (sg) { c2.font = sg[1] ? st[2] : st[1]; tw += c2.measureText(sg[0]).width; });
+              var x = CW / 2 - tw / 2, y = CH - hh + 7 + i * 21 + 11;
+              segs.forEach(function (sg) { c2.font = sg[1] ? st[2] : st[1]; c2.fillStyle = (sg[1] && st[3]) ? st[3] : st[0]; c2.fillText(sg[0], x, y); x += c2.measureText(sg[0]).width; });
+            });
+          }
+          if (waiting) { c2.fillStyle = "rgba(200,30,30,.9)"; c2.fillRect(8, 8, 118, 24); c2.fillStyle = "#fff"; c2.font = "700 13px sans-serif"; c2.textAlign = "left"; c2.textBaseline = "middle"; c2.fillText("● Đến lượt em", 16, 20); }
+        }
+        function pickVMime() {
+          if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+          var c = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
+          for (var i = 0; i < c.length; i++) { if (MediaRecorder.isTypeSupported(c[i])) return c[i]; }
+          return "";
+        }
+        function startVideoRec() {
+          vmr = null; vdone = Promise.resolve(null);
+          try {
+            if (!cv) { cv = document.createElement("canvas"); cv.width = CW; cv.height = CH; c2 = cv.getContext("2d"); }
+            if (!cv.captureStream) return;
+            drawFrame(); clearInterval(vtimer); vtimer = setInterval(drawFrame, 1000 / 20);
+            var vs = cv.captureStream(20), st = new MediaStream(vs.getVideoTracks().concat(dest.stream.getAudioTracks()));
+            var vm = pickVMime(), opt = { videoBitsPerSecond: 300000, audioBitsPerSecond: 48000 }; if (vm) opt.mimeType = vm;
+            var m = new MediaRecorder(st, opt); vchunks = [];
+            m.ondataavailable = function (e) { if (e.data && e.data.size) vchunks.push(e.data); };
+            vdone = new Promise(function (res) { m.onstop = function () { clearInterval(vtimer); res(vchunks.length ? new Blob(vchunks, { type: m.mimeType || vm || "video/webm" }) : null); }; });
+            m.start(1000); vmr = m;
+          } catch (e) { vmr = null; vdone = Promise.resolve(null); clearInterval(vtimer); }
+        }
+
+        function setIdle() {
+          running = false; waiting = false; force = -1; wbox.hidden = true; skip.hidden = true; stopBtn.hidden = true; again.disabled = true;
+          tryBtn.disabled = false; recBtn.disabled = false; clearInterval(timer);
+        }
+        function endWait() {
+          clearInterval(timer); waiting = false; force = -1; wbox.hidden = true; skip.hidden = true; pi++; upd();
+          if (recMode) mic(false);
+          beep(440, 0.14, 0.3);
+          setTimeout(function () { if (alive() && running) v.play(); }, 260);
+        }
+        function startWait() {
+          waiting = true; v.pause(); var P = PZ[pi]; force = pi;
+          beep(880, 0.2, 0.4);
+          wlab.textContent = "Đến lượt em! Nhại lại câu " + (pi + 1) + " / " + PZ.length;
+          wbox.hidden = false; skip.hidden = false; again.disabled = false; upd();
+          if (recMode) setTimeout(function () { if (waiting) mic(true); }, 280);
+          var tw = Date.now(), dur = P[1] * 1000; wbar.style.width = "0%";
+          clearInterval(timer);
+          timer = setInterval(function () {
+            if (!alive()) { cleanup(); return; }
+            var f = (Date.now() - tw) / dur; wbar.style.width = Math.min(100, f * 100) + "%";
+            if (f >= 1) endWait();
+          }, 80);
+        }
+        function tick() {
+          if (!alive()) { cleanup(); return; }
+          if (running && !waiting && !v.paused && PZ[pi] && v.currentTime >= PZ[pi][0] - 0.04) startWait();
+          if (cutN && recMode && running && mr && vmr && PZ[pi]) {
+            var inS = !waiting && !v.paused && v.currentTime >= PZ[pi][2] - 0.1 && v.currentTime < PZ[pi][0] - 0.04;
+            if (inS && mr.state === "recording" && vmr.state === "recording") { try { mr.pause(); vmr.pause(); pauseT = Date.now(); } catch (e) {} }
+            else if (!inS && mr.state === "paused") { try { mr.resume(); vmr.resume(); pausedMs += Date.now() - pauseT; } catch (e) {} }
+          }
+          if (bgEl && !v.paused && Math.abs(bgEl.currentTime - v.currentTime) > 0.12) { try { bgEl.currentTime = v.currentTime; } catch (e) {} }
+          upd(); raf = requestAnimationFrame(tick);
+        }
+        function showRec() {
+          play.innerHTML = "";
+          if (!S.rec) return;
+          var a = document.createElement(S.rec.vurl ? "video" : "audio"); a.controls = true; a.src = S.rec.vurl || S.rec.url; a.style.width = "100%"; a.style.marginTop = "12px"; if (S.rec.vurl) a.setAttribute("playsinline", ""); play.appendChild(a);
+          play.insertAdjacentHTML("beforeend", '<div class="note ' + (S.rec.complete ? "ok" : "err") + '">' + (S.rec.complete
+            ? "Em đã ghi xong (" + Math.round(S.rec.dur) + " giây). Em nghe lại, nếu chưa hài lòng thì bấm ghi âm lại."
+            : "Bản ghi chưa đi hết video nên chưa nộp được. Em ghi âm lại nhé.") + "</div>");
+          recBtn.textContent = "● Ghi âm lại";
+        }
+        showRec();
+        function finishRec(complete) {
+          if (!mr || mr.state === "inactive") return;
+          mr._complete = complete; mr.stop(); try { if (vmr && vmr.state !== "inactive") vmr.stop(); } catch (e) {}
+        }
+        async function run(rec) {
+          if (running) return;
+          msg.innerHTML = ""; play.innerHTML = ""; endedFlag = false;
+          if (!AC) { msg.innerHTML = '<div class="note err">Trình duyệt này chưa hỗ trợ âm thanh. Em mở link bằng Chrome hoặc Safari mới nhất nhé.</div>'; return; }
+          ensureAudio(); if (ctx.resume) await ctx.resume();
+          recMode = rec;
+          if (rec) {
+            if (!window.MediaRecorder || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { msg.innerHTML = '<div class="note err">Trình duyệt này chưa hỗ trợ ghi âm. Em mở link bằng Chrome hoặc Safari mới nhất nhé.</div>'; return; }
+            try { micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+            catch (e) { msg.innerHTML = '<div class="note err">Chưa bật được micro. Em cho phép trang này dùng micro (biểu tượng ổ khóa cạnh địa chỉ), rồi bấm lại.</div>'; return; }
+            micSrc = ctx.createMediaStreamSource(micStream); micGain = ctx.createGain(); micGain.gain.value = 0; micSrc.connect(micGain); micGain.connect(dest);
+            var mime = pickMime(); chunks = [];
+            try { mr = mime ? new MediaRecorder(dest.stream, { mimeType: mime }) : new MediaRecorder(dest.stream); } catch (e) { mr = new MediaRecorder(dest.stream); }
+            mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+            var thisMr = mr;
+            mr.onstop = async function () {
+              if (mr && mr.state === "paused") pausedMs += Date.now() - pauseT;
+              var dur = (Date.now() - t0 - pausedMs) / 1000, vblob = null; pausedMs = 0;
+              try { vblob = await vdone; } catch (e) {}
+              try { micStream.getTracks().forEach(function (t) { t.stop(); }); micSrc.disconnect(); } catch (e) {}
+              var blob = new Blob(chunks, { type: thisMr.mimeType || mime || "audio/webm" });
+              if (S.rec && S.rec.url) { try { URL.revokeObjectURL(S.rec.url); } catch (e) {} }
+              if (S.rec && S.rec.vurl) { try { URL.revokeObjectURL(S.rec.vurl); } catch (e) {} }
+              S.rec = { blob: blob, url: URL.createObjectURL(blob), vblob: vblob, vurl: vblob ? URL.createObjectURL(vblob) : "", dur: dur, wav: null, sent: false, vsent: false, complete: !!thisMr._complete };
+              v.pause(); setIdle(); v.currentTime = 0; upd(); showRec(); sync();
+            };
+            mr.start(); t0 = Date.now(); pausedMs = 0; startVideoRec();
+          }
+          running = true; pi = 0; v.currentTime = 0;
+          tryBtn.disabled = true; recBtn.disabled = true; stopBtn.hidden = false;
+          msg.innerHTML = '<div class="note">' + (rec ? '<span class="recdot"></span>Đang ghi âm. ' : "Đang luyện thử. ") + 'Nghe tiếng bíp cao thì em nói nhé.</div>';
+          try { await v.play(); } catch (e) { msg.innerHTML = '<div class="note err">Chưa phát được video. Em bấm lại nhé.</div>'; if (rec) finishRec(false); else setIdle(); return; }
+          cancelAnimationFrame(raf); tick();
+        }
+        v.addEventListener("ended", function () {
+          if (!running) return;
+          endedFlag = true; clearInterval(timer);
+          if (recMode) { finishRec(true); msg.innerHTML = ""; }
+          else { setIdle(); msg.innerHTML = '<div class="note ok">Em luyện thử xong rồi. Khi sẵn sàng, bấm <b>Ghi âm bài nộp</b> nhé.</div>'; }
+        });
+        tryBtn.addEventListener("click", function () { run(false); });
+        recBtn.addEventListener("click", function () { run(true); });
+        stopBtn.addEventListener("click", function () { if (recMode) finishRec(false); else { v.pause(); setIdle(); msg.innerHTML = ""; } });
+        skip.addEventListener("click", endWait);
+        function replayFrom(k) {
+          clearInterval(timer); waiting = false; force = -1; wbox.hidden = true; skip.hidden = true;
+          if (recMode) mic(false);
+          pi = k; v.currentTime = Math.max(0, CZ[k][0] - 0.8); v.play(); cancelAnimationFrame(raf); tick();
+        }
+        again.addEventListener("click", function () { replayFrom(waiting ? pi : Math.max(0, pi - 1)); });
+
+        /* ----- Chế độ cô chỉnh (thêm ?edit=1 vào cuối link) ----- */
+        if (EDIT) {
+          var ed = document.createElement("div"); ed.className = "note"; ed.style.marginTop = "16px";
+          var h = '<b>Chế độ cô chỉnh thời gian</b><div class="sub" style="margin:4px 0 8px">Mỗi câu: giây hiện phụ đề, giây video dừng (cuối lời người kể), số giây chờ. Bấm "Nghe thử" để chạy từ câu đó. Chỉnh xong bấm "Sao chép dữ liệu" rồi dán cho Claude.</div><div style="overflow:auto"><table style="border-collapse:collapse;width:100%;font-size:14px"><tr><th>#</th><th style="text-align:left">Câu</th><th>Hiện</th><th>Dừng</th><th>Chờ</th><th></th></tr>';
+          CUES.forEach(function (c, i) {
+            if (!PAUSES[i]) { h += '<tr><td>' + (i + 1) + '</td><td>' + esc(plain(c[2]).slice(0, 28)) + '…</td><td><input type="number" step="0.05" data-i="' + i + '" data-f="s" value="' + c[0] + '" style="width:76px"></td><td colspan="3">(chỉ hiện chữ)</td></tr>'; return; }
+            h += '<tr><td>' + (i + 1) + '</td><td>' + esc(plain(c[2]).slice(0, 28)) + '…</td>' +
+              '<td><input type="number" step="0.05" data-i="' + i + '" data-f="s" value="' + c[0] + '" style="width:76px"></td>' +
+              '<td><input type="number" step="0.05" data-i="' + i + '" data-f="p" value="' + PAUSES[i][0] + '" style="width:76px"></td>' +
+              '<td><input type="number" step="0.5" data-i="' + i + '" data-f="w" value="' + PAUSES[i][1] + '" style="width:64px"></td>' +
+              '<td><button type="button" class="btn mini" data-t="' + i + '">Nghe thử</button></td></tr>';
+          });
+          h += '</table></div><div class="row"><button type="button" class="btn primary" id="cpy">Sao chép dữ liệu</button></div><textarea id="cpyOut" class="field" style="font-size:12px;height:90px;margin-top:8px" readonly hidden></textarea>';
+          ed.innerHTML = h; el.appendChild(ed);
+          ed.addEventListener("input", function (e) {
+            var t = e.target; if (!t.dataset || t.dataset.f === undefined) return; var i = +t.dataset.i, val = parseFloat(t.value); if (isNaN(val)) return;
+            if (t.dataset.f === "s") CUES[i][0] = val; if (t.dataset.f === "p" && PAUSES[i]) PAUSES[i][0] = val; if (t.dataset.f === "w" && PAUSES[i]) PAUSES[i][1] = val;
+          });
+          ed.addEventListener("click", function (e) {
+            var t = e.target;
+            if (t.dataset && t.dataset.t !== undefined) { ensureAudio(); if (ctx && ctx.resume) ctx.resume(); running = true; recMode = false; replayFrom(CZ.indexOf(CUES[+t.dataset.t])); stopBtn.hidden = false; }
+            if (t.id === "cpy") {
+              var out = "CUES = " + JSON.stringify(CUES) + ";\nPAUSES = " + JSON.stringify(PAUSES) + ";";
+              var o = $("#cpyOut", ed); o.hidden = false; o.value = out; o.select();
+              try { navigator.clipboard.writeText(out); t.textContent = "Đã sao chép"; } catch (x) { t.textContent = "Em chọn và sao chép ô bên dưới"; }
+            }
+          });
+        }
+        host.appendChild(el);
+      }
+    };
+  }
+
+  /* 2. Xem video */
+  function pgWatch() {
+    return {
+      g: 1, done: function () { return S.watched; }, need: "Em xem hết video một lần để mở bước tiếp theo.",
+      render: function (host) {
+        var el = scene(1, "Bước 1", "Xem video");
+        el.insertAdjacentHTML("beforeend", '<p class="sub">Đây là <b>video gốc</b> có giọng người kể chuyện. Em vừa nghe vừa đọc phụ đề, chú ý cách người kể đọc từng câu. Sau đó em sẽ học từ vựng, rồi luyện shadowing với video này.</p><div class="note">Trong phụ đề, chữ <b>đậm</b> là âm hoặc từ người kể <b>nhấn mạnh</b>. Em đọc to và nhấn đúng những chỗ đó nhé.</div>');
+        var mb = document.createElement("div"); mb.className = "row"; mb.style.marginTop = "0"; mb.style.marginBottom = "10px";
+        var box = document.createElement("div"); box.className = "vbox";
+        box.classList.add("hasctl"); var v = document.createElement("video"); v.src = VIDEO_ORIG; v.controls = true; v.preload = "metadata"; v.setAttribute("playsinline", "");
+        var subs = document.createElement("div"); subs.className = "subs"; subs.setAttribute("aria-live", "off");
+        box.appendChild(v); box.appendChild(subs);
+        var upd = bindSubs(v, subs);
+        mb.appendChild(modeBar(upd)); el.appendChild(mb); el.appendChild(box);
+        el.insertAdjacentHTML("beforeend", '<div class="note" id="wnote">Chưa xem hết video.</div>');
+        function mark() { if (!S.watched) { S.watched = true; $("#wnote", el).className = "note ok"; $("#wnote", el).textContent = "Đã xem xong. Em bấm Tiếp theo để học từ vựng nhé."; sync(); } }
+        v.addEventListener("ended", mark);
+        v.addEventListener("timeupdate", function () { if (v.duration && v.currentTime > v.duration - 1.5) mark(); });
+        if (S.watched) { $("#wnote", el).className = "note ok"; $("#wnote", el).textContent = "Đã xem xong. Em có thể xem lại hoặc bấm Tiếp theo."; }
+        host.appendChild(el);
+      }
+    };
+  }
+
+  /* 3. Chọn từ vựng */
+  function pgPick() {
+    return {
+      g: 2, done: function () { return S.picked.length >= MIN_PICK; }, need: "Em chọn ít nhất " + MIN_PICK + " từ em biết.",
+      render: function (host) {
+        var el = scene(3, "Bước 2", "Làm quen từ vựng");
+        el.insertAdjacentHTML("beforeend", '<p class="sub">Đây là 11 từ và cụm từ trong video. Tick vào những từ em <b>đã biết</b> (bấm loa để nghe). Không tick cũng không sao: em sẽ luyện <b>tất cả</b> các từ nhiều lần bằng nhiều kiểu bài (nghe chọn nghĩa, nhìn nghĩa chọn từ, điền chỗ trống, nghe chép) và ôn lại những từ chưa đúng.</p>');
+        var count = document.createElement("div"); count.className = "note"; count.setAttribute("aria-live", "polite");
+        function upCount() { count.textContent = "Đã chọn " + S.picked.length + " / " + VOC.length + " từ" + (S.picked.length < MIN_PICK ? " (cần ít nhất " + MIN_PICK + ")" : ""); }
+        LEVELS.forEach(function (L) {
+          var words = VOC.filter(function (w) { return w.lv === L.id; });
+          if (!words.length) return;
+          var sec = document.createElement("div"); sec.className = "lvl";
+          var h = document.createElement("h3"); h.innerHTML = '<span class="tag">' + esc(L.id) + "</span>" + esc(L.name.split("·")[1].trim());
+          var all = document.createElement("button"); all.type = "button"; all.className = "btn mini"; all.textContent = "Chọn cả nhóm";
+          h.appendChild(all); sec.appendChild(h);
+          var grid = document.createElement("div"); grid.className = "wgrid";
+          var boxes = [];
+          words.forEach(function (w) {
+            var c = document.createElement("div"); c.className = "wcard";
+            var lab = document.createElement("label"); var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = S.picked.indexOf(w.id) >= 0;
+            cb.addEventListener("change", function () {
+              var i = S.picked.indexOf(w.id);
+              if (cb.checked && i < 0) S.picked.push(w.id); if (!cb.checked && i >= 0) S.picked.splice(i, 1);
+              upCount(); sync();
+            });
+            boxes.push(cb);
+            lab.appendChild(cb); lab.appendChild(document.createTextNode(w.en)); /* thẻ từ */
+            var sp = document.createElement("button"); sp.type = "button"; sp.className = "ico"; sp.innerHTML = SPK; sp.setAttribute("aria-label", "Nghe từ " + w.en);
+            sp.addEventListener("click", function () { say(sayOf(w), 0.85); });
+            c.appendChild(lab); c.appendChild(sp); grid.appendChild(c);
+          });
+          all.addEventListener("click", function () {
+            var every = boxes.every(function (b) { return b.checked; });
+            boxes.forEach(function (b, k) { if (b.checked === every) { b.checked = !every; b.dispatchEvent(new Event("change")); } });
+            all.textContent = every ? "Chọn cả nhóm" : "Bỏ chọn nhóm";
+          });
+          sec.appendChild(grid); el.appendChild(sec);
+        });
+        upCount(); el.appendChild(count);
+        host.appendChild(el);
+      }
+    };
+  }
+
+  /* 4. Bài luyện tập: mỗi trang một câu */
+  var TYPES = {
+    lm: { badge: "Nghe, chọn nghĩa", ask: "Nghe rồi chọn nghĩa tiếng Việt đúng." },
+    lt: { badge: "Nghe, chép lại", ask: "Nghe rồi gõ lại từ em nghe được." },
+    cm: { badge: "Nghe, chọn nghĩa tiếng Việt", ask: "Nghe từ, rồi chọn nghĩa tiếng Việt đúng. Em đọc theo từ đó thành tiếng để luyện phát âm nhé." },
+    vm: { badge: "Nhìn nghĩa, chọn từ tiếng Anh", ask: "Chọn từ hoặc cụm từ tiếng Anh đúng với nghĩa tiếng Việt. Đọc to đáp án đúng để luyện phát âm." },
+    fb: { badge: "Điền vào chỗ trống", ask: "Chọn từ hoặc cụm từ hợp với câu trong video." },
+    lp: { badge: "Nghe, chép lại cả câu", ask: "Nghe câu trong video rồi gõ lại cả câu (không cần dấu câu)." }
+  };
+  function buildItems() {
+    var ids = VOC.map(function (w) { return w.id; }), items = [];
+    ["cm", "vm", "fb", "lt"].forEach(function (t) { shuffle(ids).forEach(function (id) { items.push({ t: t, w: id, k: t + id }); }); });
+    PHR.forEach(function (p, i) { items.push({ t: "lp", w: -1, p: i, k: "lp" + i }); });
+    S.items = items; S.res = {}; S.retryDone = false;
+  }
+  function optText(t, o) { return t === "vm" ? o.en : (t === "fb" ? o.ans : o.vi); }
+  function addRetry() {
+    if (S.retryDone) return;
+    if (!S.items.every(function (x) { return S.res[x.k]; })) return;
+    S.retryDone = true;
+    var seen = {}, miss = [];
+    S.items.forEach(function (x) { var r = S.res[x.k]; if (x.p == null && r && !r.first && !seen[x.w]) { seen[x.w] = 1; miss.push(x.w); } });
+    shuffle(miss).slice(0, 6).forEach(function (id) { S.items.push({ t: "vm", w: id, k: "r" + id, retry: true }); });
+  }
+  function distract(w) {
+    var pool = shuffle(VOC.filter(function (x) { return x.id !== w.id && x.vi !== w.vi; })).slice(0, 2);
+    return shuffle([w].concat(pool));
+  }
+  function pgItem(it, n, total) {
+    var w = itemW(it), T = TYPES[it.t];
+    return {
+      g: 3, done: function () { return !!S.res[it.k]; }, need: "Em trả lời câu này để sang câu tiếp theo.",
+      render: function (host) {
+        var el = scene(4, "Luyện tập · câu " + n + " / " + total, T.badge + (it.retry ? " (ôn lại từ em chưa đúng)" : ""));
+        var dots = '<div class="dots">'; for (var i = 1; i <= total; i++) dots += '<i class="' + (i <= n ? "on" : "") + '"></i>'; dots += "</div>";
+        el.insertAdjacentHTML("beforeend", dots + '<p class="lead">' + T.ask + "</p>");
+        var done = S.res[it.k];
+        var fb = document.createElement("div"); fb.className = "fb"; fb.setAttribute("aria-live", "polite");
+        function finish(first, ans, revealed) {
+          S.res[it.k] = { first: first, ans: ans, tries: (S.res[it.k] && S.res[it.k].tries || 0) + 1, revealed: !!revealed, word: w.en, type: it.t };
+          addRetry(); sync();
+        }
+        if (it.t === "lm" || it.t === "cm" || it.t === "vm" || it.t === "fb") {
+          if (it.t === "lm" || it.t === "cm") {
+            var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.innerHTML = SPK + " Nghe từ"; b.addEventListener("click", function () { say(sayOf(w), 0.85); });
+            el.appendChild(b); setTimeout(function () { say(sayOf(w), 0.85); }, 350);
+            if (it.t === "cm") el.insertAdjacentHTML("beforeend", '<p class="sub" style="margin-top:8px">Chỉ nghe, chưa hiện chữ. Em bấm Nghe từ để nghe lại.</p>');
+          } else {
+            if (it.t === "vm") el.insertAdjacentHTML("beforeend", '<div class="vbig">' + esc(w.vi) + "</div>");
+            else el.insertAdjacentHTML("beforeend", '<div class="vbig" style="font-size:clamp(20px,4vw,28px);line-height:1.5">' + esc(w.ex).replace("___", '<span class="blank"></span>') + '</div><p class="sub">' + esc(w.exvi) + "</p>");
+          }
+          var opts = document.createElement("div"); opts.className = "opts";
+          var tried = false, sel = -1, ch = [], ds = distract(w);
+          var cr = document.createElement("div"); cr.className = "row";
+          var cb = document.createElement("button"); cb.type = "button"; cb.className = "btn primary"; cb.textContent = "Kiểm tra (Enter)";
+          cr.appendChild(cb);
+          function pick(i) { if (S.res[it.k] || !ch[i] || ch[i].disabled) return; sel = i; ch.forEach(function (x) { x.classList.remove("sel"); }); ch[i].classList.add("sel"); ch[i].blur(); fb.innerHTML = ""; }
+          function checkMc() {
+            if (S.res[it.k]) return;
+            if (sel < 0) { fb.innerHTML = '<span class="no">Em chọn một đáp án rồi bấm Enter nhé.</span>'; return; }
+            var bt = ch[sel], o = ds[sel];
+            if (o.id === w.id) {
+              bt.classList.remove("sel"); bt.classList.add("good"); fb.innerHTML = '<span class="ok">Đúng rồi!</span> ' + esc(w.en) + " = " + esc(w.vi) + ' · bấm Enter để sang câu tiếp.';
+              finish(!tried, optText(it.t, o), false); say(it.t === "fb" ? w.ex.replace("___", w.ans) : sayOf(w), 0.85); ch.forEach(function (x) { x.disabled = true; }); cb.disabled = true;
+            } else { tried = true; bt.classList.remove("sel"); bt.classList.add("bad"); bt.disabled = true; sel = -1; fb.innerHTML = '<span class="no">Chưa đúng, em chọn lại rồi bấm Enter nhé.</span>'; }
+          }
+          ds.forEach(function (o, i) {
+            var bt = document.createElement("button"); bt.type = "button"; bt.className = "opt"; bt.innerHTML = '<span class="kn">' + (i + 1) + '</span> ' + esc(optText(it.t, o));
+            if (done) { bt.disabled = true; if (o.id === w.id) bt.classList.add("good"); }
+            bt.addEventListener("click", function () { pick(i); });
+            ch.push(bt); opts.appendChild(bt);
+          });
+          cb.addEventListener("click", checkMc);
+          if (done) cb.disabled = true;
+          S.enter = function () { if (S.res[it.k]) goNext(); else checkMc(); };
+          S.keynum = pick;
+          el.appendChild(opts); el.appendChild(cr);
+        } else {
+          var r0 = document.createElement("div"); r0.className = "row"; r0.style.marginTop = "0";
+          var b1 = document.createElement("button"); b1.type = "button"; b1.className = "btn"; b1.innerHTML = SPK + " Nghe"; b1.addEventListener("click", function () { say(sayOf(w), 0.85); if (!S.res[it.k]) inp.focus(); });
+          var b2 = document.createElement("button"); b2.type = "button"; b2.className = "btn"; b2.textContent = "Nghe chậm"; b2.addEventListener("click", function () { say(sayOf(w), 0.55); if (!S.res[it.k]) inp.focus(); });
+          r0.appendChild(b1); r0.appendChild(b2); el.appendChild(r0); setTimeout(function () { say(sayOf(w), 0.85); }, 350);
+          var inp = document.createElement("input"); inp.className = "field"; inp.style.marginTop = "12px"; inp.setAttribute("autocapitalize", "none"); inp.setAttribute("autocomplete", "off"); inp.setAttribute("spellcheck", "false"); inp.setAttribute("aria-label", "Từ em nghe được");
+          var r1 = document.createElement("div"); r1.className = "row";
+          var chk = document.createElement("button"); chk.type = "button"; chk.className = "btn primary"; chk.textContent = "Kiểm tra";
+          var show = document.createElement("button"); show.type = "button"; show.className = "btn"; show.textContent = "Xem đáp án";
+          r1.appendChild(chk); r1.appendChild(show); el.appendChild(inp); el.appendChild(r1);
+          var tries = 0;
+          if (done) { inp.value = done.ans; inp.disabled = true; chk.disabled = true; show.disabled = true; fb.innerHTML = 'Đáp án: <b>' + esc(typOf(w)) + "</b> (" + esc(w.vi) + ")"; }
+          function check() {
+            if (S.res[it.k]) return; var a = inp.value;
+            if (!norm(a)) { fb.innerHTML = '<span class="no">Em gõ từ em nghe được nhé.</span>'; return; }
+            tries++;
+            if (norm(a) === norm(typOf(w))) {
+              fb.innerHTML = '<span class="ok">Đúng rồi!</span> ' + esc(w.en) + " = " + esc(w.vi); finish(tries === 1, a.trim(), false); inp.disabled = true; chk.disabled = true; show.disabled = true;
+            } else { fb.innerHTML = '<span class="no">Chưa đúng. Em nghe lại và thử lần nữa nhé.</span>'; inp.focus(); inp.select(); }
+          }
+          chk.addEventListener("click", check);
+          S.enter = function () { if (S.res[it.k]) goNext(); else check(); };
+          if (!done) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
+          show.addEventListener("click", function () {
+            if (S.res[it.k]) return;
+            fb.innerHTML = 'Đáp án: <b>' + esc(typOf(w)) + "</b> (" + esc(w.vi) + ")"; finish(false, inp.value.trim(), true); inp.disabled = true; chk.disabled = true; show.disabled = true;
+          });
+        }
+        el.appendChild(fb);
+        el.insertAdjacentHTML("beforeend", '<p class="sub" style="margin-top:10px">Mẹo: bấm <b>Enter</b> để kiểm tra, bấm <b>Enter</b> lần nữa để sang câu tiếp.' + ((it.t === "lt" || it.t === "lp") ? " Con trỏ tự nằm trong ô, em gõ luôn." : " Có thể bấm phím 1, 2, 3 để chọn đáp án.") + '</p>');
+        host.appendChild(el);
+      }
+    };
+  }
+
+  /* 5. Hoàn thành */
+  function pgFinish() {
+    return {
+      g: 5, done: function () { return true; }, need: "",
+      render: function (host) {
+        var el = scene(4, "Hoàn thành", "Bạn đã làm rất tốt! 🎉");
+        el.insertAdjacentHTML("beforeend", '<p class="lead">Em đã xem video, ghi âm giọng đọc và luyện từ vựng xong rồi.</p><div class="note ok"><b>Nhớ ấn "Nộp bài cho cô" ở trang tiếp theo để gửi bài cho thầy cô nhé.</b></div>');
+        host.appendChild(el);
+      }
+    };
+  }
+
+  /* 6. Nộp bài và kết quả */
+  function stats() {
+    var rs = S.items.map(function (it) { return S.res[it.k]; }).filter(Boolean);
+    var good = rs.filter(function (r) { return r.first; }).length;
+    return { total: S.items.length, good: good };
+  }
+  function pgSubmit() {
+    return {
+      g: 5, done: function () { return true; }, need: "",
+      render: function (host) {
+        var st = stats();
+        var el = scene(5, "Bước cuối", "Nộp bài và kết quả");
+        var picked = S.picked.map(function (id) { return VOC[id]; });
+        var byLv = LEVELS.map(function (L) {
+          var ws = picked.filter(function (w) { return w.lv === L.id; });
+          var all = VOC.filter(function (w) { return w.lv === L.id; }).length;
+          return '<b>' + esc(L.id) + '</b><span>' + ws.length + " / " + all + " từ" + (ws.length ? ": " + esc(ws.map(function (w) { return w.en; }).join(", ")) : "") + "</span>";
+        }).join("");
+        el.insertAdjacentHTML("beforeend",
+          '<div class="score">' + st.good + " / " + st.total + '</div><p class="sub">Số câu luyện từ em làm đúng ngay lần đầu.</p>' +
+          '<div class="kv"><b>Bản ghi âm</b><span>' + (S.rec ? Math.round(S.rec.dur) + " giây (video shadowing: " + REC_DESC + ")" : "chưa có") + "</span>" + byLv + "</div>");
+        if (S.rec) {
+          var a = document.createElement(S.rec.vurl ? "video" : "audio"); a.controls = true; a.src = S.rec.vurl || S.rec.url; a.style.width = "100%"; if (S.rec.vurl) a.setAttribute("playsinline", ""); el.appendChild(a);
+          if (S.rec.vurl) { var dl = document.createElement("a"); dl.className = "btn"; dl.textContent = "Tải video bài làm về máy"; dl.href = S.rec.vurl; dl.download = "bird-and-kip-shadowing." + (/mp4/.test(S.rec.vblob.type) ? "mp4" : "webm"); dl.style.marginTop = "8px"; dl.style.display = "inline-flex"; el.appendChild(dl); }
+        }
+        var rl = document.createElement("div"); rl.className = "reslist";
+        S.items.forEach(function (it) {
+          var r = S.res[it.k]; if (!r) return;
+          rl.insertAdjacentHTML("beforeend", '<div class="res"><span>' + esc(TYPES[it.t].badge) + ": <b>" + esc(itemW(it).en) + "</b> = " + esc(itemW(it).vi) + '</span><span class="' + (r.first ? "ok" : "no") + '">' + (r.first ? "Đúng" : "Chưa đúng") + "</span></div>");
+        });
+        el.appendChild(rl);
+        var row = document.createElement("div"); row.className = "row";
+        var sub = document.createElement("button"); sub.type = "button"; sub.className = "btn primary"; sub.id = "subBtn"; sub.textContent = S.submitted ? "Đã nộp" : "Nộp bài cho cô"; sub.disabled = S.submitted;
+        row.appendChild(sub); el.appendChild(row);
+        var msg = document.createElement("div"); msg.id = "subMsg"; el.appendChild(msg);
+        if (S.submitted) msg.innerHTML = '<div class="note ok">Đã nộp bài cho cô. Em làm tốt lắm! Em có thể đóng trang này.</div>';
+        sub.addEventListener("click", function () { submitAll(sub, msg); });
+        host.appendChild(el);
+      }
+    };
+  }
+  async function submitAll(btn, msg) {
+    if (S.submitted) return;
+    if (!S.rec) { msg.innerHTML = '<div class="note err">Em chưa có bản ghi âm. Em quay lại bước ghi âm nhé.</div>'; return; }
+    btn.disabled = true;
+    try {
+      if (!S.rec.sent) {
+        msg.innerHTML = '<div class="note">Đang gửi bản ghi âm (' + Math.round(S.rec.dur) + ' giây). Có thể mất một lúc, em đừng đóng trang nhé.</div>';
+        if (!S.rec.wav) { try { S.rec.wav = await toWav(S.rec.blob); } catch (e) { S.rec.wav = S.rec.blob; } }
+        var type = S.rec.wav.type || "audio/wav";
+        var ext = type === "audio/wav" ? "wav" : (/mp4/.test(type) ? "m4a" : (/ogg/.test(type) ? "ogg" : "webm"));
+        var ok = await post({ type: "audio", name: S.name.trim(), lesson: LESSON, file: "bird-and-kip-shadowing." + ext, label: "Shadowing (" + REC_DESC + ")", score: null, dur: Math.round(S.rec.dur), target: "Nhại lại từng câu của người kể chuyện (shadowing)", transcript: CUES.map(function (c) { return plain(c[2]); }).join(" "), audio: await blobToB64(S.rec.wav), mime: type });
+        if (!ok) throw new Error("audio");
+        S.rec.sent = true;
+      }
+      var vnote = "";
+      if (S.rec.vblob && !S.rec.vsent) {
+        if (S.rec.vblob.size > 28 * 1024 * 1024) { vnote = " (video quá nặng nên chỉ gửi âm thanh)"; }
+        else {
+          msg.innerHTML = '<div class="note">Đang gửi video bài làm (' + (S.rec.vblob.size / 1048576).toFixed(1) + ' MB). Em đừng đóng trang nhé.</div>';
+          var vt = S.rec.vblob.type || "video/webm", vext = /mp4/.test(vt) ? "mp4" : "webm";
+          var vok = false; try { vok = await post({ type: "audio", name: S.name.trim(), lesson: LESSON, file: "bird-and-kip-shadowing-video." + vext, label: "Video shadowing có phụ đề (" + REC_DESC + ")", score: null, dur: Math.round(S.rec.dur), target: "Video bài làm shadowing", transcript: CUES.map(function (c) { return plain(c[2]); }).join(" "), audio: await blobToB64(S.rec.vblob), mime: vt }); } catch (e) {}
+          if (vok) S.rec.vsent = true; else vnote = " (video chưa gửi được, nhưng âm thanh đã gửi)";
+        }
+      }
+      msg.innerHTML = '<div class="note">Đang gửi bài làm...</div>';
+      var st = stats(), details = [];
+      var picked = S.picked.map(function (id) { return VOC[id]; });
+      LEVELS.forEach(function (L) {
+        var ws = picked.filter(function (w) { return w.lv === L.id; });
+        details.push({ part: "Từ em chọn là đã biết", question: L.id + " (" + VOC.filter(function (w) { return w.lv === L.id; }).length + " từ)", answer: ws.map(function (w) { return w.en; }).join(", ") || "(không chọn)", correct: "", result: ws.length + " từ" });
+      });
+      S.items.forEach(function (it) {
+        var r = S.res[it.k] || {}, w = itemW(it);
+        details.push({ part: "Luyện từ - " + TYPES[it.t].badge, question: w.en, answer: r.ans || "", correct: (it.t === "lt" || it.t === "lp") ? w.en : w.vi, result: (r.first ? "✅ Đúng lần đầu" : "❌ Chưa đúng lần đầu") + (r.revealed ? ", đã xem đáp án" : "") });
+      });
+      details.push({ part: "Ghi âm", question: "Shadowing video Bird and Kip 2 (" + PZ.length + " câu)", answer: "Phụ đề: " + ({ en: "English", vi: "Tiếng Việt", both: "Song ngữ", off: "Tắt" }[S.mode]), correct: "", result: "Đã ghi " + Math.round(S.rec.dur) + " giây" + (S.rec.vsent ? ", có video" : "") });
+      var okSub = await post({ type: "submit", name: S.name.trim(), lesson: LESSON, summary: { recordings: 1, avg: null, full: null, writes: picked.length + " từ đã biết", quiz: st.good + "/" + st.total }, details: details });
+      if (!okSub) throw new Error("submit");
+      S.submitted = true;
+      btn.textContent = "Đã nộp";
+      msg.innerHTML = '<div class="note ok">Đã nộp bài cho cô. Em làm tốt lắm! Em có thể đóng trang này.' + vnote + "</div>";
+    } catch (e) {
+      btn.disabled = false;
+      msg.innerHTML = '<div class="note err">Chưa gửi được (mạng yếu hoặc cô chưa mở cổng nhận bài). Em kiểm tra mạng rồi bấm <b>Nộp bài cho cô</b> lại nhé. Bài làm của em vẫn còn đó.</div>';
+    }
+  }
+
+  /* ================== ĐIỀU HƯỚNG ================== */
+  function buildPages() {
+    var p = [pgIntro(), pgWatch(), pgPick()];
+    if (S.picked.length >= MIN_PICK) {
+      if (!S.items.length) buildItems();
+      S.items.forEach(function (it, i) { p.push(pgItem(it, i + 1, S.items.length)); });
+    }
+    p.push(pgShadow()); p.push(pgFinish()); p.push(pgSubmit());
+    return p;
+  }
+  function renderSteps(g) {
+    $("#steps").innerHTML = GROUPS.map(function (n, i) {
+      return '<span class="chip ' + (i === g ? "cur" : (i < g ? "done" : "")) + '"><span class="n">' + (i < g ? "✓" : i + 1) + "</span>" + esc(n) + "</span>";
+    }).join("");
+  }
+  function goNext() { if (!PAGES[S.idx] || !PAGES[S.idx].done() || S.idx >= PAGES.length - 1) return; S.idx++; show(); }
+  document.addEventListener("keydown", function (e) {
+    if (e.isComposing || e.repeat) return;
+    var t = e.target, tn = t && t.tagName;
+    if (tn === "A" || tn === "TEXTAREA" || tn === "SELECT" || tn === "VIDEO" || tn === "AUDIO") return;
+    if (e.key === "Enter" && S.enter) { e.preventDefault(); S.enter(); }
+    else if (S.keynum && tn !== "INPUT" && /^[1-3]$/.test(e.key)) { S.keynum(+e.key - 1); }
+  });
+  function show() {
+    S.enter = null; S.keynum = null;
+    PAGES = buildPages();
+    if (S.idx > PAGES.length - 1) S.idx = PAGES.length - 1;
+    var pg = PAGES[S.idx], host = $("#stage");
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+    host.innerHTML = ""; pg.render(host);
+    renderSteps(pg.g); sync();
+    window.scrollTo({ top: 0 });
+  }
+  function sync() {
+    PAGES = buildPages();
+    var pg = PAGES[Math.min(S.idx, PAGES.length - 1)];
+    var last = S.idx >= PAGES.length - 1;
+    $("#backBtn").disabled = S.idx === 0;
+    $("#nextBtn").style.visibility = last ? "hidden" : "visible";
+    var ok = pg.done();
+    $("#nextBtn").disabled = !ok;
+    $("#need").textContent = ok ? "" : pg.need;
+    $("#pos").textContent = "Trang " + (S.idx + 1) + " / " + PAGES.length;
+    $("#bar").style.width = Math.round((S.idx + (ok ? 1 : 0)) / PAGES.length * 100) + "%";
+  }
+  $("#nextBtn").addEventListener("click", function () { if (!PAGES[S.idx].done()) return; S.idx++; show(); });
+  $("#backBtn").addEventListener("click", function () { if (S.idx > 0) { S.idx--; show(); } });
+  window.addEventListener("beforeunload", function (e) { if (S.rec && !S.submitted) { e.preventDefault(); e.returnValue = ""; } });
+  show();
+})();
+</script>
+</body>
+</html>
