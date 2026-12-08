@@ -492,18 +492,18 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
         if (!r.opts) r.opts = shuffle(it.o);
         var right = it.o[it.a], box = document.createElement("div"); box.className = "opts";
         r.opts.forEach(function (o) {
-          var b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = o;
+          var b = document.createElement("button"); b.type = "button"; b.className = "opt"; if (/<u>/.test(o)) { b.innerHTML = o; } else { b.textContent = o; } b.dataset.v = o;
           b.addEventListener("click", function () {
             if (r.done) return;
             var en = /^[\x00-\x7F]+$/.test(o), blank = /___/.test(it.q);
-            if (en) sayText(o === right && blank ? strip(/<small>/.test(it.q) && /___/.test(it.q.split("<small>")[1] || "") ? it.q.split("<small>")[1] : it.q.split("<small")[0]).replace(/___/, o) : o);
+            if (en) sayText(o === right && blank ? strip(/<small>/.test(it.q) && /___/.test(it.q.split("<small>")[1] || "") ? it.q.split("<small>")[1] : it.q.split("<small")[0]).replace(/___/, o) : strip(o));
             if (o === right) { r.ans = o; b.classList.add("right"); box.querySelectorAll("button").forEach(function (x) { x.disabled = true; }); good(); }
             else { b.classList.add("wrong"); b.disabled = true; bad("Chưa đúng, em chọn lại nhé 💪<br><b>💡 Giải thích:</b> " + it.x); }
           });
           box.appendChild(b);
         });
         area.appendChild(box);
-        if (r.done) { box.querySelectorAll("button").forEach(function (x) { x.disabled = true; if (x.textContent === right) x.classList.add("right"); }); good(); }
+        if (r.done) { box.querySelectorAll("button").forEach(function (x) { x.disabled = true; if (x.dataset.v === right) x.classList.add("right"); }); good(); }
       } else if (it.kind === "fill") {
         area.innerHTML = '<input class="field" id="fin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ câu trả lời..."><div class="row-actions"><button type="button" class="btn primary" id="fchk">Kiểm tra</button><span id="fshow"></span></div>';
         var inp = $("#fin"); inp.value = r.ans || "";
