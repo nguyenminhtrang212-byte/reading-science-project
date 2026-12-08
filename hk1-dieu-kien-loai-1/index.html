@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Câu điều kiện loại 1 và unless</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f4fe; --surface: #ffffff; --ink: #14202e; --muted: #55667a; --line: #d9e1ea;
+  --accent: #7c3aed; --accent-ink: #ffffff; --soft: #f1ebfe;
+  --bad: #b8400d; --good: #11713b; --badbg: #fbe9e1; --goodbg: #e2f4e8; --warm: #fff6dc; --warmline: #e8c96a;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1620; --surface: #162130; --ink: #e8eef6; --muted: #9db0c6; --line: #2a3a50;
+    --accent: #b79cf5; --accent-ink: #1a0a38; --soft: #251a3d;
+    --bad: #ff9a66; --good: #6fe0a0; --badbg: #3a2418; --goodbg: #14301f; --warm: #33290f; --warmline: #6b5a14; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.65; padding-bottom: 130px; }
+button, select, input { font: inherit; color: inherit; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+header.top { padding: 18px 0 8px; }
+.kicker-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.kicker { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: .02em; }
+.voice { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.voice select { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 10px; min-height: 40px; max-width: 220px; font-size: 14px; }
+h1 { font-family: var(--font-display); font-size: clamp(24px, 5vw, 34px); line-height: 1.15; margin: 6px 0 12px; text-wrap: balance; }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; font-size: 13.5px; display: inline-flex; gap: 6px; align-items: center; min-height: 34px; cursor: pointer; }
+.chip .n { display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: var(--line); font-size: 11.5px; font-weight: 600; }
+.chip.cur { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.chip.cur .n { background: var(--accent); color: var(--accent-ink); }
+.chip.done .n { background: var(--good); color: #fff; }
+.chip.lock { opacity: .55; cursor: not-allowed; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 18px; min-height: 46px; font-weight: 500; cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; margin: 14px 0; }
+.card h2 { font-family: var(--font-display); font-size: 24px; line-height: 1.25; margin: 4px 0 8px; }
+.card h3 { font-size: 18px; margin: 18px 0 6px; color: var(--accent); }
+.muted { color: var(--muted); }
+.badge { display: inline-block; font-size: 12.5px; font-weight: 600; letter-spacing: .03em; padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--accent); border: 1px solid var(--line); }
+.teacher { display: flex; gap: 12px; align-items: flex-start; background: var(--warm); border: 1px solid var(--warmline); border-radius: 16px; padding: 12px 14px; margin: 12px 0; }
+.teacher .av { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+.teacher .tx { font-size: 16.5px; }
+.formula { background: var(--soft); border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; padding: 10px 14px; margin: 10px 0; font-weight: 600; font-size: 18px; }
+.ex { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.ex .t { font-size: 18px; }
+.pick { background: var(--soft); border-radius: 10px; padding: 8px 12px; margin: 10px 0; }
+.bigsay { text-align: center; margin: 18px 0 8px; }
+.bigsay .btn { font-size: 20px; padding: 14px 26px; }
+.bigsay .muted { margin-top: 8px; }
+.enterhint { text-align: center; font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.freebox { width: 100%; box-sizing: border-box; font: inherit; font-size: 17px; line-height: 1.6;
+  padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface);
+  color: var(--ink); resize: vertical; margin-top: 10px; }
+.freebox:focus { outline: none; border-color: var(--accent); }
+.freerow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.lbl .ent { display: block; font-size: 11px; opacity: .75; }
+.wl { line-height: 1.9; }
+.ex b { color: var(--accent); }
+.spk { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font-size: 17px; cursor: pointer; flex: none; }
+.spk.big { width: 58px; height: 58px; font-size: 24px; background: var(--accent); color: var(--accent-ink); }
+table.t { width: 100%; border-collapse: collapse; font-size: 16px; margin: 8px 0; }
+table.t th, table.t td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+table.t th { background: var(--soft); }
+table.m td:nth-child(1) { color: var(--bad); }
+table.m td:nth-child(2) { color: var(--good); font-weight: 600; }
+.opts { display: grid; gap: 10px; margin-top: 14px; }
+.opts.two { grid-template-columns: 1fr 1fr; }
+@media (max-width: 520px) { .opts.two { grid-template-columns: 1fr; } }
+.opt { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 2px solid var(--line); background: var(--surface); border-radius: 14px; padding: 12px 16px; min-height: 54px; text-align: left; cursor: pointer; font-size: 18px; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt.right { border-color: var(--good); background: var(--goodbg); }
+.opt.wrong { border-color: var(--bad); background: var(--badbg); opacity: .8; }
+.opt:disabled { cursor: default; }
+.q { font-size: 20px; line-height: 1.55; margin: 6px 0 4px; }
+.q .sentence { font-size: 20px; }
+.fillrow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+input.ans { flex: 1; min-width: 200px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 50px; font-size: 18px; background: var(--surface); }
+input.ans:disabled { opacity: .8; }
+input.ans.right { border-color: var(--good); background: var(--goodbg); }
+.fb { margin-top: 14px; padding: 12px 16px; border-radius: 12px; font-size: 16.5px; }
+.fb.ok { background: var(--goodbg); border: 1px solid var(--good); }
+.fb.no { background: var(--badbg); border: 1px solid var(--bad); }
+.fb.info { background: var(--soft); border: 1px solid var(--line); }
+.tick { display: flex; gap: 10px; align-items: center; margin-top: 16px; font-size: 16px; cursor: pointer; }
+.tick input { width: 22px; height: 22px; accent-color: var(--accent); }
+input.name { width: 100%; max-width: 380px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 48px; background: var(--surface); }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding: 10px 0 14px; }
+.dock .wrap { display: grid; gap: 8px; }
+.bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+.dockrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dockrow .lbl { font-size: 14px; color: var(--muted); text-align: center; flex: 1; }
+.note { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: var(--soft); border: 1px solid var(--line); }
+.note.ok { background: var(--goodbg); border-color: var(--good); }
+.note.err { background: var(--badbg); border-color: var(--bad); }
+.stage { min-height: 300px; }
+table.res { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 10px; }
+table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker-row">
+      <div class="kicker">Ngữ pháp · Câu điều kiện loại 1 và unless</div>
+      <label class="voice">Giọng đọc <select id="voiceSel" aria-label="Chọn giọng đọc"></select></label>
+    </div>
+    <h1>Câu điều kiện loại 1 và unless</h1>
+    <div class="steps" id="steps"></div>
+  </header>
+  <main class="stage" id="stage"></main>
+</div>
+<div class="dock">
+  <div class="wrap">
+    <div class="bar"><i id="barfill" style="width:0"></i></div>
+    <div class="dockrow">
+      <button class="btn" id="back">← Quay lại</button>
+      <div class="lbl" id="lbl"><span></span></div>
+      <button class="btn primary" id="next">Tiếp tục →</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnf8X3_Xfk9F_8HQtBwSFU_s28sRjxKb0aFaHCA4ybmMJvgaztBAbdvaFzITdbVXBt/exec";
+  var CFG = {"id": "cond1", "lesson": "Cau dieu kien loai 1 va unless", "kicker": "Ngữ pháp · Câu điều kiện loại 1 và unless", "hello": "Chào em, hôm nay mình học câu điều kiện loại 1", "intro": "<p>Bài này đi đúng ba bước.</p><p><b>Phần 1</b> — cô cho em <b>một hình ảnh</b> để hiểu cốt lõi, thay vì bắt học thuộc công thức.<br><b>Phần 2</b> — cô chứng minh rằng <b>tiếng Việt đã dạy em luật này rồi</b>, em chỉ chưa để ý.<br><b>Phần 3</b> — em <b>brainstorm</b> và tự viết câu của riêng mình, cô đọc và chữa.</p><p>Khoảng 20 phút thôi. Sai thì cô mở riêng một trang giải thích, rồi em thử lại.</p>", "steps": ["Mở đầu", "Cốt lõi", "Tiếng Việt", "Brainstorm", "Nộp bài"], "scenes": [{"k": "intro", "step": 0}, {"k": "teach", "step": 1, "title": "Cốt lõi: một cái công tắc và một cái đèn", "badge": "Phần 1", "tickText": "Em đã hiểu phần cốt lõi", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Câu điều kiện loại 1 nói về một việc <b>chưa xảy ra nhưng có thể xảy ra</b>, và <b>hệ quả</b> của nó. <i>Nếu trời mưa thì mình ở nhà</i> — trời chưa mưa, nhưng hoàn toàn có thể mưa.</div></div><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Em hình dung cả câu là một cái <b>công tắc</b> và một cái <b>đèn</b>:</div></div><table class=\"t m\"><tr><th>Bộ phận</th><th>Là gì</th><th>Ví dụ</th></tr><tr><td>Mệnh đề <b>if</b></td><td>cái <b>công tắc</b> — chỉ có bật hoặc không bật</td><td><b>If it rains</b></td></tr><tr><td>Mệnh đề <b>will</b></td><td>cái <b>đèn</b> — nó mới là cái <i>sẽ</i> sáng</td><td><b>I will stay at home</b></td></tr></table><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Không ai nói <i>cái công tắc <b>sẽ</b> bật</i> cả. Nó bật là bật. Chữ <b>sẽ</b> nằm ở cái đèn. Nhớ được hình ảnh này là em không bao giờ viết sai nữa.</div></div><div class=\"formula\">If + S + V (hiện tại đơn)<b>,</b> S + <b>will</b> + V (nguyên mẫu)</div><div class=\"ex\"><span class=\"t\"><b>If</b> it <b>rains</b> tomorrow, we <b>will stay</b> at home.</span> <button class=\"spk\" data-say=\"If it rains tomorrow, we will stay at home.\" aria-label=\"Nghe\">🔊</button></div><div class=\"ex\"><span class=\"t\"><b>If</b> you <b>study</b> hard, you <b>will pass</b> the exam.</span> <button class=\"spk\" data-say=\"If you study hard, you will pass the exam.\" aria-label=\"Nghe\">🔊</button></div><h3>Ba điều cốt lõi</h3><table class=\"t m\"><tr><th>#</th><th>Điều cốt lõi</th></tr><tr><td>1</td><td>Cả câu chỉ có <b>MỘT chữ will</b>, và nó nằm ở <b>vế kết quả</b>. Chỗ nào em định viết <i>if … will</i> là biết sai ngay.</td></tr><tr><td>2</td><td>Vế <b>if</b> dùng <b>hiện tại đơn</b>. Nhớ chia <b>-s</b> với he, she, it: <i>If she <b>studies</b>…</i></td></tr><tr><td>3</td><td>Sau <b>will</b> là <b>động từ nguyên mẫu</b>, không to, không -s, không -ed.</td></tr></table><h3>Dấu phẩy đặt ở đâu</h3><p class=\"wl\"><b>Vế if đứng trước</b> → có dấu phẩy: <i>If it rains<b>,</b> we will stay at home.</i><br><b>Vế if đứng sau</b> → không dấu phẩy: <i>We will stay at home if it rains.</i></p>"}, {"k": "q", "step": 1, "stage": "Cốt lõi", "grp": "p1", "it": {"t": "mc", "p": "Trong cái ví von <b>công tắc và đèn</b>, mệnh đề <b>if</b> là cái gì?", "o": ["Cái đèn", "Cái công tắc", "Cái dây điện", "Cái bóng tối"], "a": 1, "x": "<b>Cái công tắc.</b> Nó chỉ có bật hoặc không bật, nên nó không cần chữ <i>sẽ</i>. Cái đèn mới là thứ <i>sẽ</i> sáng — đó là mệnh đề <b>will</b>.", "hint": "Cái nào chỉ có hai trạng thái bật/không bật, và cái nào mới là kết quả sáng lên?", "tag": "Chọn đáp án"}, "lead": ""}, {"k": "q", "step": 1, "stage": "Cốt lõi", "grp": "p1", "it": {"t": "mc", "p": "<b>If it ____ tomorrow, we will stay at home.</b>", "o": ["will rain", "rains", "rained", "raining"], "a": 1, "x": "<b>rains</b>. Vế <i>if</i> dùng hiện tại đơn, không bao giờ dùng <i>will</i>. Chữ <i>tomorrow</i> không làm đổi điều đó.", "hint": "Vế if là cái công tắc. Công tắc có cần chữ 'sẽ' không?", "tag": "Chọn đáp án"}, "lead": ""}, {"k": "q", "step": 1, "stage": "Cốt lõi", "grp": "p1", "it": {"t": "fill", "p": "Chia động từ: If she ____ (study) hard, she will pass the exam.", "acc": ["studies"], "x": "<b>studies</b>. Vế if dùng hiện tại đơn, mà chủ ngữ <i>she</i> là ngôi thứ ba số ít nên phải thêm <b>-s</b>. Đây là lỗi rất nhiều bạn quên.", "hint": "Hiện tại đơn, chủ ngữ she. Động từ phải thêm gì?", "tag": "Điền từ"}, "lead": ""}, {"k": "q", "step": 1, "stage": "Cốt lõi", "grp": "p1", "it": {"t": "mc", "p": "Câu nào <b>sai</b>?", "o": ["If it rains, we will stay at home.", "We will stay at home if it rains.", "If it will rain, we will stay at home.", "If it rains, we won't go out."], "a": 2, "x": "Sai ở <b>If it will rain</b>. Vế if không bao giờ có <i>will</i> — cả câu chỉ được có một chữ will, và nó nằm ở vế kết quả.", "hint": "Em đếm xem câu nào có hai chữ will.", "tag": "Chọn đáp án"}, "lead": ""}, {"k": "q", "step": 1, "stage": "Cốt lõi", "grp": "p1", "it": {"t": "mc", "p": "Trong một câu điều kiện loại 1 có <b>mấy chữ will</b>, và nằm ở đâu?", "o": ["Hai chữ, mỗi vế một chữ", "Một chữ, ở vế if", "Một chữ, ở vế kết quả", "Không có chữ will nào"], "a": 2, "x": "<b>Một chữ, ở vế kết quả.</b> Đây là điều cốt lõi nhất của cả bài. Nhớ được câu này là em tự bắt được lỗi của chính mình.", "hint": "Công tắc không 'sẽ bật'. Chỉ cái đèn mới 'sẽ sáng'.", "tag": "Chọn đáp án"}, "lead": ""}, {"k": "teach", "step": 2, "title": "Tiếng Việt đã dạy em luật này rồi", "badge": "Phần 2", "tickText": "Em đã thấy tiếng Việt cũng thế", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Giờ cô chứng minh cho em thấy: luật ở phần 1 em <b>đã biết từ lâu rồi</b>, chỉ là chưa ai chỉ ra thôi.</div></div><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Em đọc câu này lên: <b>Nếu trời mưa thì mình sẽ ở nhà.</b><br>Chữ <b>sẽ</b> nằm ở vế nào? Vế <b>sau</b>.</div></div><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Giờ em thử đọc câu này: <i>Nếu trời <b>sẽ</b> mưa thì mình <b>sẽ</b> ở nhà.</i><br>Nghe sai ngay đúng không? Không người Việt nào nói vậy cả. Tai em đã biết luật rồi, chỉ là đầu em chưa gọi tên nó ra.</div></div><table class=\"t m\"><tr><th>Tiếng Việt</th><th>Tiếng Anh</th></tr><tr><td>Nếu trời <b>mưa</b>, mình <b>sẽ</b> ở nhà.</td><td>If it <b>rains</b>, I <b>will</b> stay at home.</td></tr><tr><td>Nếu em <b>học</b> chăm, em <b>sẽ</b> đỗ.</td><td>If you <b>study</b> hard, you <b>will</b> pass.</td></tr><tr><td>Nếu mình <b>trồng</b> nhiều cây, không khí <b>sẽ</b> sạch hơn.</td><td>If we <b>plant</b> more trees, the air <b>will</b> be cleaner.</td></tr></table><div class=\"formula\">Chữ <b>sẽ</b> của tiếng Việt nằm ở đâu<br>thì chữ <b>will</b> của tiếng Anh nằm ở đó.</div><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Từ giờ, trước khi viết câu tiếng Anh, em dịch nó ra tiếng Việt trong đầu rồi tìm chữ <b>sẽ</b>. Chữ <i>sẽ</i> ở đâu thì <i>will</i> ở đó. Vế còn lại để nguyên.</div></div>"}, {"k": "q", "step": 2, "stage": "Tiếng Việt", "grp": "p2", "it": {"t": "mc", "p": "Trong câu <b>Nếu trời mưa thì mình sẽ ở nhà</b>, chữ <b>sẽ</b> nằm ở vế nào?", "o": ["Vế điều kiện (nếu trời mưa)", "Vế kết quả (mình ở nhà)", "Cả hai vế", "Không vế nào"], "a": 1, "x": "<b>Vế kết quả.</b> Và tiếng Anh y hệt: <i>will</i> nằm ở vế kết quả. Tai em đã biết luật này từ bé rồi.", "hint": "Em đọc to câu đó lên và nghe xem chữ 'sẽ' rơi vào nửa nào của câu.", "tag": "Chọn đáp án"}, "lead": ""}, {"k": "q", "step": 2, "stage": "Tiếng Việt", "grp": "p2", "it": {"t": "mc", "p": "Dịch sang tiếng Anh: <b>Nếu em chăm học, em sẽ giỏi tiếng Anh.</b>", "o": ["If you will study hard, you will be good at English.", "If you study hard, you will be good at English.", "If you study hard, you are good at English.", "If you studied hard, you will be good at English."], "a": 1, "x": "Chữ <b>sẽ</b> của tiếng Việt chỉ xuất hiện một lần, ở vế sau — nên <b>will</b> cũng chỉ xuất hiện một lần, ở vế sau.", "hint": "Em đếm trong câu tiếng Việt có mấy chữ 'sẽ', rồi câu tiếng Anh phải có đúng bấy nhiêu chữ will.", "tag": "Chọn đáp án"}, "lead": ""}, {"k": "q", "step": 2, "stage": "Tiếng Việt", "grp": "p2", "it": {"t": "fill", "p": "Chia động từ: If we ____ (plant) more trees, the air will be cleaner.", "acc": ["plant"], "x": "<b>plant</b>, giữ nguyên. Chủ ngữ <i>we</i> là số nhiều nên không thêm -s, và vế if thì không bao giờ có will.", "hint": "Vế if dùng hiện tại đơn. Chủ ngữ we thì động từ có thêm -s không?", "tag": "Điền từ"}, "lead": ""}, {"k": "q", "step": 2, "stage": "Tiếng Việt", "grp": "p2", "it": {"t": "mc", "p": "Câu <i>If it will be sunny, we will go out.</i> sai ở đâu?", "o": ["If it", "will be sunny", "we will", "go out"], "a": 1, "x": "Sai ở <b>will be sunny</b>. Dịch ra tiếng Việt: <i>Nếu trời <b>sẽ</b> nắng</i> — nghe đã thấy sai. Phải là <b>If it is sunny</b>.", "hint": "Em dịch cả câu ra tiếng Việt rồi tìm chỗ nào có chữ 'sẽ' thừa.", "tag": "Chọn đáp án"}, "lead": ""}, {"k": "teach", "step": 2, "title": "unless — chữ 'không' đã nằm sẵn trong đó", "badge": "", "tickText": "Em đã hiểu chữ unless", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\"><b>unless</b> dịch là <b>trừ khi</b>, hoặc <b>nếu không</b>. Và đây là chỗ bẫy nặng nhất của cả bài.</div></div><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Em để ý: chữ <b>không</b> <b>đã nằm sẵn</b> trong chữ <i>trừ khi</i> rồi.</div></div><table class=\"t m\"><tr><th>Cách nói 1</th><th>Cách nói 2</th></tr><tr><td><b>Trừ khi</b> em nhanh lên, em sẽ muộn.</td><td>Nếu em <b>không</b> nhanh lên, em sẽ muộn.</td></tr></table><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Hai câu trên <b>cùng một nghĩa</b>. Nhưng câu bên trái <b>không có chữ 'không'</b> nào cả — vì chữ <i>trừ khi</i> đã mang sẵn nghĩa phủ định rồi. Tiếng Anh y hệt.</div></div><div class=\"formula\"><b>unless</b> = <b>if … not</b></div><div class=\"ex\"><span class=\"t\"><b>Unless</b> you <b>hurry</b>, you will be late.</span> <button class=\"spk\" data-say=\"Unless you hurry, you will be late.\" aria-label=\"Nghe\">🔊</button></div><div class=\"ex\"><span class=\"t\">= <b>If</b> you <b>don't hurry</b>, you will be late.</span> <button class=\"spk\" data-say=\"= If you don't hurry, you will be late.\" aria-label=\"Nghe\">🔊</button></div><h3>Lỗi hay mắc nhất</h3><table class=\"t m\"><tr><th>Em hay viết (sai)</th><th>Dịch ra thì thành</th><th>Cách đúng</th></tr><tr><td><s>Unless you don't hurry</s></td><td>Trừ khi em <b>không</b> nhanh lên → phủ định hai lần, nghĩa lộn ngược</td><td><b>Unless you hurry</b></td></tr><tr><td><s>Unless it doesn't rain</s></td><td>Trừ khi trời <b>không</b> mưa → ngược ý</td><td><b>Unless it rains</b></td></tr></table><h3>Phép thử cho em</h3><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Gặp chữ <b>unless</b>, em dịch nó thành <b>trừ khi</b> rồi <b>đọc cả câu lên</b>. Nghe xuôi tai thì đúng. Nghe lộn ngược thì chắc chắn em đã lỡ thêm một chữ phủ định.</div></div>"}, {"k": "q", "step": 2, "stage": "unless", "grp": "p2b", "it": {"t": "mc", "p": "<b>unless</b> nghĩa là gì?", "o": ["nếu", "trừ khi / nếu không", "bởi vì", "mặc dù"], "a": 1, "x": "<b>trừ khi</b> hoặc <b>nếu không</b>. Quan trọng nhất: nó đã mang sẵn nghĩa <b>phủ định</b> rồi.", "hint": "Thử đặt nó vào câu: <i>___ em nhanh lên, em sẽ muộn.</i>", "tag": "Chọn đáp án"}, "lead": ""}, {"k": "q", "step": 2, "stage": "unless", "grp": "p2b", "it": {"t": "mc", "p": "<b>Unless you ____ , you will miss the bus.</b>", "o": ["don't hurry", "hurry", "will hurry", "hurrying"], "a": 1, "x": "<b>hurry</b>. <i>Unless</i> đã là phủ định rồi nên không thêm <i>don't</i> nữa. Dịch ra: <i>Trừ khi em nhanh lên, em sẽ lỡ xe buýt.</i> — nghe xuôi.", "hint": "Em dịch thành <i>trừ khi</i> rồi đọc cả câu lên xem có nghe xuôi không.", "tag": "Chọn đáp án"}, "lead": ""}, {"k": "q", "step": 2, "stage": "unless", "grp": "p2b", "it": {"t": "fill", "p": "Viết lại bằng <b>unless</b>: If you don't study, you will fail. → Unless you ____ , you will fail.", "acc": ["study"], "x": "<b>study</b>. Chuyển sang <i>unless</i> thì <b>bỏ chữ phủ định đi</b>, vì <i>unless</i> đã gánh phần phủ định rồi.", "hint": "Chữ <i>don't</i> trong câu gốc đi đâu? Nó đã nằm sẵn trong chữ unless.", "tag": "Điền từ"}, "lead": ""}, {"k": "q", "step": 2, "stage": "unless", "grp": "p2b", "it": {"t": "mc", "p": "Vì sao <b>Unless you don't hurry</b> là sai?", "o": ["Vì thiếu chủ ngữ", "Vì phủ định hai lần nên nghĩa lộn ngược", "Vì unless phải đứng cuối câu", "Vì hurry là động từ bất quy tắc"], "a": 1, "x": "Đúng rồi. <i>Unless</i> đã là <i>trừ khi</i> (mang nghĩa phủ định), thêm <i>don't</i> nữa thành <i>trừ khi em không nhanh lên</i> — ngược hẳn ý em muốn nói.", "hint": "Em dịch cả cụm ra tiếng Việt: <i>Trừ khi em không nhanh lên…</i> Nghe có xuôi không?", "tag": "Chọn đáp án"}, "lead": ""}, {"k": "q", "step": 2, "stage": "unless", "grp": "p2b", "it": {"t": "fill", "p": "Viết lại bằng <b>if</b>: Unless it rains, we will go out. → If it ____ rain, we will go out.", "acc": ["doesn't", "does not"], "x": "<b>doesn't</b>. Đi ngược lại thì phải <b>trả chữ phủ định về</b>: <i>unless it rains</i> = <i>if it doesn't rain</i>.", "hint": "unless = if … not. Chuyển về if thì chữ 'not' phải hiện ra. Chủ ngữ <i>it</i> thì dùng dạng nào?", "tag": "Điền từ"}, "lead": ""}, {"k": "teach", "step": 3, "title": "Brainstorm: bung ý trước, viết câu sau", "badge": "Phần 3", "tickText": "Em đã hiểu cách brainstorm", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Đến phần vui nhất. Cô <b>không</b> bắt em viết câu ngay đâu.</div></div><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\"><b>Brainstorm</b> nghĩa là <b>bung ra thật nhiều ý trước đã</b> — đúng sai chưa quan trọng, hay dở chưa quan trọng, càng nhiều càng tốt. Xong rồi mới <b>chọn ý em thích nhất</b> và viết thành một câu hoàn chỉnh.</div></div><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Vì sao làm vậy? Vì khi vừa phải nghĩ ý vừa phải lo ngữ pháp, đầu em sẽ kẹt và em chỉ viết ra được câu nhạt nhẽo. Tách làm hai bước thì dễ hơn nhiều.</div></div><h3>Cô làm mẫu</h3><div class=\"formula\">Tình huống: <b>If I study English every day…</b></div><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Bước 1 — bung ra, cô không sửa gì cả, cứ viết:</div></div><p class=\"wl\">→ I will understand films without subtitles<br>→ I will talk to foreign tourists<br>→ I will not be afraid in class<br>→ My parents will be happy<br>→ I will get a better job one day</p><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Năm ý trong một phút. Bước 2 — cô chọn ý thích nhất rồi viết thành câu:</div></div><div class=\"ex\"><span class=\"t\"><b>If I study English every day, I will understand films without subtitles.</b></span> <button class=\"spk\" data-say=\"If I study English every day, I will understand films without subtitles.\" aria-label=\"Nghe\">🔊</button></div><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Thấy không — chỗ khó là <b>nghĩ ra ý</b>, chứ không phải ngữ pháp. Ngữ pháp em đã nắm xong ở hai phần trước rồi.</div></div>"}, {"k": "q", "step": 3, "stage": "Brainstorm", "grp": "p3", "it": {"t": "mc", "p": "Trong phương pháp brainstorm, em làm gì <b>trước tiên</b>?", "o": ["Viết ngay một câu thật đúng ngữ pháp", "Bung ra thật nhiều ý, chưa cần lo đúng sai", "Tra từ điển cho đủ từ vựng", "Học thuộc một câu mẫu"], "a": 1, "x": "Đúng rồi. Bung ý trước, sửa sau. Vừa nghĩ ý vừa lo ngữ pháp thì đầu sẽ kẹt.", "hint": "Cô vừa làm mẫu: bước 1 là gì, bước 2 là gì?", "tag": "Chọn đáp án"}, "lead": ""}, {"k": "q", "step": 3, "stage": "Brainstorm", "grp": "p3", "it": {"t": "mc", "p": "Chọn hệ quả <b>hợp lý nhất</b>: <i>If we throw rubbish into the river, …</i>", "o": ["the water will be polluted", "the river will be bigger", "we will get money", "the fish will be happy"], "a": 0, "x": "<b>the water will be polluted.</b> Brainstorm thì bung ra nhiều ý, nhưng khi chọn thì em chọn ý <b>hợp logic</b> nhất.", "hint": "Vứt rác xuống sông thì chuyện gì xảy ra với nước sông?", "tag": "Chọn đáp án"}, "lead": ""}, {"k": "q", "step": 3, "stage": "Brainstorm", "grp": "p3", "it": {"t": "fill", "p": "Hoàn thành: If we plant more trees, the air ____ (be) cleaner.", "acc": ["will be"], "x": "<b>will be</b>. Vế kết quả cần <b>will + động từ nguyên mẫu</b>, mà động từ nguyên mẫu của <i>is/are</i> là <b>be</b>.", "hint": "Vế kết quả là cái đèn — nó cần chữ will. Sau will thì dùng dạng nguyên mẫu nào của 'to be'?", "tag": "Điền từ"}, "lead": ""}, {"k": "q", "step": 3, "stage": "Em tự viết", "grp": null, "it": {"t": "free", "p": "<b>Brainstorm của em.</b> Tình huống: <i>If I get good marks this semester, …</i><br>Em bung ra <b>ít nhất 3 hệ quả</b>, mỗi ý một dòng. Chưa cần câu hoàn chỉnh, cứ viết ý thôi.", "ph": "→ my parents will be happy\n→ I will …\n→ I will …", "min": 12, "x": "Cô nhận được bài brainstorm của em rồi. Cô sẽ đọc và nhận xét khi gặp em nhé. Nhớ: ý nào em thấy thích nhất thì viết lại thành câu hoàn chỉnh vào vở.", "hint": "Em cứ viết thoải mái, chưa cần đúng ngữ pháp. Mỗi dòng một ý, đủ ba dòng là được.", "tag": "Viết vào ô bên dưới"}, "lead": ""}, {"k": "q", "step": 3, "stage": "Em tự viết", "grp": null, "it": {"t": "free", "p": "<b>Việc cuối cùng.</b> Em tự chọn một tình huống của <b>riêng em</b> (về học tập, gia đình, quê em, sức khoẻ, hay Tết) rồi viết <b>2 câu hoàn chỉnh</b>: một câu dùng <b>if</b>, một câu dùng <b>unless</b>.", "ph": "1. If …\n2. Unless …", "min": 15, "x": "Cô nhận được hai câu của em rồi. Cô sẽ chữa kỹ từng câu cho em. Em nhớ kiểm tra lại giúp cô: cả câu chỉ có <b>một chữ will</b>, và sau <b>unless</b> thì <b>không thêm not</b>.", "hint": "Em nhớ hai điều: chỉ một chữ will ở vế kết quả, và sau unless thì không thêm don't.", "tag": "Viết vào ô bên dưới"}, "lead": ""}, {"k": "end", "step": 4}]};
+  var LESSON = CFG.lesson, KEY = "gram-" + CFG.id;
+  var $ = function (s) { return document.querySelector(s); };
+  function strip(h) { var d = document.createElement("div"); d.innerHTML = h; return d.textContent; }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function norm(s) { return String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9'\s-]/g, " ").replace(/\s+/g, " ").trim(); }
+
+  var S = { i: 0, name: "", tick: {}, res: {}, submitted: false };
+  try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv && typeof sv === "object") { S.name = sv.name || ""; S.tick = sv.tick || {}; S.res = sv.res || {}; S.submitted = !!sv.submitted; S.i = sv.i || 0; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  /* speech */
+  var synth = window.speechSynthesis || null, voices = [], voiceName = "";
+  function loadVoices() {
+    if (!synth) return;
+    voices = synth.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+    var sel = $("#voiceSel"); sel.innerHTML = "";
+    if (!voices.length) { sel.innerHTML = "<option>Máy chưa có giọng đọc</option>"; return; }
+    voices.sort(function (a, b) { return (/en-GB/i.test(b.lang) ? 1 : 0) - (/en-GB/i.test(a.lang) ? 1 : 0); });
+    voices.forEach(function (v) { var o = document.createElement("option"); o.value = v.name; o.textContent = v.name + " (" + v.lang + ")"; sel.appendChild(o); });
+    if (!voiceName) voiceName = voices[0].name;
+    sel.value = voiceName;
+  }
+  if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+  $("#voiceSel").addEventListener("change", function (e) { voiceName = e.target.value; });
+  function say(t) {
+    if (!synth) { alert("Trình duyệt này chưa hỗ trợ đọc mẫu. Em thử mở bằng Chrome hoặc Safari."); return; }
+    synth.cancel();
+    var u = new SpeechSynthesisUtterance(t); u.lang = "en-GB"; u.rate = 0.9;
+    var v = voices.filter(function (x) { return x.name === voiceName; })[0]; if (v) { u.voice = v; u.lang = v.lang; }
+    synth.speak(u);
+  }
+  function bindSay(root) { Array.prototype.forEach.call(root.querySelectorAll("[data-say]"), function (b) { b.onclick = function (ev) { ev.stopPropagation(); say(b.getAttribute("data-say")); }; }); }
+
+  /* scenes */
+  var SC = CFG.scenes.map(function (s, n) { s.id = "s" + n; return s; });
+  /* Trộn ngẫu nhiên các câu hỏi trong cùng một nhóm. Thứ tự được lưu lại
+     để lần sau mở trang học sinh vẫn thấy đúng thứ tự cũ. */
+  (function () {
+    var groups = {}, any = false;
+    SC.forEach(function (s, i) { if (s.k === "q" && s.grp) { (groups[s.grp] = groups[s.grp] || []).push(i); any = true; } });
+    if (!any) return;
+    var order = S.ord;
+    if (!order || order.length !== SC.length) {
+      order = SC.map(function (s, i) { return i; });
+      Object.keys(groups).forEach(function (g) {
+        var pos = groups[g], pick = pos.slice();
+        for (var i = pick.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = pick[i]; pick[i] = pick[j]; pick[j] = t; }
+        pos.forEach(function (p, k) { order[p] = pick[k]; });
+      });
+      S.ord = order; save();
+    }
+    var base = SC.slice();
+    SC = order.map(function (i) { return base[i]; });
+  })();
+  var NQ = SC.filter(function (s) { return s.k === "q"; }).length;
+  var qn = 0; SC.forEach(function (s) { if (s.k === "q") s.n = ++qn; });
+  if (S.i >= SC.length || S.i < 0) S.i = 0;
+
+  function solved(id) { var r = S.res[id]; return !!(r && r.done); }
+  function sceneOk(s) {
+    if (s.k === "intro") return S.name.trim().length >= 2;
+    if (s.k === "teach") return !!S.tick[s.id];
+    if (s.k === "q") { var rr = S.res[s.id]; if (rr && rr.exp) return false; return solved(s.id); }
+    return false;
+  }
+  function maxOpen() { var m = 0; for (var j = 0; j < SC.length; j++) { m = j; if (!sceneOk(SC[j])) break; } return m; }
+  function stepReach(st) { for (var j = 0; j < SC.length; j++) if (SC[j].step === st) return j <= maxOpen(); return false; }
+  function renderSteps() {
+    var cur = SC[S.i].step, h = "";
+    CFG.steps.forEach(function (nm, st) {
+      var cls = "chip" + (st === cur ? " cur" : "") + (st < cur ? " done" : "") + (stepReach(st) ? "" : " lock");
+      h += '<button class="' + cls + '" data-st="' + st + '"><span class="n">' + (st < cur ? "✓" : st + 1) + "</span>" + nm + "</button>";
+    });
+    $("#steps").innerHTML = h;
+    Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (b) {
+      b.onclick = function () {
+        var st = +b.getAttribute("data-st"); if (!stepReach(st)) return;
+        for (var j = 0; j < SC.length; j++) if (SC[j].step === st) { S.i = j; break; }
+        save(); render();
+      };
+    });
+  }
+
+  function sceneIntro() {
+    return '<div class="card"><span class="badge">' + CFG.kicker + '</span><h2>' + CFG.hello + '</h2>' + CFG.intro +
+      '<label for="nm"><b>Em tên là gì?</b></label><br><input class="name" id="nm" autocomplete="name" placeholder="Họ và tên" value="' + esc(S.name) + '"></div>';
+  }
+  function sceneTeach(s) {
+    return '<div class="card">' + (s.badge ? '<span class="badge">' + s.badge + "</span>" : "") + "<h2>" + s.title + "</h2>" + s.html +
+      '<label class="tick"><input type="checkbox" id="tk"' + (S.tick[s.id] ? " checked" : "") + "> " + (s.tickText || "Em đã đọc và hiểu") + "</label></div>";
+  }
+  function qScene(s) {
+    var it = s.it, r = S.res[s.id] || { tries: 0, wrong: [] }, done = !!r.done, h = "";
+    if (r.exp) return expScene(s, r);
+    var tags = { mc: "Chọn đáp án", fill: "Điền từ", err: "Tìm lỗi sai", rw: "Viết lại câu", listen: "Nghe và chép lại", lmc: "Nghe và chọn nghĩa", free: "Em tự viết" };
+    h += '<div class="card" data-q="' + s.id + '"><div class="muted">Câu ' + s.n + "/" + NQ + " · <b>" + s.stage + "</b> · " + (it.tag || tags[it.t]) + "</div>";
+    if (s.lead) h += '<div class="teacher"><div class="av">Cô</div><div class="tx">' + s.lead + "</div></div>";
+    h += '<div class="q">' + it.p + (it.say && !it.big ? ' <button class="spk" data-say="' + esc(it.say) + '" aria-label="Nghe">🔊</button>' : "") + "</div>";
+    if (it.big) h += '<div class="bigsay"><button class="btn primary" id="bigPlay" type="button">🔊 Nghe lại</button>'
+      + '<p class="muted">Em nghe kỹ, cần bao nhiêu lần cũng được.</p></div>';
+    if (isFree(it)) {
+      var fv = (S.res[s.id] || {}).ans || "";
+      h += '<textarea class="freebox" id="freeIn" rows="6" placeholder="' + esc(it.ph || "Em viết vào đây...") + '">' + esc(fv) + '</textarea>';
+      h += '<div class="freerow"><span class="muted" id="freeCount"></span>'
+        + '<button class="btn primary" id="freeGo">Xong rồi</button></div>';
+      if (done) h += '<div class="fb ok"><b>Cô nhận được rồi!</b> ' + it.x + "</div>";
+      return h + "</div>";
+    }
+    if (isMC(it)) {
+      h += '<div class="opts' + (it.o.length === 2 ? " two" : "") + '">';
+      it.o.forEach(function (o, j) {
+        var c = "opt"; if (r.wrong && r.wrong.indexOf(j) > -1) c += " wrong"; if (done && j === it.a) c += " right";
+        var dis = done || (r.wrong && r.wrong.indexOf(j) > -1);
+        h += '<button class="' + c + '" data-o="' + j + '"' + (dis ? " disabled" : "") + "><span>" + o + "</span></button>";
+      });
+      h += "</div>";
+    } else {
+      var val = done ? (r.shown ? "" : r.ans) : "";
+      h += '<div class="fillrow"><input class="ans' + (done && !r.shown ? " right" : "") + '" id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ đáp án của em" value="' + esc(val) + '"' + (done ? " disabled" : "") + '><button class="btn primary" id="chk"' + (done ? " disabled" : "") + ">Kiểm tra</button></div>";
+    }
+    if (done) h += '<div class="fb ' + (r.shown ? "info" : "ok") + '">' + (r.shown ? "<b>Đáp án:</b> " + (isMC(it) ? "" : "<b>" + it.acc[0] + "</b>. ") : "<b>Đúng rồi!</b> ") + it.x + "</div>";
+    return h + "</div>";
+  }
+  /* Một trang giải thích riêng, hiện ngay khi học sinh trả lời sai. */
+  function expScene(s, r) {
+    var it = s.it, out = !!r.done;
+    var dap = isMC(it) ? strip(it.o[it.a]) : it.acc[0];
+    var h = '<div class="card" data-q="' + s.id + '"><div class="muted">Giải thích · Câu ' + s.n + "/" + NQ + "</div>";
+    h += "<h2>" + (out ? "Em xem lại chỗ này nhé" : "Chưa đúng rồi") + "</h2>";
+    if (!it.hide) h += '<div class="q">' + it.p + "</div>";
+    if (r.ans) h += '<p class="pick">Em trả lời: <b>' + esc(r.ans) + "</b></p>";
+    h += '<div class="teacher"><div class="av">Cô</div><div class="tx">' + (it.hint || "Em đọc lại phần lý thuyết cô vừa giảng nhé.") + "</div></div>";
+    if (out) h += '<div class="fb info"><b>Đáp án đúng: ' + esc(dap) + "</b>. " + it.x + "</div>";
+    else h += '<p class="muted">Em còn ' + (maxTries(it) - r.tries) + " lượt thử nữa.</p>";
+    h += '<div style="margin-top:14px"><button class="btn primary" id="expGo">' + (out ? "Em đã hiểu, đi tiếp" : "Em đã hiểu, thử lại") + "</button></div>";
+    return h + "</div>";
+  }
+  function isMC(it) { return it.t === "mc" || it.t === "lmc"; }
+  function isFree(it) { return it.t === "free"; }
+  function words(t) { return String(t).trim().split(/\s+/).filter(Boolean).length; }
+  function answerFree(s, text) {
+    var it = s.it, r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
+    if (words(text) < (it.min || 5)) return;
+    r.ans = text.trim(); r.tries = 1; r.first = true; r.done = true;
+    save(); render();
+  }
+  function maxTries(it) { return isMC(it) ? 2 : 3; }
+  function answerMC(s, val) {
+    var it = s.it, r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
+    if (r.done) return;
+    var ok = (val === it.a); r.tries++; if (r.first === null) r.first = ok;
+    r.ans = strip(it.o[val]);
+    if (ok) r.done = true; else { r.wrong.push(val); if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; } r.exp = true; }
+    save(); render();
+  }
+  function answerFill(s, text) {
+    var it = s.it, r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
+    if (r.done || !text.trim()) return;
+    var ok = it.acc.some(function (a) { return norm(a) === norm(text); });
+    r.tries++; if (r.first === null) r.first = ok; r.ans = text.trim();
+    if (ok) r.done = true; else { r.wrong.push(text); if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; } r.exp = true; }
+    save(); render();
+  }
+  function stageStats() {
+    var by = {}, order = [];
+    SC.forEach(function (s) { if (s.k !== "q") return; if (!by[s.stage]) { by[s.stage] = { ok: 0, total: 0 }; order.push(s.stage); } by[s.stage].total++; var r = S.res[s.id]; if (r && r.first && !r.shown) by[s.stage].ok++; });
+    return { by: by, order: order };
+  }
+  function scoreInfo() { var st = stageStats(), ok = 0, t = 0; st.order.forEach(function (k) { ok += st.by[k].ok; t += st.by[k].total; }); return { ok: ok, total: t }; }
+  function sceneEnd() {
+    var st = stageStats(), sc = scoreInfo(), h = '<div class="card"><h2>Em đã đi hết bài học rồi!</h2>';
+    h += "<p>Em làm đúng ngay lần đầu <b>" + sc.ok + "/" + sc.total + "</b> câu.</p><table class=\"res\"><tr><th>Phần</th><th>Đúng lần đầu</th></tr>";
+    st.order.forEach(function (k) { h += "<tr><td>" + k + "</td><td>" + st.by[k].ok + "/" + st.by[k].total + "</td></tr>"; });
+    h += "</table>";
+    var pct = sc.total ? sc.ok / sc.total : 0;
+    h += '<div class="teacher"><div class="av">Cô</div><div class="tx">' + (pct >= 0.85 ? "Em làm rất tốt! Kiến thức của em đã vững. Cô tự hào về em." : pct >= 0.6 ? "Em đã nắm được phần lớn rồi. Em xem lại những câu bên dưới, hôm sau làm lại một lần nữa là chắc hẳn nhé." : "Không sao đâu em, sai là cách học nhanh nhất. Em đọc lại phần Bài mới và Bẫy cần tránh, rồi làm lại, cô tin em sẽ tiến bộ.") + "</div></div>";
+    var miss = SC.filter(function (s) { if (s.k !== "q") return false; var r = S.res[s.id]; return !(r && r.first); });
+    if (miss.length) { h += "<b>Những câu cần ôn lại:</b><table class=\"res\">"; miss.forEach(function (s) { h += "<tr><td>Câu " + s.n + "</td><td>" + strip(s.it.p).slice(0, 90) + "<br>" + s.it.x + "</td></tr>"; }); h += "</table>"; }
+    h += '<div style="margin-top:16px"><button class="btn primary" id="subBtn"' + (S.submitted ? " disabled" : "") + ">" + (S.submitted ? "Đã nộp" : "Nộp bài cho cô") + '</button></div><div id="subMsg">' + (S.submitted ? '<div class="note ok">Đã nộp bài cho cô. Em có thể đóng trang này.</div>' : "") + "</div></div>";
+    return h;
+  }
+
+  function render() {
+    var s = SC[S.i], st = $("#stage");
+    st.innerHTML = s.k === "intro" ? sceneIntro() : s.k === "teach" ? sceneTeach(s) : s.k === "q" ? qScene(s) : sceneEnd();
+    bindSay(st);
+    if (s.k === "intro") $("#nm").oninput = function (e) { S.name = e.target.value; save(); upd(); };
+    if (s.k === "teach") $("#tk").onchange = function (e) { S.tick[s.id] = e.target.checked; save(); upd(); };
+    if (s.k === "q") {
+      var rr = S.res[s.id] || {};
+      if (rr.exp) {
+        var eg = $("#expGo");
+        if (eg) eg.onclick = function () { var q = S.res[s.id]; if (q) { q.exp = false; save(); render(); } };
+      } else if (isMC(s.it)) {
+        Array.prototype.forEach.call(st.querySelectorAll("[data-o]"), function (b) { b.onclick = function () { answerMC(s, +b.getAttribute("data-o")); }; });
+      } else if (isFree(s.it)) {
+        var ta = $("#freeIn"), fg = $("#freeGo"), fc = $("#freeCount"), mn = s.it.min || 5;
+        var upc = function () {
+          var w = words(ta.value);
+          fc.textContent = w + " từ" + (w < mn ? " · cần ít nhất " + mn + " từ" : " · đủ rồi");
+          fg.disabled = w < mn;
+        };
+        ta.addEventListener("input", upc); upc();
+        fg.onclick = function () { answerFree(s, ta.value); };
+        if (!solved(s.id)) try { ta.focus(); } catch (e) {}
+      } else {
+        var a = $("#ans"), c = $("#chk");
+        c.onclick = function () { answerFill(s, a.value); };
+        a.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); answerFill(s, a.value); } };
+      }
+      if (s.it.big && !rr.exp) {
+        var bp = $("#bigPlay");
+        if (bp) bp.onclick = function () { say(s.it.say); };
+        if (!solved(s.id)) setTimeout(function () { say(s.it.say); }, 260);
+      }
+    }
+    if (s.k === "end") { var b = $("#subBtn"); if (b) b.onclick = submitAll; }
+    renderSteps(); upd(); window.scrollTo(0, 0); setFocus(s);
+  }
+  /* Đặt sẵn con trỏ vào đúng chỗ: học sinh gõ được ngay, và phím Enter luôn làm đúng việc. */
+  function setFocus(s) {
+    var el = null;
+    if (s.k === "intro") el = $("#nm");
+    else if (s.k === "teach") el = $("#tk");
+    else if (s.k === "end") el = $("#subBtn");
+    else if (s.k === "q") {
+      var r = S.res[s.id] || {};
+      if (r.exp) el = $("#expGo");
+      else if (isFree(s.it)) { el = solved(s.id) ? $("#next") : $("#freeIn"); }
+      else if (!isMC(s.it)) { var a = $("#ans"); el = (a && !a.disabled) ? a : $("#next"); }
+      else if (solved(s.id)) el = $("#next");
+    }
+    if (el && !el.disabled) { try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} } }
+    else if (document.activeElement && document.activeElement.blur) { try { document.activeElement.blur(); } catch (e) {} }
+  }
+  function upd() {
+    var s = SC[S.i];
+    $("#barfill").style.width = Math.round((S.i / (SC.length - 1)) * 100) + "%";
+    $("#lbl").innerHTML = (S.i + 1) + " / " + SC.length + '<span class="ent">Enter để đi tiếp</span>';
+    $("#back").disabled = S.i === 0;
+    var nx = $("#next"); nx.style.visibility = s.k === "end" ? "hidden" : "visible"; nx.disabled = !sceneOk(s);
+    renderSteps();
+  }
+  /* Ấn Enter để đi tiếp. Ở trang lý thuyết, Enter lần đầu tick ô "đã đọc". */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target || {}, tag = t.tagName;
+    if (tag === "TEXTAREA" || tag === "SELECT") return;
+    if (tag === "BUTTON" && !t.disabled) return;
+    if (tag === "INPUT" && t.id === "ans" && !t.disabled) return;
+    e.preventDefault();
+    var eg = document.getElementById("expGo");
+    if (eg) { eg.click(); return; }
+    var s = SC[S.i];
+    if (s && s.k === "teach") {
+      var tk = document.getElementById("tk");
+      if (tk && !tk.checked) { tk.checked = true; S.tick[s.id] = true; save(); upd(); return; }
+    }
+    var nx = document.getElementById("next");
+    if (nx && !nx.disabled && nx.style.visibility !== "hidden") nx.click();
+  });
+  $("#back").onclick = function () { if (S.i > 0) { S.i--; save(); render(); } };
+  $("#next").onclick = function () { if (sceneOk(SC[S.i]) && S.i < SC.length - 1) { S.i++; save(); render(); } };
+
+  async function post(obj) {
+    var body = JSON.stringify(obj), headers = { "Content-Type": "text/plain;charset=utf-8" };
+    try { var r = await fetch(SCRIPT_URL, { method: "POST", headers: headers, body: body, redirect: "follow" }); var j = await r.json(); return j && j.ok === true; }
+    catch (e) { try { await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: headers, body: body }); return true; } catch (e2) { return false; } }
+  }
+  async function submitAll() {
+    var btn = $("#subBtn"), msg = $("#subMsg"); if (S.submitted) return;
+    btn.disabled = true; msg.innerHTML = '<div class="note">Đang gửi bài. Em đừng đóng trang nhé.</div>';
+    var details = [], sc = scoreInfo();
+    SC.forEach(function (s) {
+      if (s.k !== "q") return;
+      var r = S.res[s.id] || {}, it = s.it, correct = isMC(it) ? strip(it.o[it.a]) : (it.acc ? it.acc[0] : "");
+      details.push({ part: s.stage, question: strip(it.p), answer: r.ans || "", correct: correct, result: (r.first && !r.shown ? "✅ Đúng lần đầu" : "❌ Sai lần đầu") + (r.tries > 1 ? " (" + r.tries + " lượt thử)" : "") + (r.shown ? ", đã xem đáp án" : "") });
+    });
+    var ok = await post({ type: "submit", name: S.name.trim(), lesson: LESSON, summary: { recordings: 0, avg: null, full: null, writes: "Grammar", quiz: sc.ok + "/" + sc.total }, details: details });
+    if (!ok) { msg.innerHTML = '<div class="note err">Chưa gửi được. Em kiểm tra mạng rồi bấm lại nhé.</div>'; btn.disabled = false; return; }
+    S.submitted = true; save(); btn.textContent = "Đã nộp";
+    msg.innerHTML = '<div class="note ok">Đã nộp bài cho cô. Em làm tốt lắm! Em có thể đóng trang này.</div>';
+  }
+  render();
+})();
+</script>
+</body>
+</html>
