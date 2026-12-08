@@ -226,7 +226,7 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
     var it = s.it, r = S.res[s.id] || { tries: 0, wrong: [] }, done = !!r.done, h = "";
     if (r.exp) return expScene(s, r);
     var tags = { mc: "Chọn đáp án", fill: "Điền từ", err: "Tìm lỗi sai", rw: "Viết lại câu", listen: "Nghe và chép lại", lmc: "Nghe và chọn nghĩa" };
-    h += '<div class="card"><div class="muted">Câu ' + s.n + "/" + NQ + " · <b>" + s.stage + "</b> · " + (it.tag || tags[it.t]) + "</div>";
+    h += '<div class="card" data-q="' + s.id + '"><div class="muted">Câu ' + s.n + "/" + NQ + " · <b>" + s.stage + "</b> · " + (it.tag || tags[it.t]) + "</div>";
     if (s.lead) h += '<div class="teacher"><div class="av">Cô</div><div class="tx">' + s.lead + "</div></div>";
     h += '<div class="q">' + it.p + (it.say && !it.big ? ' <button class="spk" data-say="' + esc(it.say) + '" aria-label="Nghe">🔊</button>' : "") + "</div>";
     if (it.big) h += '<div class="bigsay"><button class="btn primary" id="bigPlay" type="button">🔊 Nghe lại</button>'
@@ -250,7 +250,7 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
   function expScene(s, r) {
     var it = s.it, out = !!r.done;
     var dap = isMC(it) ? strip(it.o[it.a]) : it.acc[0];
-    var h = '<div class="card"><div class="muted">Giải thích · Câu ' + s.n + "/" + NQ + "</div>";
+    var h = '<div class="card" data-q="' + s.id + '"><div class="muted">Giải thích · Câu ' + s.n + "/" + NQ + "</div>";
     h += "<h2>" + (out ? "Em xem lại chỗ này nhé" : "Chưa đúng rồi") + "</h2>";
     if (!it.hide) h += '<div class="q">' + it.p + "</div>";
     if (r.ans) h += '<p class="pick">Em trả lời: <b>' + esc(r.ans) + "</b></p>";
@@ -379,7 +379,7 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
     var details = [], sc = scoreInfo();
     SC.forEach(function (s) {
       if (s.k !== "q") return;
-      var r = S.res[s.id] || {}, it = s.it, correct = it.t === "mc" ? strip(it.o[it.a]) : it.acc[0];
+      var r = S.res[s.id] || {}, it = s.it, correct = isMC(it) ? strip(it.o[it.a]) : it.acc[0];
       details.push({ part: s.stage, question: strip(it.p), answer: r.ans || "", correct: correct, result: (r.first && !r.shown ? "✅ Đúng lần đầu" : "❌ Sai lần đầu") + (r.tries > 1 ? " (" + r.tries + " lượt thử)" : "") + (r.shown ? ", đã xem đáp án" : "") });
     });
     var ok = await post({ type: "submit", name: S.name.trim(), lesson: LESSON, summary: { recordings: 0, avg: null, full: null, writes: "Grammar", quiz: sc.ok + "/" + sc.total }, details: details });
