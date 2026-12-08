@@ -54,6 +54,24 @@ h1 { font-family: var(--font-display); font-size: clamp(24px, 5vw, 34px); line-h
 .formula { background: var(--soft); border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; padding: 10px 14px; margin: 10px 0; font-weight: 600; font-size: 18px; }
 .ex { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
 .ex .t { font-size: 18px; }
+.pick { background: var(--soft); border-radius: 10px; padding: 8px 12px; margin: 10px 0; }
+.bigsay { text-align: center; margin: 18px 0 8px; }
+.bigsay .btn { font-size: 20px; padding: 14px 26px; }
+.bigsay .muted { margin-top: 8px; }
+.enterhint { text-align: center; font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.freebox { width: 100%; box-sizing: border-box; font: inherit; font-size: 17px; line-height: 1.6;
+  padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface);
+  color: var(--ink); resize: vertical; margin-top: 10px; }
+.freebox:focus { outline: none; border-color: var(--accent); }
+.freerow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.ordline { min-height: 58px; border: 2px dashed var(--line); border-radius: 12px; padding: 10px;
+  margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--soft); }
+.ordpool { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.wchip { font: inherit; font-size: 17px; padding: 9px 14px; border-radius: 10px; cursor: pointer;
+  border: 2px solid var(--line); background: var(--surface); color: var(--ink); }
+.wchip:hover { border-color: var(--accent); }
+.wchip.put { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.lbl .ent { display: block; font-size: 11px; opacity: .75; }
 .wl { line-height: 1.9; }
 .wl b { color: var(--accent); }
 .ex b { color: var(--accent); }
@@ -116,7 +134,7 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
     <div class="bar"><i id="barfill" style="width:0"></i></div>
     <div class="dockrow">
       <button class="btn" id="back">← Quay lại</button>
-      <div class="lbl" id="lbl"></div>
+      <div class="lbl" id="lbl"><span></span></div>
       <button class="btn primary" id="next">Tiếp tục →</button>
     </div>
   </div>
@@ -161,6 +179,25 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
 
   /* scenes */
   var SC = CFG.scenes.map(function (s, n) { s.id = "s" + n; return s; });
+  /* Trộn ngẫu nhiên các câu hỏi trong cùng một nhóm. Thứ tự được lưu lại
+     để lần sau mở trang học sinh vẫn thấy đúng thứ tự cũ. */
+  (function () {
+    var groups = {}, any = false;
+    SC.forEach(function (s, i) { if (s.k === "q" && s.grp) { (groups[s.grp] = groups[s.grp] || []).push(i); any = true; } });
+    if (!any) return;
+    var order = S.ord;
+    if (!order || order.length !== SC.length) {
+      order = SC.map(function (s, i) { return i; });
+      Object.keys(groups).forEach(function (g) {
+        var pos = groups[g], pick = pos.slice();
+        for (var i = pick.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = pick[i]; pick[i] = pick[j]; pick[j] = t; }
+        pos.forEach(function (p, k) { order[p] = pick[k]; });
+      });
+      S.ord = order; save();
+    }
+    var base = SC.slice();
+    SC = order.map(function (i) { return base[i]; });
+  })();
   var NQ = SC.filter(function (s) { return s.k === "q"; }).length;
   var qn = 0; SC.forEach(function (s) { if (s.k === "q") s.n = ++qn; });
   if (S.i >= SC.length || S.i < 0) S.i = 0;
@@ -169,7 +206,7 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
   function sceneOk(s) {
     if (s.k === "intro") return S.name.trim().length >= 2;
     if (s.k === "teach") return !!S.tick[s.id];
-    if (s.k === "q") return solved(s.id);
+    if (s.k === "q") { var rr = S.res[s.id]; if (rr && rr.exp) return false; return solved(s.id); }
     return false;
   }
   function maxOpen() { var m = 0; for (var j = 0; j < SC.length; j++) { m = j; if (!sceneOk(SC[j])) break; } return m; }
@@ -200,11 +237,35 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
   }
   function qScene(s) {
     var it = s.it, r = S.res[s.id] || { tries: 0, wrong: [] }, done = !!r.done, h = "";
-    var tags = { mc: "Chọn đáp án", fill: "Điền từ", err: "Tìm lỗi sai", rw: "Viết lại câu" };
-    h += '<div class="card"><div class="muted">Câu ' + s.n + "/" + NQ + " · <b>" + s.stage + "</b> · " + (it.tag || tags[it.t]) + "</div>";
+    if (r.exp) return expScene(s, r);
+    var tags = { mc: "Chọn đáp án", fill: "Điền từ", err: "Tìm lỗi sai", rw: "Viết lại câu", listen: "Nghe và chép lại", lmc: "Nghe và chọn nghĩa", free: "Em tự viết", order: "Sắp xếp thành câu" };
+    h += '<div class="card" data-q="' + s.id + '"><div class="muted">Câu ' + s.n + "/" + NQ + " · <b>" + s.stage + "</b> · " + (it.tag || tags[it.t]) + "</div>";
     if (s.lead) h += '<div class="teacher"><div class="av">Cô</div><div class="tx">' + s.lead + "</div></div>";
-    h += '<div class="q">' + it.p + (it.say ? ' <button class="spk" data-say="' + esc(it.say) + '" aria-label="Nghe">🔊</button>' : "") + "</div>";
-    if (it.t === "mc") {
+    h += '<div class="q">' + it.p + (it.say && !it.big ? ' <button class="spk" data-say="' + esc(it.say) + '" aria-label="Nghe">🔊</button>' : "") + "</div>";
+    if (it.big) h += '<div class="bigsay"><button class="btn primary" id="bigPlay" type="button">🔊 Nghe lại</button>'
+      + '<p class="muted">Em nghe kỹ, cần bao nhiêu lần cũng được.</p></div>';
+    if (isOrd(it)) {
+      var ro = ordState(s), bu = ro.built, po = ro.shuf.filter(function (k) { return bu.indexOf(k) < 0; });
+      h += '<div class="ordline">' + (bu.length
+        ? bu.map(function (k, i) { return '<button type="button" class="wchip put" data-pos="' + i + '">' + esc(it.words[k]) + "</button>"; }).join("")
+        : '<span class="muted">Em chạm vào các chữ bên dưới để xếp thành câu…</span>') + "</div>";
+      if (!done) {
+        h += '<div class="ordpool">' + po.map(function (k) { return '<button type="button" class="wchip" data-w="' + k + '">' + esc(it.words[k]) + "</button>"; }).join("") + "</div>";
+        h += '<div class="freerow"><span class="muted">Chạm vào chữ đã xếp để bỏ nó ra.</span>'
+          + '<button class="btn primary" id="ordGo"' + (bu.length < it.words.length ? " disabled" : "") + ">Kiểm tra</button></div>";
+      }
+      if (done) h += '<div class="fb ' + (ro.shown ? "info" : "ok") + '">' + (ro.shown ? "<b>Đáp án: " + esc(it.acc[0]) + "</b>. " : "<b>Đúng rồi!</b> ") + it.x + "</div>";
+      return h + "</div>";
+    }
+    if (isFree(it)) {
+      var fv = (S.res[s.id] || {}).ans || "";
+      h += '<textarea class="freebox" id="freeIn" rows="6" placeholder="' + esc(it.ph || "Em viết vào đây...") + '">' + esc(fv) + '</textarea>';
+      h += '<div class="freerow"><span class="muted" id="freeCount"></span>'
+        + '<button class="btn primary" id="freeGo">Xong rồi</button></div>';
+      if (done) h += '<div class="fb ok"><b>Cô nhận được rồi!</b> ' + it.x + "</div>";
+      return h + "</div>";
+    }
+    if (isMC(it)) {
       h += '<div class="opts' + (it.o.length === 2 ? " two" : "") + '">';
       it.o.forEach(function (o, j) {
         var c = "opt"; if (r.wrong && r.wrong.indexOf(j) > -1) c += " wrong"; if (done && j === it.a) c += " right";
@@ -216,17 +277,61 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
       var val = done ? (r.shown ? "" : r.ans) : "";
       h += '<div class="fillrow"><input class="ans' + (done && !r.shown ? " right" : "") + '" id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ đáp án của em" value="' + esc(val) + '"' + (done ? " disabled" : "") + '><button class="btn primary" id="chk"' + (done ? " disabled" : "") + ">Kiểm tra</button></div>";
     }
-    if (done) h += '<div class="fb ' + (r.shown ? "info" : "ok") + '">' + (r.shown ? "<b>Đáp án:</b> " + (it.t === "mc" ? "" : "<b>" + it.acc[0] + "</b>. ") : "<b>Đúng rồi!</b> ") + it.x + "</div>";
-    else if (r.tries > 0) h += '<div class="fb no"><b>Chưa đúng rồi, em thử lại nhé.</b> ' + (it.hint || "Đọc kỹ lại đề và nhớ phần cô vừa giảng.") + "</div>";
+    if (done) h += '<div class="fb ' + (r.shown ? "info" : "ok") + '">' + (r.shown ? "<b>Đáp án:</b> " + (isMC(it) ? "" : "<b>" + it.acc[0] + "</b>. ") : "<b>Đúng rồi!</b> ") + it.x + "</div>";
     return h + "</div>";
   }
-  function maxTries(it) { return it.t === "mc" ? 2 : 3; }
+  /* Một trang giải thích riêng, hiện ngay khi học sinh trả lời sai. */
+  function expScene(s, r) {
+    var it = s.it, out = !!r.done;
+    var dap = isMC(it) ? strip(it.o[it.a]) : it.acc[0];
+    var h = '<div class="card" data-q="' + s.id + '"><div class="muted">Giải thích · Câu ' + s.n + "/" + NQ + "</div>";
+    h += "<h2>" + (out ? "Em xem lại chỗ này nhé" : "Chưa đúng rồi") + "</h2>";
+    if (!it.hide) h += '<div class="q">' + it.p + "</div>";
+    if (r.ans) h += '<p class="pick">Em trả lời: <b>' + esc(r.ans) + "</b></p>";
+    h += '<div class="teacher"><div class="av">Cô</div><div class="tx">' + (it.hint || "Em đọc lại phần lý thuyết cô vừa giảng nhé.") + "</div></div>";
+    if (out) h += '<div class="fb info"><b>Đáp án đúng: ' + esc(dap) + "</b>. " + it.x + "</div>";
+    else h += '<p class="muted">Em còn ' + (maxTries(it) - r.tries) + " lượt thử nữa.</p>";
+    h += '<div style="margin-top:14px"><button class="btn primary" id="expGo">' + (out ? "Em đã hiểu, đi tiếp" : "Em đã hiểu, thử lại") + "</button></div>";
+    return h + "</div>";
+  }
+  function isMC(it) { return it.t === "mc" || it.t === "lmc"; }
+  function isFree(it) { return it.t === "free"; }
+  function isOrd(it) { return it.t === "order"; }
+  function ordState(s) {
+    var r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
+    if (!r.shuf) {
+      var a = s.it.words.map(function (w, i) { return i; });
+      for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+      r.shuf = a; r.built = [];
+    }
+    if (!r.built) r.built = [];
+    return r;
+  }
+  function ordPut(s, k) { var r = ordState(s); if (r.done) return; if (r.built.indexOf(k) < 0) r.built.push(k); save(); render(); }
+  function ordTake(s, pos) { var r = ordState(s); if (r.done) return; r.built.splice(pos, 1); save(); render(); }
+  function answerOrder(s) {
+    var it = s.it, r = ordState(s);
+    if (r.done || r.built.length < it.words.length) return;
+    var text = r.built.map(function (k) { return it.words[k]; }).join(" ");
+    var ok = it.acc.some(function (a) { return norm(a) === norm(text); });
+    r.tries++; if (r.first === null) r.first = ok; r.ans = text;
+    if (ok) r.done = true; else { r.wrong.push(text); if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; } r.exp = true; r.built = []; }
+    save(); render();
+  }
+  function words(t) { return String(t).trim().split(/\s+/).filter(Boolean).length; }
+  function answerFree(s, text) {
+    var it = s.it, r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
+    if (words(text) < (it.min || 5)) return;
+    r.ans = text.trim(); r.tries = 1; r.first = true; r.done = true;
+    save(); render();
+  }
+  function maxTries(it) { return isMC(it) ? 2 : 3; }
   function answerMC(s, val) {
     var it = s.it, r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
     if (r.done) return;
     var ok = (val === it.a); r.tries++; if (r.first === null) r.first = ok;
     r.ans = strip(it.o[val]);
-    if (ok) r.done = true; else { r.wrong.push(val); if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; } }
+    if (ok) r.done = true; else { r.wrong.push(val); if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; } r.exp = true; }
     save(); render();
   }
   function answerFill(s, text) {
@@ -234,9 +339,8 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
     if (r.done || !text.trim()) return;
     var ok = it.acc.some(function (a) { return norm(a) === norm(text); });
     r.tries++; if (r.first === null) r.first = ok; r.ans = text.trim();
-    if (ok) r.done = true; else { r.wrong.push(text); if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; } }
+    if (ok) r.done = true; else { r.wrong.push(text); if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; } r.exp = true; }
     save(); render();
-    if (!r.done) { var a = $("#ans"); if (a) a.focus(); }
   }
   function stageStats() {
     var by = {}, order = [];
@@ -264,20 +368,85 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
     if (s.k === "intro") $("#nm").oninput = function (e) { S.name = e.target.value; save(); upd(); };
     if (s.k === "teach") $("#tk").onchange = function (e) { S.tick[s.id] = e.target.checked; save(); upd(); };
     if (s.k === "q") {
-      if (s.it.t === "mc") Array.prototype.forEach.call(st.querySelectorAll("[data-o]"), function (b) { b.onclick = function () { answerMC(s, +b.getAttribute("data-o")); }; });
-      else { var a = $("#ans"), c = $("#chk"); c.onclick = function () { answerFill(s, a.value); }; a.onkeydown = function (e) { if (e.key === "Enter") answerFill(s, a.value); }; }
+      var rr = S.res[s.id] || {};
+      if (rr.exp) {
+        var eg = $("#expGo");
+        if (eg) eg.onclick = function () { var q = S.res[s.id]; if (q) { q.exp = false; save(); render(); } };
+      } else if (isMC(s.it)) {
+        Array.prototype.forEach.call(st.querySelectorAll("[data-o]"), function (b) { b.onclick = function () { answerMC(s, +b.getAttribute("data-o")); }; });
+      } else if (isOrd(s.it)) {
+        Array.prototype.forEach.call(st.querySelectorAll("[data-w]"), function (b) {
+          b.onclick = function () { ordPut(s, +b.getAttribute("data-w")); }; });
+        Array.prototype.forEach.call(st.querySelectorAll("[data-pos]"), function (b) {
+          b.onclick = function () { ordTake(s, +b.getAttribute("data-pos")); }; });
+        var og = $("#ordGo"); if (og) og.onclick = function () { answerOrder(s); };
+      } else if (isFree(s.it)) {
+        var ta = $("#freeIn"), fg = $("#freeGo"), fc = $("#freeCount"), mn = s.it.min || 5;
+        var upc = function () {
+          var w = words(ta.value);
+          fc.textContent = w + " từ" + (w < mn ? " · cần ít nhất " + mn + " từ" : " · đủ rồi");
+          fg.disabled = w < mn;
+        };
+        ta.addEventListener("input", upc); upc();
+        fg.onclick = function () { answerFree(s, ta.value); };
+        if (!solved(s.id)) try { ta.focus(); } catch (e) {}
+      } else {
+        var a = $("#ans"), c = $("#chk");
+        c.onclick = function () { answerFill(s, a.value); };
+        a.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); answerFill(s, a.value); } };
+      }
+      if (s.it.big && !rr.exp) {
+        var bp = $("#bigPlay");
+        if (bp) bp.onclick = function () { say(s.it.say); };
+        if (!solved(s.id)) setTimeout(function () { say(s.it.say); }, 260);
+      }
     }
     if (s.k === "end") { var b = $("#subBtn"); if (b) b.onclick = submitAll; }
-    renderSteps(); upd(); window.scrollTo(0, 0);
+    renderSteps(); upd(); window.scrollTo(0, 0); setFocus(s);
+  }
+  /* Đặt sẵn con trỏ vào đúng chỗ: học sinh gõ được ngay, và phím Enter luôn làm đúng việc. */
+  function setFocus(s) {
+    var el = null;
+    if (s.k === "intro") el = $("#nm");
+    else if (s.k === "teach") el = $("#tk");
+    else if (s.k === "end") el = $("#subBtn");
+    else if (s.k === "q") {
+      var r = S.res[s.id] || {};
+      if (r.exp) el = $("#expGo");
+      else if (isFree(s.it)) { el = solved(s.id) ? $("#next") : $("#freeIn"); }
+      else if (isOrd(s.it)) { el = solved(s.id) ? $("#next") : ($("#ordGo") && !$("#ordGo").disabled ? $("#ordGo") : null); }
+      else if (!isMC(s.it)) { var a = $("#ans"); el = (a && !a.disabled) ? a : $("#next"); }
+      else if (solved(s.id)) el = $("#next");
+    }
+    if (el && !el.disabled) { try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} } }
+    else if (document.activeElement && document.activeElement.blur) { try { document.activeElement.blur(); } catch (e) {} }
   }
   function upd() {
     var s = SC[S.i];
     $("#barfill").style.width = Math.round((S.i / (SC.length - 1)) * 100) + "%";
-    $("#lbl").textContent = (S.i + 1) + " / " + SC.length;
+    $("#lbl").innerHTML = (S.i + 1) + " / " + SC.length + '<span class="ent">Enter để đi tiếp</span>';
     $("#back").disabled = S.i === 0;
     var nx = $("#next"); nx.style.visibility = s.k === "end" ? "hidden" : "visible"; nx.disabled = !sceneOk(s);
     renderSteps();
   }
+  /* Ấn Enter để đi tiếp. Ở trang lý thuyết, Enter lần đầu tick ô "đã đọc". */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target || {}, tag = t.tagName;
+    if (tag === "TEXTAREA" || tag === "SELECT") return;
+    if (tag === "BUTTON" && !t.disabled) return;
+    if (tag === "INPUT" && t.id === "ans" && !t.disabled) return;
+    e.preventDefault();
+    var eg = document.getElementById("expGo");
+    if (eg) { eg.click(); return; }
+    var s = SC[S.i];
+    if (s && s.k === "teach") {
+      var tk = document.getElementById("tk");
+      if (tk && !tk.checked) { tk.checked = true; S.tick[s.id] = true; save(); upd(); return; }
+    }
+    var nx = document.getElementById("next");
+    if (nx && !nx.disabled && nx.style.visibility !== "hidden") nx.click();
+  });
   $("#back").onclick = function () { if (S.i > 0) { S.i--; save(); render(); } };
   $("#next").onclick = function () { if (sceneOk(SC[S.i]) && S.i < SC.length - 1) { S.i++; save(); render(); } };
 
@@ -292,7 +461,7 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
     var details = [], sc = scoreInfo();
     SC.forEach(function (s) {
       if (s.k !== "q") return;
-      var r = S.res[s.id] || {}, it = s.it, correct = it.t === "mc" ? strip(it.o[it.a]) : it.acc[0];
+      var r = S.res[s.id] || {}, it = s.it, correct = isMC(it) ? strip(it.o[it.a]) : (it.acc ? it.acc[0] : "");
       details.push({ part: s.stage, question: strip(it.p), answer: r.ans || "", correct: correct, result: (r.first && !r.shown ? "✅ Đúng lần đầu" : "❌ Sai lần đầu") + (r.tries > 1 ? " (" + r.tries + " lượt thử)" : "") + (r.shown ? ", đã xem đáp án" : "") });
     });
     var ok = await post({ type: "submit", name: S.name.trim(), lesson: LESSON, summary: { recordings: 0, avg: null, full: null, writes: "Grammar", quiz: sc.ok + "/" + sc.total }, details: details });

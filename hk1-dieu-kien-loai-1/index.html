@@ -64,6 +64,13 @@ h1 { font-family: var(--font-display); font-size: clamp(24px, 5vw, 34px); line-h
   color: var(--ink); resize: vertical; margin-top: 10px; }
 .freebox:focus { outline: none; border-color: var(--accent); }
 .freerow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.ordline { min-height: 58px; border: 2px dashed var(--line); border-radius: 12px; padding: 10px;
+  margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--soft); }
+.ordpool { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.wchip { font: inherit; font-size: 17px; padding: 9px 14px; border-radius: 10px; cursor: pointer;
+  border: 2px solid var(--line); background: var(--surface); color: var(--ink); }
+.wchip:hover { border-color: var(--accent); }
+.wchip.put { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .lbl .ent { display: block; font-size: 11px; opacity: .75; }
 .wl { line-height: 1.9; }
 .ex b { color: var(--accent); }
@@ -230,12 +237,25 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
   function qScene(s) {
     var it = s.it, r = S.res[s.id] || { tries: 0, wrong: [] }, done = !!r.done, h = "";
     if (r.exp) return expScene(s, r);
-    var tags = { mc: "Chọn đáp án", fill: "Điền từ", err: "Tìm lỗi sai", rw: "Viết lại câu", listen: "Nghe và chép lại", lmc: "Nghe và chọn nghĩa", free: "Em tự viết" };
+    var tags = { mc: "Chọn đáp án", fill: "Điền từ", err: "Tìm lỗi sai", rw: "Viết lại câu", listen: "Nghe và chép lại", lmc: "Nghe và chọn nghĩa", free: "Em tự viết", order: "Sắp xếp thành câu" };
     h += '<div class="card" data-q="' + s.id + '"><div class="muted">Câu ' + s.n + "/" + NQ + " · <b>" + s.stage + "</b> · " + (it.tag || tags[it.t]) + "</div>";
     if (s.lead) h += '<div class="teacher"><div class="av">Cô</div><div class="tx">' + s.lead + "</div></div>";
     h += '<div class="q">' + it.p + (it.say && !it.big ? ' <button class="spk" data-say="' + esc(it.say) + '" aria-label="Nghe">🔊</button>' : "") + "</div>";
     if (it.big) h += '<div class="bigsay"><button class="btn primary" id="bigPlay" type="button">🔊 Nghe lại</button>'
       + '<p class="muted">Em nghe kỹ, cần bao nhiêu lần cũng được.</p></div>';
+    if (isOrd(it)) {
+      var ro = ordState(s), bu = ro.built, po = ro.shuf.filter(function (k) { return bu.indexOf(k) < 0; });
+      h += '<div class="ordline">' + (bu.length
+        ? bu.map(function (k, i) { return '<button type="button" class="wchip put" data-pos="' + i + '">' + esc(it.words[k]) + "</button>"; }).join("")
+        : '<span class="muted">Em chạm vào các chữ bên dưới để xếp thành câu…</span>') + "</div>";
+      if (!done) {
+        h += '<div class="ordpool">' + po.map(function (k) { return '<button type="button" class="wchip" data-w="' + k + '">' + esc(it.words[k]) + "</button>"; }).join("") + "</div>";
+        h += '<div class="freerow"><span class="muted">Chạm vào chữ đã xếp để bỏ nó ra.</span>'
+          + '<button class="btn primary" id="ordGo"' + (bu.length < it.words.length ? " disabled" : "") + ">Kiểm tra</button></div>";
+      }
+      if (done) h += '<div class="fb ' + (ro.shown ? "info" : "ok") + '">' + (ro.shown ? "<b>Đáp án: " + esc(it.acc[0]) + "</b>. " : "<b>Đúng rồi!</b> ") + it.x + "</div>";
+      return h + "</div>";
+    }
     if (isFree(it)) {
       var fv = (S.res[s.id] || {}).ans || "";
       h += '<textarea class="freebox" id="freeIn" rows="6" placeholder="' + esc(it.ph || "Em viết vào đây...") + '">' + esc(fv) + '</textarea>';
@@ -275,6 +295,28 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
   }
   function isMC(it) { return it.t === "mc" || it.t === "lmc"; }
   function isFree(it) { return it.t === "free"; }
+  function isOrd(it) { return it.t === "order"; }
+  function ordState(s) {
+    var r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
+    if (!r.shuf) {
+      var a = s.it.words.map(function (w, i) { return i; });
+      for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+      r.shuf = a; r.built = [];
+    }
+    if (!r.built) r.built = [];
+    return r;
+  }
+  function ordPut(s, k) { var r = ordState(s); if (r.done) return; if (r.built.indexOf(k) < 0) r.built.push(k); save(); render(); }
+  function ordTake(s, pos) { var r = ordState(s); if (r.done) return; r.built.splice(pos, 1); save(); render(); }
+  function answerOrder(s) {
+    var it = s.it, r = ordState(s);
+    if (r.done || r.built.length < it.words.length) return;
+    var text = r.built.map(function (k) { return it.words[k]; }).join(" ");
+    var ok = it.acc.some(function (a) { return norm(a) === norm(text); });
+    r.tries++; if (r.first === null) r.first = ok; r.ans = text;
+    if (ok) r.done = true; else { r.wrong.push(text); if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; } r.exp = true; r.built = []; }
+    save(); render();
+  }
   function words(t) { return String(t).trim().split(/\s+/).filter(Boolean).length; }
   function answerFree(s, text) {
     var it = s.it, r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
@@ -331,6 +373,12 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
         if (eg) eg.onclick = function () { var q = S.res[s.id]; if (q) { q.exp = false; save(); render(); } };
       } else if (isMC(s.it)) {
         Array.prototype.forEach.call(st.querySelectorAll("[data-o]"), function (b) { b.onclick = function () { answerMC(s, +b.getAttribute("data-o")); }; });
+      } else if (isOrd(s.it)) {
+        Array.prototype.forEach.call(st.querySelectorAll("[data-w]"), function (b) {
+          b.onclick = function () { ordPut(s, +b.getAttribute("data-w")); }; });
+        Array.prototype.forEach.call(st.querySelectorAll("[data-pos]"), function (b) {
+          b.onclick = function () { ordTake(s, +b.getAttribute("data-pos")); }; });
+        var og = $("#ordGo"); if (og) og.onclick = function () { answerOrder(s); };
       } else if (isFree(s.it)) {
         var ta = $("#freeIn"), fg = $("#freeGo"), fc = $("#freeCount"), mn = s.it.min || 5;
         var upc = function () {
@@ -365,6 +413,7 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
       var r = S.res[s.id] || {};
       if (r.exp) el = $("#expGo");
       else if (isFree(s.it)) { el = solved(s.id) ? $("#next") : $("#freeIn"); }
+      else if (isOrd(s.it)) { el = solved(s.id) ? $("#next") : ($("#ordGo") && !$("#ordGo").disabled ? $("#ordGo") : null); }
       else if (!isMC(s.it)) { var a = $("#ans"); el = (a && !a.disabled) ? a : $("#next"); }
       else if (solved(s.id)) el = $("#next");
     }
