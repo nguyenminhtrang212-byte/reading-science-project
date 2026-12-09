@@ -73,6 +73,9 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
 .wel .en { font-family:var(--font-display); font-size:clamp(34px,8vw,60px); line-height:1.12; color:var(--navy); font-weight:700; margin:0 0 14px; }
 .wel .vi { font-size:16px; color:var(--navy); opacity:.85; margin:0; }
 .wel .hi { font-size:20px; color:var(--accent); font-weight:700; margin-bottom:8px; }
+.skipbig { display:block; width:100%; margin-top:10px; padding:16px 14px; font-size:clamp(16px,3.6vw,20px); font-weight:800; min-height:60px; animation:skp 1.2s ease-in-out infinite; }
+@keyframes skp { 0%,100% { box-shadow:0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 50% { box-shadow:0 0 0 9px color-mix(in srgb, var(--accent) 0%, transparent); } }
+.wtip { font-size:15px; font-weight:500; }
 .blank { display:inline-block; min-width:90px; border-bottom:3px solid var(--accent); }
 .subs .vi { color:#ffe27a; font-size:clamp(14px,2.8vw,21px); line-height:1.3; margin-top:2px; text-shadow:0 1px 3px #000; }
 .seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; background:var(--surface); }
@@ -156,10 +159,10 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
   var SPK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
 
   /* ---- Lời thoại: [bắt đầu(s), kết thúc(s), tiếng Anh, tiếng Việt, loại: s = lời kể, x = tiếng động, d = chú thích trong ngoặc]. ---- */
-  var CUES = [[13.0, 17.15, "‹Bird› did ‹not› ‹like› ‹hav›ing a ‹neigh›bor.", "Bird không thích có hàng xóm.", "s"], [18.15, 22.85, "‹Kip› was ‹loud› and he ‹dropped› ‹a›corns.", "Kip ồn ào và làm rơi quả sồi.", "s"], [23.25, 25.55, "“I ‹need› a ‹break›,” said ‹Bird›.", "“Mình cần nghỉ một chút,” Bird nói.", "s"], [27.85, 33.55, "“I ‹think› I'll ‹go› to the ‹beach›.”", "“Mình nghĩ mình sẽ đi biển.”", "s"], [41.75, 43.8, "‹Bird› ‹walked› in the ‹sand›.", "Bird đi bộ trên cát.", "s"], [44.75, 48.2, "She ‹dipped› her ‹toes› in the ‹wa›ter.", "Cô nhúng ngón chân xuống nước.", "s"], [61.1, 62.75, "She ‹ate› a ‹snack›.", "Cô ăn một chút đồ ăn nhẹ.", "s"], [72.75, 75.45, "“I ‹love› the ‹beach›,” she said.", "“Mình yêu biển,” cô nói.", "s"], [77.0, 79.35, "‹Just› ‹then› ‹Bird› ‹saw› ‹some›thing.", "Đúng lúc đó, Bird nhìn thấy thứ gì đó.", "s"], [80.0, 82.1, "“There was a ‹big› ‹hawk› in the ‹sky›!”", "“Có một con diều hâu lớn trên bầu trời!”", "s"], [83.45, 85.6, "“Oh ‹no›!” said ‹Bird›.", "“Ôi không!” Bird nói.", "s"], [86.15, 87.95, "“That ‹hawk› will ‹eat› ‹me›!”", "“Con diều hâu đó sẽ ăn thịt mình!”", "s"], [90.55, 92.55, "‹Bird› ‹found› a ‹good› ‹place› to ‹hide›.", "Bird tìm được một chỗ tốt để trốn.", "s"], [107.2, 109.05, "At ‹last› the ‹hawk› was ‹gone›.", "Cuối cùng, con diều hâu cũng đi mất.", "s"], [111.5, 115.4, "‹Bird› ‹flew› ‹back› ‹home›.", "Bird bay về nhà.", "s"], [120.25, 123.2, "“I ‹saw› a ‹big› ‹hawk›!” said ‹Bird›.", "“Mình đã thấy một con diều hâu lớn!” Bird nói.", "s"], [123.95, 126.1, "“Oh ‹no›!” said ‹Kip›.", "“Ôi không!” Kip nói.", "s"], [126.4, 128.45, "“I ‹don't› ‹like› ‹hawks›!”", "“Mình không thích diều hâu!”", "s"], [128.65, 130.55, "“‹Where› was it?”", "“Nó ở đâu vậy?”", "s"], [130.75, 133.5, "“It was at the ‹beach›,” said ‹Bird›.", "“Nó ở ngoài biển,” Bird nói.", "s"], [134.45, 137.6, "“Will it ‹come› ‹here›?” asked ‹Kip›.", "“Nó có đến đây không?” Kip hỏi.", "s"], [138.05, 141.2, "“I don't ‹think› so,” said ‹Bird›.", "“Mình không nghĩ vậy,” Bird nói.", "s"], [141.7, 144.45, "“This ‹tree› is a very ‹safe› ‹place›.”", "“Cái cây này là một nơi rất an toàn.”", "s"]];
+  var CUES = [[13.0, 17.15, "‹Bird› did ‹not› ‹like› ‹hav›ing a ‹neigh›bor.", "Bird không thích có hàng xóm.", "s"], [18.15, 22.85, "‹Kip› was ‹loud› and he ‹dropped› ‹a›corns.", "Kip ồn ào và làm rơi quả sồi.", "s"], [23.25, 25.55, "“I ‹need› a ‹break›,” said ‹Bird›.", "“Mình cần nghỉ một chút,” Bird nói.", "s"], [27.85, 33.55, "“I ‹think› I'll ‹go› to the ‹beach›.”", "“Mình nghĩ mình sẽ đi biển.”", "s"], [41.75, 43.8, "‹Bird› ‹walked› in the ‹sand›.", "Bird đi bộ trên cát.", "s"], [46.0, 48.2, "She ‹dipped› her ‹toes› in the ‹wa›ter.", "Cô nhúng ngón chân xuống nước.", "s"], [61.1, 62.75, "She ‹ate› a ‹snack›.", "Cô ăn một chút đồ ăn nhẹ.", "s"], [72.75, 75.45, "“I ‹love› the ‹beach›,” she said.", "“Mình yêu biển,” cô nói.", "s"], [77.0, 79.35, "‹Just› ‹then› ‹Bird› ‹saw› ‹some›thing.", "Đúng lúc đó, Bird nhìn thấy thứ gì đó.", "s"], [80.0, 82.1, "“There was a ‹big› ‹hawk› in the ‹sky›!”", "“Có một con diều hâu lớn trên bầu trời!”", "s"], [83.45, 85.6, "“Oh ‹no›!” said ‹Bird›.", "“Ôi không!” Bird nói.", "s"], [86.15, 87.95, "“That ‹hawk› will ‹eat› ‹me›!”", "“Con diều hâu đó sẽ ăn thịt mình!”", "s"], [90.55, 92.55, "‹Bird› ‹found› a ‹good› ‹place› to ‹hide›.", "Bird tìm được một chỗ tốt để trốn.", "s"], [107.2, 109.05, "At ‹last› the ‹hawk› was ‹gone›.", "Cuối cùng, con diều hâu cũng đi mất.", "s"], [111.5, 114.2, "‹Bird› ‹flew› ‹back› ‹home›.", "Bird bay về nhà.", "s"], [120.25, 123.2, "“I ‹saw› a ‹big› ‹hawk›!” said ‹Bird›.", "“Mình đã thấy một con diều hâu lớn!” Bird nói.", "s"], [123.95, 126.1, "“Oh ‹no›!” said ‹Kip›.", "“Ôi không!” Kip nói.", "s"], [126.4, 128.45, "“I ‹don't› ‹like› ‹hawks›!”", "“Mình không thích diều hâu!”", "s"], [128.65, 130.55, "“‹Where› was it?”", "“Nó ở đâu vậy?”", "s"], [130.75, 133.5, "“It was at the ‹beach›,” said ‹Bird›.", "“Nó ở ngoài biển,” Bird nói.", "s"], [134.45, 137.6, "“Will it ‹come› ‹here›?” asked ‹Kip›.", "“Nó có đến đây không?” Kip hỏi.", "s"], [138.05, 141.2, "“I don't ‹think› so,” said ‹Bird›.", "“Mình không nghĩ vậy,” Bird nói.", "s"], [141.7, 144.45, "“This ‹tree› is a very ‹safe› ‹place›.”", "“Cái cây này là một nơi rất an toàn.”", "s"]];
 
   /* ---- Điểm dừng shadowing, cùng thứ tự với CUES: [giây video dừng, số giây chờ, giây bắt đầu nói] (null = chỉ hiện chữ). ---- */
-  var PAUSES = [[17.15, 8.7, 13.0], [22.85, 9.5, 18.15], [25.55, 5.7, 23.25], [33.55, 11.0, 27.85], [43.8, 5.3, 41.75], [48.2, 7.5, 44.75], [62.75, 4.7, 61.1], [75.45, 6.3, 72.75], [79.35, 5.8, 77.0], [82.1, 5.4, 80.0], [85.6, 5.5, 83.45], [87.95, 4.9, 86.15], [92.55, 5.2, 90.55], [109.05, 5.0, 107.2], [115.4, 8.3, 111.5], [123.2, 6.7, 120.25], [126.1, 5.5, 123.95], [128.45, 5.3, 126.4], [130.55, 5.1, 128.65], [133.5, 6.4, 130.75], [137.6, 7.1, 134.45], [141.2, 7.1, 138.05], [144.45, 6.4, 141.7]];
+  var PAUSES = [[17.15, 8.7, 13.0], [22.85, 9.5, 18.15], [25.55, 5.7, 23.25], [33.55, 11.0, 27.85], [43.8, 5.3, 41.75], [48.2, 5.5, 46.0], [62.75, 4.7, 61.1], [75.45, 6.3, 72.75], [79.35, 5.8, 77.0], [82.1, 5.4, 80.0], [85.6, 5.5, 83.45], [87.95, 4.9, 86.15], [92.55, 5.2, 90.55], [109.05, 5.0, 107.2], [114.2, 6.3, 111.5], [123.2, 6.7, 120.25], [126.1, 5.5, 123.95], [128.45, 5.3, 126.4], [130.55, 5.1, 128.65], [133.5, 6.4, 130.75], [137.6, 7.1, 134.45], [141.2, 7.1, 138.05], [144.45, 6.4, 141.7]];
   /* PZ/CZ: chỉ các câu có điểm dừng (câu trong ngoặc chỉ hiện chữ, không dừng) */
   var PZ = PAUSES.filter(Boolean), CZ = CUES.filter(function (c, i) { return PAUSES[i]; });
   var LEAD = 0.35; /* phụ đề shadowing hiện sớm 0.35 giây trước lời người kể */
@@ -299,7 +302,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
 
   /* ================== CÁC TRANG ================== */
   var PAGES = [];
-  var GROUPS = ["Tên", "Xem video", "Đọc hiểu", "Nghe chép", "Lồng tiếng", "Nộp bài"];
+  var GROUPS = ["Tên", "Xem video", "Từ vựng", "Đọc hiểu", "Nghe chép", "Lồng tiếng", "Nộp bài"];
 
   function scene(g, kicker, title) {
     var el = document.createElement("section"); el.className = "scene";
@@ -341,7 +344,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
   var EDIT = /[?&]edit=1/.test(location.search);
   function pgShadow() {
     return {
-      g: 4, done: function () { return !!(S.rec && S.rec.complete); }, need: "Em bấm \"Ghi âm bài nộp\" và đi hết video shadowing để tiếp tục.",
+      g: 5, done: function () { return !!(S.rec && S.rec.complete); }, need: "Em bấm \"Ghi âm bài nộp\" và đi hết video shadowing để tiếp tục.",
       render: function (host) {
         var el = scene(4, "Bước 3", "Shadowing: nghe rồi nhại lại ngay");
         el.insertAdjacentHTML("beforeend",
@@ -354,16 +357,17 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
         var subs = document.createElement("div"); subs.className = "subs";
         box.appendChild(v); box.appendChild(subs);
         var wbox = document.createElement("div"); wbox.className = "note"; wbox.hidden = true; wbox.style.fontWeight = "600";
-        wbox.innerHTML = '<div class="wlab"></div><div class="timeline" style="margin:8px 0 0"><i class="wbar"></i></div>';
+        wbox.innerHTML = '<div class="wlab"></div><div class="timeline" style="margin:8px 0 10px"><i class="wbar"></i></div><div class="wtip">Em nói xong câu thì <b>đừng chờ hết thanh</b>: bấm nút cam bên dưới hoặc phím <b>Enter</b> để sang câu tiếp.</div>';
         var wlab = $(".wlab", wbox), wbar = $(".wbar", wbox);
         var pi = 0, waiting = false, running = false, recMode = false, force = -1, timer = 0, raf = 0, endedFlag = false;
         function upd() { var h = force >= 0 ? cueHTML(CZ[force], dirFor(CZ[force])) : subHTML((v.currentTime || 0) + LEAD); if (subs._h !== h) { subs._h = h; subs.innerHTML = h; subs.classList.toggle("hasc", !!h); } }
         mb.appendChild(modeBar(upd)); el.appendChild(mb); el.appendChild(box); el.appendChild(wbox);
         var row = document.createElement("div"); row.className = "row";
         function mk(txt, cls) { var b = document.createElement("button"); b.type = "button"; b.className = "btn" + (cls ? " " + cls : ""); b.textContent = txt; return b; }
-        var tryBtn = mk("▶ Luyện thử (không ghi âm)", "primary"), recBtn = mk("● Ghi âm bài nộp", "rec"), stopBtn = mk("■ Dừng"), again = mk("↺ Nghe lại câu"), skip = mk("Bỏ qua thời gian chờ");
+        var tryBtn = mk("▶ Luyện thử (không ghi âm)", "primary"), recBtn = mk("● Ghi âm bài nộp", "rec"), stopBtn = mk("■ Dừng"), again = mk("↺ Nghe lại câu"), skip = mk("✔ Em nói xong rồi · bấm đây (hoặc Enter) để nghe câu tiếp", "primary skipbig");
         stopBtn.hidden = true; skip.hidden = true; again.disabled = true;
-        [tryBtn, recBtn, again, skip, stopBtn].forEach(function (b) { row.appendChild(b); });
+        [tryBtn, recBtn, again, stopBtn].forEach(function (b) { row.appendChild(b); });
+        wbox.appendChild(skip);
         el.appendChild(row);
         var msg = document.createElement("div"); el.appendChild(msg);
         var play = document.createElement("div"); el.appendChild(play);
@@ -450,6 +454,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
           tryBtn.disabled = false; recBtn.disabled = false; clearInterval(timer);
         }
         function endWait() {
+          if (!waiting) return;
           clearInterval(timer); waiting = false; force = -1; wbox.hidden = true; skip.hidden = true; pi++; upd();
           if (recMode) mic(false);
           beep(440, 0.14, 0.3);
@@ -458,7 +463,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
         function startWait() {
           waiting = true; v.pause(); var P = PZ[pi]; force = pi;
           beep(880, 0.2, 0.4);
-          wlab.textContent = "Đến lượt em! Nhại lại câu " + (pi + 1) + " / " + PZ.length;
+          wlab.textContent = "🎤 Đến lượt em! Nhại lại câu " + (pi + 1) + " / " + PZ.length;
           wbox.hidden = false; skip.hidden = false; again.disabled = false; upd();
           if (recMode) setTimeout(function () { if (waiting) mic(true); }, 280);
           var tw = Date.now(), dur = P[1] * 1000; wbar.style.width = "0%";
@@ -538,6 +543,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
         recBtn.addEventListener("click", function () { run(true); });
         stopBtn.addEventListener("click", function () { if (recMode) finishRec(false); else { v.pause(); setIdle(); msg.innerHTML = ""; } });
         skip.addEventListener("click", endWait);
+        S.enter = function () { if (waiting) endWait(); };
         function replayFrom(k) {
           clearInterval(timer); waiting = false; force = -1; wbox.hidden = true; skip.hidden = true;
           if (recMode) mic(false);
@@ -584,7 +590,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
       g: 1, done: function () { return S.watched; }, need: "Em xem hết video một lần để mở bước tiếp theo.",
       render: function (host) {
         var el = scene(1, "Bước 1", "Xem video");
-        el.insertAdjacentHTML("beforeend", '<p class="sub">Đây là <b>video gốc</b> có giọng người kể chuyện. Em vừa nghe vừa đọc phụ đề, chú ý cách người kể đọc từng câu. Sau đó em trả lời 4 câu hỏi, viết quá khứ của 3 động từ, nghe chép 10 câu, rồi lồng tiếng theo video này.</p><div class="note">Trong phụ đề, chữ <b>đậm</b> là âm hoặc từ người kể <b>nhấn mạnh</b>. Em đọc to và nhấn đúng những chỗ đó nhé.</div>');
+        el.insertAdjacentHTML("beforeend", '<p class="sub">Đây là <b>video gốc</b> có giọng người kể chuyện. Em vừa nghe vừa đọc phụ đề, chú ý cách người kể đọc từng câu. Sau đó em học 9 từ vựng, trả lời 4 câu hỏi, viết quá khứ của 3 động từ, nghe chép 8 câu, rồi lồng tiếng theo video này.</p><div class="note">Trong phụ đề, chữ <b>đậm</b> là âm hoặc từ người kể <b>nhấn mạnh</b>. Em đọc to và nhấn đúng những chỗ đó nhé.</div>');
         var mb = document.createElement("div"); mb.className = "row"; mb.style.marginTop = "0"; mb.style.marginBottom = "10px";
         var box = document.createElement("div"); box.className = "vbox";
         box.classList.add("hasctl"); var v = document.createElement("video"); v.src = VIDEO_ORIG; v.controls = true; v.preload = "metadata"; v.setAttribute("playsinline", "");
@@ -593,11 +599,80 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
         var upd = bindSubs(v, subs);
         mb.appendChild(modeBar(upd)); el.appendChild(mb); el.appendChild(box);
         el.insertAdjacentHTML("beforeend", '<div class="note" id="wnote">Chưa xem hết video.</div>');
-        function mark() { if (!S.watched) { S.watched = true; $("#wnote", el).className = "note ok"; $("#wnote", el).textContent = "Đã xem xong. Em bấm Tiếp theo để làm bài nhé."; sync(); } }
+        function mark() { if (!S.watched) { S.watched = true; $("#wnote", el).className = "note ok"; $("#wnote", el).textContent = "Đã xem xong. Em bấm Tiếp theo để học từ vựng nhé."; sync(); } }
         v.addEventListener("ended", mark);
         v.addEventListener("timeupdate", function () { if (v.duration && v.currentTime > v.duration - 1.5) mark(); });
         if (S.watched) { $("#wnote", el).className = "note ok"; $("#wnote", el).textContent = "Đã xem xong. Em có thể xem lại hoặc bấm Tiếp theo."; }
         host.appendChild(el);
+      }
+    };
+  }
+
+  /* 2b. Từ vựng (học trước khi làm câu hỏi) */
+  var VOC = [
+    { en: "neighbor", vi: "hàng xóm", ex: "Bird did not like having a neighbor.", exvi: "Bird không thích có hàng xóm.", hl: "neighbor" },
+    { en: "loud", vi: "ồn ào", ex: "Kip was loud.", exvi: "Kip rất ồn ào.", hl: "loud" },
+    { en: "drop (dropped)", vi: "làm rơi", ex: "He dropped acorns.", exvi: "Cậu ấy làm rơi quả sồi.", hl: "dropped" },
+    { en: "need a break", vi: "cần nghỉ một chút", ex: "I need a break.", exvi: "Mình cần nghỉ một chút.", hl: "need a break" },
+    { en: "walk in the sand", vi: "đi bộ trên cát", ex: "Bird walked in the sand.", exvi: "Bird đi bộ trên cát.", hl: "walked in the sand" },
+    { en: "dip her toes", vi: "nhúng ngón chân", ex: "She dipped her toes in the water.", exvi: "Cô nhúng ngón chân xuống nước.", hl: "dipped her toes" },
+    { en: "hawk", vi: "diều hâu", ex: "There was a big hawk in the sky.", exvi: "Có một con diều hâu lớn trên bầu trời.", hl: "hawk" },
+    { en: "a good place to hide", vi: "một chỗ tốt để trốn", ex: "Bird found a good place to hide.", exvi: "Bird tìm được một chỗ tốt để trốn.", hl: "good place to hide" },
+    { en: "safe place", vi: "nơi an toàn", ex: "This tree is a very safe place.", exvi: "Cái cây này là một nơi rất an toàn.", hl: "safe place" }
+  ];
+  function sayWord(w) { return w.en.replace(/\s*\(.*\)/, ""); }
+  function pgVocab(i) {
+    var w = VOC[i];
+    return {
+      g: 2, done: function () { return true; }, need: "",
+      render: function (host) {
+        var el = scene(2, "Từ vựng · " + (i + 1) + " / " + VOC.length, "Học từ mới");
+        var dots = '<div class="dots">'; for (var k = 0; k < VOC.length; k++) dots += '<i class="' + (k <= i ? "on" : "") + '"></i>'; dots += "</div>";
+        el.insertAdjacentHTML("beforeend", dots + '<div class="vbig">' + esc(w.en) + '</div><p class="sub" style="font-size:20px;color:var(--navy);font-weight:700">' + esc(w.vi) + '</p>' +
+          '<div class="note" style="font-size:18px">' + esc(w.ex).replace(esc(w.hl), "<b>" + esc(w.hl) + "</b>") + '<br><span class="sub">' + esc(w.exvi) + "</span></div>");
+        var r = document.createElement("div"); r.className = "row";
+        var b1 = document.createElement("button"); b1.type = "button"; b1.className = "btn primary"; b1.innerHTML = SPK + " Nghe từ";
+        var b2 = document.createElement("button"); b2.type = "button"; b2.className = "btn"; b2.innerHTML = SPK + " Nghe câu ví dụ";
+        b1.addEventListener("click", function () { say(sayWord(w), 0.8); });
+        b2.addEventListener("click", function () { say(w.ex, 0.85); });
+        r.appendChild(b1); r.appendChild(b2); el.appendChild(r);
+        el.insertAdjacentHTML("beforeend", '<p class="sub" style="margin-top:10px">Em nghe rồi đọc to theo 2 lần. Bấm <b>Enter</b> để sang từ tiếp theo.</p>');
+        host.appendChild(el);
+        setTimeout(function () { say(sayWord(w), 0.8); }, 350);
+        S.enter = function () { goNext(); };
+      }
+    };
+  }
+  function pgMatch(i) {
+    var w = VOC[i], k = "m" + i;
+    return {
+      g: 2, done: function () { return !!S.res[k]; }, need: "Em chọn đúng nghĩa để sang từ tiếp theo.",
+      render: function (host) {
+        var el = scene(2, "Ôn từ vựng · " + (i + 1) + " / " + VOC.length, "Chọn nghĩa đúng");
+        var others = VOC.filter(function (x, j) { return j !== i; }), opts = [w.vi];
+        var a = others[(i * 3 + 1) % others.length].vi, b = others[(i * 5 + 4) % others.length].vi; if (b === a) b = others[(i * 5 + 5) % others.length].vi;
+        opts.push(a); opts.push(b);
+        var ord = [[0, 1, 2], [1, 2, 0], [2, 0, 1]][i % 3].map(function (x) { return opts[x]; });
+        el.insertAdjacentHTML("beforeend", '<div class="vbig">' + esc(w.en) + '</div><p class="sub">Bấm đáp án hoặc phím 1, 2, 3.</p>');
+        var box = document.createElement("div"); box.style.display = "grid"; box.style.gap = "10px";
+        var fb = document.createElement("div"); fb.className = "fb"; fb.setAttribute("aria-live", "polite");
+        var tries = 0, btns = [];
+        function pick(n) {
+          if (S.res[k]) return;
+          tries++;
+          if (ord[n] === w.vi) {
+            S.res[k] = { first: tries === 1, ans: ord[n], tries: tries }; btns[n].classList.add("good"); btns.forEach(function (x) { x.disabled = true; });
+            fb.innerHTML = '<span class="ok">Đúng rồi!</span> ' + esc(w.en) + " = <b>" + esc(w.vi) + "</b> · bấm Enter để sang từ tiếp."; sync();
+          } else { btns[n].disabled = true; fb.innerHTML = '<span class="no">Chưa đúng, em chọn lại nhé.</span>'; }
+        }
+        ord.forEach(function (o, n) {
+          var bt = document.createElement("button"); bt.type = "button"; bt.className = "opt"; bt.innerHTML = '<span class="kn">' + (n + 1) + ".</span> " + esc(o);
+          bt.addEventListener("click", function () { pick(n); }); btns.push(bt); box.appendChild(bt);
+        });
+        el.appendChild(box); el.appendChild(fb);
+        if (S.res[k]) { btns.forEach(function (x, n) { x.disabled = true; if (ord[n] === w.vi) x.classList.add("good"); }); fb.innerHTML = "<b>" + esc(w.vi) + "</b>"; }
+        host.appendChild(el);
+        S.keynum = pick; S.enter = function () { if (S.res[k]) goNext(); };
       }
     };
   }
@@ -607,7 +682,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
     { q: "Why did Bird not like having a neighbor at the beginning of the video?", vi: "Vì sao ở đầu video Bird không thích có hàng xóm?", kw: /loud|noisy|noise|acorn|drop/, model: "Because Kip was loud and he dropped acorns." },
     { q: "Where did Bird go to take a break?", vi: "Bird đã đi đâu để nghỉ ngơi?", kw: /beach/, model: "She went to the beach." },
     { q: "Did Bird eat an acorn?", vi: "Bird có ăn quả sồi không?", kw: /\bno\b|didn'?t|did not|\bnot\b|snack/, model: "No, she didn't. She ate a snack." },
-    { q: "What did Bird see at the beach?", vi: "Bird đã nhìn thấy gì ở bãi biển?", kw: /hawk/, model: "She saw a big hawk in the sky." }
+    { q: "What did Bird eat at the beach?", vi: "Bird đã ăn gì ở bãi biển?", kw: /snack|food|ate|eat/, model: "She ate a snack." }
   ];
   var PV = [
     { base: "see", past: "saw", ex: "Bird ___ a big hawk in the sky.", exvi: "Bird đã nhìn thấy một con diều hâu lớn trên bầu trời." },
@@ -617,13 +692,11 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
   var PD = [
     ["Kip was loud and he dropped acorns.", "Kip ồn ào và làm rơi quả sồi."],
     ["I need a break.", "Mình cần nghỉ một chút."],
+    ["Bird walked in the sand.", "Bird đi bộ trên cát."],
     ["She dipped her toes in the water.", "Cô nhúng ngón chân xuống nước."],
-    ["Just then Bird saw something.", "Đúng lúc đó Bird nhìn thấy thứ gì đó."],
     ["There was a big hawk in the sky.", "Có một con diều hâu lớn trên bầu trời."],
     ["That hawk will eat me.", "Con diều hâu đó sẽ ăn thịt mình."],
     ["Bird found a good place to hide.", "Bird tìm được một chỗ tốt để trốn."],
-    ["Bird flew back home.", "Bird bay về nhà."],
-    ["I don't think so.", "Mình không nghĩ vậy."],
     ["This tree is a very safe place.", "Cái cây này là một nơi rất an toàn."]
   ];
   function buildItems() {
@@ -631,12 +704,12 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
     RQ.forEach(function (q, i) { items.push({ t: "q", i: i, n: RQ.length, k: "q" + i, label: "Câu hỏi đọc hiểu", q: q.q, correct: q.model }); });
     PV.forEach(function (v, i) { items.push({ t: "v", i: i, n: PV.length, k: "v" + i, label: "Quá khứ của động từ", q: v.base, correct: v.past }); });
     PD.forEach(function (d, i) { items.push({ t: "d", i: i, n: PD.length, k: "d" + i, label: "Nghe chép câu", q: d[0], correct: d[0] }); });
-    S.items = items; S.res = {};
+    S.items = items; if (!S.res) S.res = {};
   }
   function pgItem(it) {
     var KICK = { q: "Đọc hiểu", v: "Quá khứ của động từ", d: "Nghe chép" };
     return {
-      g: it.t === "d" ? 3 : 2, done: function () { return !!S.res[it.k]; }, need: "Em trả lời câu này để sang câu tiếp theo.",
+      g: it.t === "d" ? 4 : 3, done: function () { return !!S.res[it.k]; }, need: "Em trả lời câu này để sang câu tiếp theo.",
       render: function (host) {
         var el = scene(2, KICK[it.t] + " · câu " + (it.i + 1) + " / " + it.n, it.t === "q" ? "Trả lời bằng tiếng Anh" : (it.t === "v" ? "Viết lại thể quá khứ" : "Nghe và gõ lại cả câu"));
         var dots = '<div class="dots">'; for (var i = 1; i <= it.n; i++) dots += '<i class="' + (i <= it.i + 1 ? "on" : "") + '"></i>'; dots += "</div>";
@@ -705,7 +778,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
   /* 5. Hoàn thành */
   function pgFinish() {
     return {
-      g: 5, done: function () { return true; }, need: "",
+      g: 6, done: function () { return true; }, need: "",
       render: function (host) {
         var el = scene(4, "Hoàn thành", "Bạn đã làm rất tốt! 🎉");
         el.insertAdjacentHTML("beforeend", '<p class="lead">Em đã xem video, trả lời câu hỏi, luyện nghe chép và lồng tiếng xong rồi.</p><div class="note ok"><b>Nhớ ấn "Nộp bài cho cô" ở trang tiếp theo để gửi bài cho thầy cô nhé.</b></div>');
@@ -722,7 +795,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
   }
   function pgSubmit() {
     return {
-      g: 5, done: function () { return true; }, need: "",
+      g: 6, done: function () { return true; }, need: "",
       render: function (host) {
         var st = stats();
         var el = scene(5, "Bước cuối", "Nộp bài và kết quả");
@@ -794,6 +867,8 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
   /* ================== ĐIỀU HƯỚNG ================== */
   function buildPages() {
     var p = [pgIntro(), pgWelcome(), pgWatch()];
+    VOC.forEach(function (x, i) { p.push(pgVocab(i)); });
+    VOC.forEach(function (x, i) { p.push(pgMatch(i)); });
     if (!S.items.length) buildItems();
     S.items.forEach(function (it) { p.push(pgItem(it)); });
     p.push(pgShadow()); p.push(pgFinish()); p.push(pgSubmit());
