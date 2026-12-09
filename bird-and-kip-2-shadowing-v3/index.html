@@ -342,6 +342,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
 
   /* 4. Shadowing: video gốc tự dừng sau mỗi câu, có tiếng bíp, em nhại lại và ghi âm */
   var EDIT = /[?&]edit=1/.test(location.search);
+  var TEACHER = false;
   function pgShadow() {
     return {
       g: 5, done: function () { return !!(S.rec && S.rec.complete); }, need: "Em bấm \"Ghi âm bài nộp\" và đi hết video shadowing để tiếp tục.",
@@ -590,7 +591,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
       g: 1, done: function () { return S.watched; }, need: "Em xem hết video một lần để mở bước tiếp theo.",
       render: function (host) {
         var el = scene(1, "Bước 1", "Xem video");
-        el.insertAdjacentHTML("beforeend", '<p class="sub">Đây là <b>video gốc</b> có giọng người kể chuyện. Em vừa nghe vừa đọc phụ đề, chú ý cách người kể đọc từng câu. Sau đó em học 9 từ vựng, trả lời 4 câu hỏi, viết quá khứ của 3 động từ, nghe chép 8 câu, rồi lồng tiếng theo video này.</p><div class="note">Trong phụ đề, chữ <b>đậm</b> là âm hoặc từ người kể <b>nhấn mạnh</b>. Em đọc to và nhấn đúng những chỗ đó nhé.</div>');
+        el.insertAdjacentHTML("beforeend", '<p class="sub">Đây là <b>video gốc</b> có giọng người kể chuyện. Em vừa nghe vừa đọc phụ đề, chú ý cách người kể đọc từng câu. Sau đó em học 12 từ vựng, trả lời 3 câu hỏi, viết quá khứ của 3 động từ, nghe chép 8 câu, rồi lồng tiếng theo video này.</p><div class="note">Trong phụ đề, chữ <b>đậm</b> là âm hoặc từ người kể <b>nhấn mạnh</b>. Em đọc to và nhấn đúng những chỗ đó nhé.</div>');
         var mb = document.createElement("div"); mb.className = "row"; mb.style.marginTop = "0"; mb.style.marginBottom = "10px";
         var box = document.createElement("div"); box.className = "vbox";
         box.classList.add("hasctl"); var v = document.createElement("video"); v.src = VIDEO_ORIG; v.controls = true; v.preload = "metadata"; v.setAttribute("playsinline", "");
@@ -610,36 +611,57 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
 
   /* 2b. Từ vựng (học trước khi làm câu hỏi) */
   var VOC = [
-    { en: "neighbor", vi: "hàng xóm", ex: "Bird did not like having a neighbor.", exvi: "Bird không thích có hàng xóm.", hl: "neighbor" },
-    { en: "loud", vi: "ồn ào", ex: "Kip was loud.", exvi: "Kip rất ồn ào.", hl: "loud" },
-    { en: "drop (dropped)", vi: "làm rơi", ex: "He dropped acorns.", exvi: "Cậu ấy làm rơi quả sồi.", hl: "dropped" },
-    { en: "need a break", vi: "cần nghỉ một chút", ex: "I need a break.", exvi: "Mình cần nghỉ một chút.", hl: "need a break" },
-    { en: "walk in the sand", vi: "đi bộ trên cát", ex: "Bird walked in the sand.", exvi: "Bird đi bộ trên cát.", hl: "walked in the sand" },
-    { en: "dip her toes", vi: "nhúng ngón chân", ex: "She dipped her toes in the water.", exvi: "Cô nhúng ngón chân xuống nước.", hl: "dipped her toes" },
-    { en: "hawk", vi: "diều hâu", ex: "There was a big hawk in the sky.", exvi: "Có một con diều hâu lớn trên bầu trời.", hl: "hawk" },
-    { en: "a good place to hide", vi: "một chỗ tốt để trốn", ex: "Bird found a good place to hide.", exvi: "Bird tìm được một chỗ tốt để trốn.", hl: "good place to hide" },
-    { en: "safe place", vi: "nơi an toàn", ex: "This tree is a very safe place.", exvi: "Cái cây này là một nơi rất an toàn.", hl: "safe place" }
+    { en: "neighbor", vi: "hàng xóm", ex: "Bird did not like having a neighbor.", exvi: "Bird không thích có hàng xóm.", hl: "neighbor", ex2: "My neighbors are friendly and kind.", ex2vi: "Hàng xóm của mình thân thiện và tốt bụng.", ask: "Brainstorm: viết 1–2 câu về hàng xóm của em (My neighbors are …)." },
+    { en: "loud", vi: "ồn ào", ex: "Kip was loud.", exvi: "Kip rất ồn ào.", hl: "loud", ex2: "The music is too loud. Please turn it down.", ex2vi: "Nhạc to quá. Làm ơn vặn nhỏ lại.", ask: "Brainstorm: điều gì quanh em hay ồn ào? Viết 1–2 câu với loud." },
+    { en: "drop (dropped)", vi: "làm rơi", ex: "He dropped acorns.", exvi: "Cậu ấy làm rơi quả sồi.", hl: "dropped", ex2: "I dropped my phone and the screen broke.", ex2vi: "Mình làm rơi điện thoại và màn hình bị vỡ.", ask: "Brainstorm: em đã từng làm rơi gì? Viết 1–2 câu với dropped." },
+    { en: "need a break", vi: "cần nghỉ một chút", ex: "I need a break.", exvi: "Mình cần nghỉ một chút.", hl: "need a break", ex2: "I have studied for two hours. I need a break.", ex2vi: "Mình đã học hai tiếng rồi. Mình cần nghỉ một chút.", ask: "Brainstorm: khi nào em cần nghỉ? Viết 1–2 câu với need a break." },
+    { en: "walk in the sand", vi: "đi bộ trên cát", ex: "Bird walked in the sand.", exvi: "Bird đi bộ trên cát.", hl: "walked in the sand", ex2: "We like to walk in the sand at the beach.", ex2vi: "Chúng mình thích đi bộ trên cát ở bãi biển.", ask: "Brainstorm: em thích đi bộ ở đâu? Viết 1–2 câu với walk in the sand." },
+    { en: "dip her toes", vi: "nhúng ngón chân", ex: "She dipped her toes in the water.", exvi: "Cô nhúng ngón chân xuống nước.", hl: "dipped her toes", ex2: "He dipped his toes in the pool. It was cold!", ex2vi: "Cậu nhúng ngón chân xuống hồ bơi. Nước lạnh quá!", ask: "Brainstorm: viết 1–2 câu với dip my toes in …" },
+    { en: "hawk", vi: "diều hâu", ex: "There was a big hawk in the sky.", exvi: "Có một con diều hâu lớn trên bầu trời.", hl: "hawk", ex2: "A hawk can see small animals from far away.", ex2vi: "Diều hâu có thể nhìn thấy con vật nhỏ từ rất xa.", ask: "Brainstorm: viết 1–2 câu về hawk hoặc một loài chim em biết." },
+    { en: "hide", vi: "trốn, giấu", ex: "Bird found a good place to hide.", exvi: "Bird tìm được một chỗ tốt để trốn.", hl: "hide", ex2: "She is hiding something behind her back.", ex2vi: "Cô ấy đang giấu thứ gì đó sau lưng.", ask: "Brainstorm: viết 1–2 câu với hide hoặc hiding (em giấu gì? em trốn ở đâu?)." },
+    { en: "safe place", vi: "nơi an toàn", ex: "This tree is a very safe place.", exvi: "Cái cây này là một nơi rất an toàn.", hl: "safe place", ex2: "Home is a safe place for me.", ex2vi: "Nhà là nơi an toàn với mình.", ask: "Brainstorm: đâu là nơi an toàn với em? Viết 1–2 câu với safe place." },
+    { en: "I don't think so", vi: "Mình không nghĩ vậy (khi không đồng ý)", ex: "“I don't think so,” said Bird.", exvi: "“Mình không nghĩ vậy,” Bird nói.", hl: "I don't think so", ex2: "A: Is the test easy? B: I don't think so.", ex2vi: "A: Bài kiểm tra dễ không? B: Mình không nghĩ vậy.", reply: true, ask: "Bạn của em hỏi: “Will it rain today?” Em không đồng ý. Em nói câu gì? (gõ câu trả lời ngắn)", key: /i\s*don'?t\s*think\s*so/ },
+    { en: "since then", vi: "từ đó đến nay", ex: "Em dùng sau một sự kiện trong quá khứ: Mai moved here in 2020. Since then, she has made many friends.", exvi: "Mai chuyển đến đây năm 2020. Từ đó đến nay, cô ấy có nhiều bạn.", hl: "Since then", ex2: "I got a new phone last year. Since then, I have taken a lot of photos.", ex2vi: "Năm ngoái mình có điện thoại mới. Từ đó mình chụp rất nhiều ảnh.", ask: "Brainstorm: viết 1–2 câu với Since then (một việc xảy ra rồi điều gì thay đổi)." },
+    { en: "at last", vi: "cuối cùng (sau thời gian chờ đợi)", ex: "At last the hawk was gone.", exvi: "Cuối cùng, con diều hâu cũng đi mất.", hl: "At last", ex2: "We waited for an hour. At last the bus came.", ex2vi: "Chúng mình chờ một tiếng. Cuối cùng xe buýt cũng đến.", ask: "Brainstorm: em từng chờ gì rất lâu? Viết 1–2 câu với At last." }
   ];
   function sayWord(w) { return w.en.replace(/\s*\(.*\)/, ""); }
   function pgVocab(i) {
-    var w = VOC[i];
+    var w = VOC[i], k = "b" + i;
     return {
-      g: 2, done: function () { return true; }, need: "",
+      g: 2, done: function () { return !!S.res[k]; }, need: "Em viết câu của em (ít nhất 3 chữ) rồi bấm Enter.",
       render: function (host) {
         var el = scene(2, "Từ vựng · " + (i + 1) + " / " + VOC.length, "Học từ mới");
-        var dots = '<div class="dots">'; for (var k = 0; k < VOC.length; k++) dots += '<i class="' + (k <= i ? "on" : "") + '"></i>'; dots += "</div>";
+        var dots = '<div class="dots">'; for (var q = 0; q < VOC.length; q++) dots += '<i class="' + (q <= i ? "on" : "") + '"></i>'; dots += "</div>";
+        function hlx(t) { return esc(t).replace(esc(w.hl), "<b>" + esc(w.hl) + "</b>"); }
         el.insertAdjacentHTML("beforeend", dots + '<div class="vbig">' + esc(w.en) + '</div><p class="sub" style="font-size:20px;color:var(--navy);font-weight:700">' + esc(w.vi) + '</p>' +
-          '<div class="note" style="font-size:18px">' + esc(w.ex).replace(esc(w.hl), "<b>" + esc(w.hl) + "</b>") + '<br><span class="sub">' + esc(w.exvi) + "</span></div>");
+          '<div class="note" style="font-size:18px"><span class="sub">Trong video:</span><br>' + hlx(w.ex) + '<br><span class="sub">' + esc(w.exvi) + "</span></div>" +
+          '<div class="note" style="font-size:18px"><span class="sub">Trong đời sống:</span><br>' + hlx(w.ex2) + '<br><span class="sub">' + esc(w.ex2vi) + "</span></div>");
         var r = document.createElement("div"); r.className = "row";
         var b1 = document.createElement("button"); b1.type = "button"; b1.className = "btn primary"; b1.innerHTML = SPK + " Nghe từ";
-        var b2 = document.createElement("button"); b2.type = "button"; b2.className = "btn"; b2.innerHTML = SPK + " Nghe câu ví dụ";
+        var b2 = document.createElement("button"); b2.type = "button"; b2.className = "btn"; b2.innerHTML = SPK + " Nghe câu đời sống";
         b1.addEventListener("click", function () { say(sayWord(w), 0.8); });
-        b2.addEventListener("click", function () { say(w.ex, 0.85); });
+        b2.addEventListener("click", function () { say(w.ex2.replace(/^A: |B: /g, ""), 0.85); });
         r.appendChild(b1); r.appendChild(b2); el.appendChild(r);
-        el.insertAdjacentHTML("beforeend", '<p class="sub" style="margin-top:10px">Em nghe rồi đọc to theo 2 lần. Bấm <b>Enter</b> để sang từ tiếp theo.</p>');
+        el.insertAdjacentHTML("beforeend", '<p class="sub" style="margin-top:14px;font-weight:700;color:var(--navy)">' + esc(w.ask) + "</p>");
+        var inp = document.createElement("input"); inp.className = "field"; inp.setAttribute("autocomplete", "off"); inp.setAttribute("spellcheck", "false"); inp.placeholder = "Gõ câu của em rồi bấm Enter";
+        var fb = document.createElement("div"); fb.className = "fb"; fb.setAttribute("aria-live", "polite");
+        el.appendChild(inp); el.appendChild(fb);
+        var done = S.res[k];
+        function lock() { inp.disabled = true; }
+        if (done) { inp.value = done.ans; lock(); fb.innerHTML = "Đã làm xong, bấm Enter để sang từ tiếp."; }
+        S.enter = function () {
+          if (S.res[k]) return goNext();
+          var a = inp.value.trim(), n = a.split(/\s+/).filter(Boolean).length;
+          if (w.reply) {
+            if (w.key.test(a.toLowerCase())) { S.res[k] = { ans: a }; lock(); fb.innerHTML = '<span class="ok">Chuẩn rồi!</span> Khi không đồng ý, em nói <b>I don\'t think so.</b> · bấm Enter để sang từ tiếp.'; say("I don't think so", 0.85); sync(); }
+            else { fb.innerHTML = '<span class="no">Chưa đúng. Ô đã xóa. Gợi ý: I don\'t … so.</span>'; inp.value = ""; inp.focus(); }
+            return;
+          }
+          if (n < 3) { fb.innerHTML = '<span class="no">Em viết một câu ít nhất 3 chữ nhé.</span>'; return; }
+          S.res[k] = { ans: a }; lock(); fb.innerHTML = '<span class="ok">Hay lắm!</span> Em đọc to câu của mình một lần nữa · bấm Enter để sang từ tiếp.'; sync();
+        };
         host.appendChild(el);
-        setTimeout(function () { say(sayWord(w), 0.8); }, 350);
-        S.enter = function () { goNext(); };
+        setTimeout(function () { say(sayWord(w), 0.8); try { inp.focus(); } catch (e) {} }, 350);
       }
     };
   }
@@ -681,7 +703,6 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
   var RQ = [
     { q: "Why did Bird not like having a neighbor at the beginning of the video?", vi: "Vì sao ở đầu video Bird không thích có hàng xóm?", kw: /loud|noisy|noise|acorn|drop/, model: "Because Kip was loud and he dropped acorns." },
     { q: "Where did Bird go to take a break?", vi: "Bird đã đi đâu để nghỉ ngơi?", kw: /beach/, model: "She went to the beach." },
-    { q: "Did Bird eat an acorn?", vi: "Bird có ăn quả sồi không?", kw: /\bno\b|didn'?t|did not|\bnot\b|snack/, model: "No, she didn't. She ate a snack." },
     { q: "What did Bird eat at the beach?", vi: "Bird đã ăn gì ở bãi biển?", kw: /snack|food|ate|eat/, model: "She ate a snack." }
   ];
   var PV = [
@@ -848,6 +869,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
       }
       msg.innerHTML = '<div class="note">Đang gửi bài làm...</div>';
       var st = stats(), details = [];
+      VOC.forEach(function (w, i) { var r = S.res["b" + i]; if (r) details.push({ part: "Từ vựng (brainstorm)", question: w.en, answer: r.ans || "", correct: "(câu tự viết)", result: "✅ Đã làm" }); });
       S.items.forEach(function (it) {
         var r = S.res[it.k] || {};
         details.push({ part: it.label, question: it.q, answer: r.ans || "", correct: it.correct, result: (r.first ? "✅ Đúng lần đầu" : "❌ Chưa đúng lần đầu") + (r.revealed ? ", đã xem đáp án" : "") });
@@ -872,6 +894,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
     if (!S.items.length) buildItems();
     S.items.forEach(function (it) { p.push(pgItem(it)); });
     p.push(pgShadow()); p.push(pgFinish()); p.push(pgSubmit());
+    if (TEACHER) p.forEach(function (pg) { pg.done = function () { return true; }; });
     return p;
   }
   function renderSteps(g) {
@@ -912,6 +935,17 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
   $("#nextBtn").addEventListener("click", function () { if (!PAGES[S.idx].done()) return; S.idx++; show(); });
   $("#backBtn").addEventListener("click", function () { if (S.idx > 0) { S.idx--; show(); } });
   window.addEventListener("beforeunload", function (e) { if (S.rec && !S.submitted) { e.preventDefault(); e.returnValue = ""; } });
+  if (TEACHER) {
+    if (S.name.trim().length < 2) S.name = "Thầy cô";
+    var jb = document.createElement("div"); jb.style.cssText = "position:fixed;top:8px;right:8px;z-index:50;background:#0a1a55;color:#fff;padding:8px 10px;border-radius:10px;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.3)";
+    jb.innerHTML = 'BẢN DÀNH CHO THẦY CÔ · <select id="jump" style="font-size:14px;max-width:210px"></select>';
+    document.body.appendChild(jb);
+    var jsel = jb.querySelector("#jump");
+    PAGES = buildPages();
+    jsel.innerHTML = PAGES.map(function (pg, i) { return '<option value="' + i + '">Trang ' + (i + 1) + " · " + GROUPS[pg.g] + "</option>"; }).join("");
+    jsel.addEventListener("change", function () { S.idx = +jsel.value; show(); });
+    var _show = show; show = function () { _show(); jsel.value = String(Math.min(S.idx, PAGES.length - 1)); };
+  }
   show();
 })();
 </script>
