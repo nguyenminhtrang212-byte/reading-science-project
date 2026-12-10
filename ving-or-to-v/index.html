@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V-ing hay to V</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{ /* neon yellow fills, ink-colored text and edges */
+--bg:#fcfcf2;--panel:#fff;--ink:#15180a;--mute:#5d6248;--line:#dfe2c4;--accent:#f4ff2e;--accent-ink:#15180a;--edge:#15180a;--hl:#fbff8a;--st:#f4ff2e;--good:#17784a;--bad:#b3361f;--ui:'Be Vietnam Pro',system-ui,sans-serif;--read:'Source Serif 4',Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1106;--panel:#191c0c;--ink:#f3f5e4;--mute:#aab08a;--line:#33381b;--accent:#f4ff2e;--accent-ink:#15180a;--edge:#f4ff2e;--hl:#5a6200;--st:#f4ff2e;--good:#8be28b;--bad:#ff8c74;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1106;--panel:#191c0c;--ink:#f3f5e4;--mute:#aab08a;--line:#33381b;--accent:#f4ff2e;--accent-ink:#15180a;--edge:#f4ff2e;--hl:#5a6200;--st:#f4ff2e;--good:#8be28b;--bad:#ff8c74;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--ui)}
+h1,h2,h3{text-wrap:balance;line-height:1.25;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--edge);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header.top{padding:28px 0 14px}
+header.top p{margin:6px 0 0;color:var(--mute);max-width:60ch}
+header.top p.kicker{color:var(--accent-ink);margin:0 0 8px}
+header.top h1{font-size:clamp(1.5rem,4.5vw,2.1rem);font-weight:700}
+.kicker{display:inline-block;font-size:.8rem;font-weight:700;letter-spacing:.06em;background:var(--accent);color:var(--accent-ink);padding:2px 12px;border-radius:999px;text-transform:uppercase;margin:0 0 8px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px}
+nav.tabs button{border:0;background:none;padding:10px 14px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap;color:var(--mute);font-weight:500;border-bottom:3px solid transparent}
+nav.tabs button[aria-current="page"]{color:var(--accent-ink);background:var(--accent);border-bottom-color:var(--edge);font-weight:700}
+.hello{display:flex;gap:10px;align-items:center;font-weight:600;color:var(--ink)!important}
+button.link{border:0;background:none;text-decoration:underline;cursor:pointer;color:var(--mute);font-size:.85rem;padding:2px}
+.gate nav.tabs,.gate #prog,.gate .hello,.gate footer{display:none}
+.gate-card{margin:8vh auto 0;max-width:420px;background:var(--accent);color:var(--accent-ink);border:3px solid var(--edge);border-radius:22px;padding:28px 24px;display:flex;flex-direction:column;gap:16px}
+.gate-q{font-size:2rem;font-weight:800;line-height:1.1;margin:0}
+.gate-card input{background:#fff;color:#15180a;border:3px solid #15180a;font-size:1.2rem;padding:12px 14px}
+.gate-card button.b{background:#15180a;color:#f4ff2e;border-color:#15180a;font-size:1.1rem;padding:12px}
+#prog{display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 0;font-size:.88rem;color:var(--mute)}
+#prog b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+main{max-width:860px;margin:0 auto;padding:18px 16px 56px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.panel h2{font-size:1.25rem}
+.mute{color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+button.b{border:1px solid var(--line);background:var(--panel);padding:8px 14px;border-radius:9px;cursor:pointer;font-weight:500}
+button.b:hover{border-color:var(--edge)}
+button.b.prim{background:var(--accent);color:var(--accent-ink);border:2px solid var(--edge);font-weight:700}
+button.b[disabled]{opacity:.5;cursor:default}
+button.b.sm{padding:4px 10px;font-size:.85rem}
+.tts-only,.mic-only{display:none!important}
+.has-tts .tts-only{display:inline-flex!important}
+.has-mic .mic-only{display:inline-flex!important}
+button.rec{background:var(--bad)!important;color:#fff!important;border-color:var(--bad)!important}
+label.chk{display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-size:.92rem}
+select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+textarea,input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:92px;resize:vertical}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--mute)}
+.story{display:flex;flex-direction:column;gap:18px}
+.para{display:flex;flex-direction:column;gap:6px}
+.sent{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:8px 10px;border-radius:10px;border:1px solid transparent}
+.sent.now{background:var(--hl);border-color:var(--edge)}
+.sent .en{font:400 1.12rem/1.65 var(--read);margin:0}
+.sent .vi{grid-column:2;margin:0;color:var(--mute);font-size:.92rem}
+.sent .tts-only{grid-row:1;align-self:start;margin-top:4px}
+mark{border-radius:4px;padding:0 3px;color:inherit}
+mark.kw{background:var(--hl);color:inherit}
+mark.st{background:var(--st);color:#15180a;border-bottom:3px solid #15180a}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.legend i.kw{background:var(--hl);border:1px solid var(--line)}.legend i.st{background:var(--st);border-bottom:3px solid #15180a}
+
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;align-self:flex-start}
+.seg button{border:0;background:none;padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.card{display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;min-height:190px;padding:22px;border:2px solid var(--line);border-radius:16px;background:var(--bg);cursor:pointer;width:100%}
+.card .en{font-size:1.5rem;font-weight:700}
+.card .vi{font-size:1.35rem;font-weight:700;background:var(--accent);color:var(--accent-ink);padding:2px 12px;border-radius:8px}
+.card .ex{font:italic 1.05rem/1.5 var(--read)}
+.card small{color:var(--mute)}
+.center{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.fb{padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
+.fb.good{border-color:var(--good);color:var(--good)}.fb.bad{border-color:var(--bad);color:var(--bad)}
+.fb p{margin:0}.fb p+p{margin-top:4px}.fb .ink{color:var(--ink)}
+.gcard{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.gcard h3{font:600 1.15rem/1.3 var(--read)}
+.formula{font-weight:700;background:var(--st);color:#15180a;padding:6px 10px;border-radius:8px;align-self:flex-start}
+.gcard ul{margin:0;padding-left:20px}
+.ex-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.opt{display:block;width:100%;text-align:left;padding:10px 14px;margin-top:8px;border:1px solid var(--line);background:var(--panel);border-radius:10px;cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--edge)}
+.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--panel))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--panel))}
+.qq{font:600 1.15rem/1.5 var(--read)}
+.titem{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.titem .vi{font-weight:600}
+.res{padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
+.res.good{border-color:var(--good)}.res.warn{border-color:var(--bad)}
+.res p{margin:0}.res p+p{margin-top:4px}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 12px;list-style:none;padding:0;margin:0}
+.checks li{padding:4px 8px;border-radius:8px;border:1px solid var(--line);font-size:.92rem;display:flex;gap:8px}
+.checks li.on{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))}
+.checks li::before{content:"○";color:var(--mute)}
+.checks li.on::before{content:"✓";color:var(--good);font-weight:700}
+.note{font-size:.85rem;color:var(--mute);max-width:70ch}
+footer.f{max-width:860px;margin:0 auto;padding:0 16px 40px}
+
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 0}
+.steps button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border:2px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;font-size:.78rem;font-weight:600;min-width:0}
+.steps button i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font-weight:800;font-size:.8rem}
+.steps button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--edge)}
+.steps button.on i{background:var(--accent-ink);color:var(--accent)}
+.steps button.done i{background:var(--good);color:#fff}
+.steps button:disabled{opacity:.45;cursor:not-allowed}
+.vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 2px}
+.vbar:empty{display:none}
+.vbar .vl{font-weight:700;font-size:.85rem}
+.gate .steps,.gate .vbar{display:none}
+button.b.dis{opacity:.45;pointer-events:none}
+button.b.big{padding:12px 18px;font-size:1.05rem}
+.pbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--accent);border-right:2px solid var(--edge)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:3px 12px;border-radius:999px;border:1px solid var(--line);font-size:.85rem;color:var(--mute)}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--edge);font-weight:700}
+.chip.done{border-color:var(--good);color:var(--good)}
+.part{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.part.locked{opacity:.55}
+.part h3{font-size:1.05rem}
+.sample{background:var(--hl);border-radius:10px;padding:10px 12px;font:400 1.02rem/1.6 var(--read)}
+.sample p{margin:0 0 6px}
+audio{width:100%}
+.checks li label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.checks li:has(label)::before{content:none}
+.checks li:has(label){display:block}
+
+.tblw{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.tbl th,.tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.tbl th{background:var(--hl)}
+.trap{background:var(--accent);color:var(--accent-ink);border:3px solid var(--edge);border-radius:12px;padding:10px 14px;font-weight:800;font-size:1.05rem;align-self:flex-start}
+.trap.sm{font-size:.9rem;padding:4px 10px;border-width:2px;font-weight:700}
+.x{color:var(--bad);text-decoration:line-through}
+.v{color:var(--good);font-weight:700}
+</style>
+<div class="wrap">
+ <header class="top">
+  <p class="kicker">Ngữ pháp · Từ vựng</p>
+  <h1>V-ing hay to V?</h1>
+  <p class="hello"><span id="hello"></span> <button type="button" class="link" id="rename">Đổi tên</button></p>
+  <nav class="steps" id="steps" aria-label="Các bước"></nav>
+  <div class="vbar" id="vbar"></div>
+ </header>
+</div>
+<main id="main"></main>
+<script>
+(function(){
+'use strict';
+/* ---------- data ---------- */
+var VOCAB=[
+ {grp:'hob',en:"be keen on",ans:["be keen on"],vi:"say mê",pat:"Sau nó là V-ing",ex:"She is keen on cooking Vietnamese dishes.",cl:{s:"My brother is keen on ___ (collect) stamps.",a:["collecting"]}},
+ {grp:'hob',en:"be fond of",ans:["be fond of"],vi:"yêu thích",pat:"Sau nó là V-ing",ex:"My grandma is fond of growing flowers.",cl:{s:"She is fond of ___ (cook) for her family.",a:["cooking"]}},
+ {grp:'hob',en:"be interested in",ans:["be interested in"],vi:"quan tâm đến",pat:"Sau nó là V-ing",ex:"I'm interested in learning about other cultures.",cl:{s:"Are you interested in ___ (join) our club?",a:["joining"]}},
+ {grp:'hob',en:"be crazy about",ans:["be crazy about"],vi:"mê mẩn",pat:"Sau nó là V-ing",ex:"He is crazy about playing the guitar.",cl:{s:"My sister is crazy about ___ (watch) K-dramas.",a:["watching"]}},
+ {grp:'hob',en:"be addicted to",ans:["be addicted to"],vi:"nghiện",pat:"Sau nó là V-ing (to là giới từ)",ex:"Many teenagers are addicted to scrolling short videos.",cl:{s:"He is addicted to ___ (play) online games.",a:["playing"]}},
+ {grp:'hob',en:"be a big fan of",ans:["be a big fan of"],vi:"là fan của",pat:"Sau nó là V-ing hoặc danh từ",ex:"I'm a big fan of watching football.",cl:{s:"I'm a big fan of ___ (listen) to podcasts.",a:["listening"]}},
+ {grp:'hob',en:"be into",ans:["be into"],vi:"mê",pat:"Sau nó là V-ing hoặc danh từ",ex:"My friend is into taking photos.",cl:{s:"He is really into ___ (ride) his bike at weekends.",a:["riding"]}},
+ {grp:'x',en:"look forward to",ans:["look forward to"],vi:"mong chờ",pat:"Sau nó là V-ing (to là giới từ)",ex:"I'm looking forward to seeing you.",cl:{s:"We are looking forward to ___ (visit) Da Nang.",a:["visiting"]}},
+ {grp:'x',en:"concentrate on",ans:["concentrate on"],vi:"tập trung vào",unit:"Unit 3, 6",pat:"Sau nó là V-ing",ex:"Please concentrate on finishing your homework.",cl:{s:"I can't concentrate on ___ (study) with this noise.",a:["studying"]}},
+ {grp:'x',en:"in the habit of + V-ing",sp:"in the habit of",ans:["in the habit of"],vi:"có thói quen",unit:"Unit 6",pat:"Sau nó là V-ing",ex:"She is in the habit of getting up at five.",cl:{s:"He is in the habit of ___ (check) his phone first thing.",a:["checking"]}},
+ {grp:'x',en:"take part in",ans:["take part in"],vi:"tham gia",unit:"Unit 5",pat:"Sau nó là V-ing hoặc danh từ",ex:"Many students take part in cleaning the beach.",cl:{s:"More people should take part in ___ (plant) trees.",a:["planting"]}},
+ {grp:'x',en:"be good at",ans:["be good at"],vi:"giỏi về",unit:"chung",pat:"Sau nó là V-ing",ex:"My sister is good at drawing.",cl:{s:"He is good at ___ (solve) math problems.",a:["solving"]}},
+ {grp:'x',en:"spend + time + V-ing",sp:"spend time",ans:["spend time"],vi:"dành thời gian làm gì",unit:"Unit 1",pat:"Sau thời gian là V-ing",ex:"I spend an hour a day practising English.",cl:{s:"I spend two hours a day ___ (practise) English.",a:["practising","practicing"]}},
+ {grp:'x',en:"provide sb with sth / provide sth for sb",sp:"provide somebody with something",ans:["provide sb with sth","provide sth for sb"],vi:"cung cấp",unit:"Unit 2",pat:"Mẫu: provide sb with sth",ex:"The school provides every student with a free laptop.",cl:{s:"The company provides workers ___ free lunch.",a:["with"]}},
+ {grp:'x',en:"equip with",ans:["equip with"],vi:"trang bị",unit:"Unit 2",pat:"Mẫu: be equipped with sth",ex:"The classroom is equipped with a smart board.",cl:{s:"The lab is equipped ___ modern computers.",a:["with"]}},
+ {grp:'x',en:"log on to",ans:["log on to"],vi:"đăng nhập",unit:"Unit 3",pat:"Mẫu: log on to + website",ex:"Please log on to the website first.",cl:{s:"Log on ___ your account to see the results.",a:["to"]}},
+ {grp:'x',en:"show off",ans:["show off"],vi:"khoe khoang",unit:"Unit 3",pat:"Mẫu: show off (sth)",ex:"He likes to show off his new phone.",cl:{s:"Stop showing ___! Nobody is impressed.",a:["off"]}},
+ {grp:'x',en:"keep in touch",ans:["keep in touch"],vi:"giữ liên lạc",unit:"Unit 1",pat:"Mẫu: keep in touch with sb",ex:"We keep in touch by email.",cl:{s:"We keep ___ touch with our old friends.",a:["in"]}},
+ {grp:'x',en:"stay in shape",ans:["stay in shape"],vi:"giữ dáng",unit:"Unit 1",pat:"Mẫu: stay in shape",ex:"She swims every morning to stay in shape.",cl:{s:"He plays sports to stay ___ shape.",a:["in"]}},
+ {grp:'x',en:"chase away",ans:["chase away"],vi:"xua đuổi",unit:"Unit 5",pat:"Mẫu: chase sb/sth away",ex:"The farmer chased the birds away.",cl:{s:"The dog chased the birds ___.",a:["away"]}}
+];
+var ROUNDS=[{name:"Sở thích",idx:[0,1,2,3,4,5,6,7]},{name:"Cụm khác",idx:[8,9,10,11,12,13,14,15,16,17,18,19]}];
+var DECK=[
+ {k:'type',s:"I enjoy ___ (listen) to music in the evening.",a:["listening"],why:"enjoy chỉ đi với V-ing."},
+ {k:'type',s:"She fancies ___ (go) to the cinema tonight.",a:["going"],why:"fancy chỉ đi với V-ing."},
+ {k:'type',s:"He detests ___ (wait) in long queues.",a:["waiting"],why:"detest chỉ đi với V-ing."},
+ {k:'type',s:"Would you mind ___ (open) the window?",a:["opening"],why:"mind chỉ đi với V-ing."},
+ {k:'type',s:"You should avoid ___ (use) your phone before bed.",a:["using"],why:"avoid chỉ đi với V-ing."},
+ {k:'type',s:"I practise ___ (speak) English every day.",a:["speaking"],why:"practise chỉ đi với V-ing."},
+ {k:'type',s:"I'm looking forward to ___ (hear) from you.",a:["hearing"],why:"Trong look forward to, chữ to là giới từ nên sau nó là V-ing."},
+ {k:'type',s:"He is addicted to ___ (play) online games.",a:["playing"],why:"Trong be addicted to, chữ to là giới từ nên sau nó là V-ing."},
+ {k:'mcq',s:"I like ___ in the park.",o:["to walk","walking","cả hai đều đúng"],a:"cả hai đều đúng",why:"like, love, hate, prefer đi được cả hai dạng."},
+ {k:'mcq',s:"They prefer ___ at home at weekends.",o:["to stay","staying","cả hai đều đúng"],a:"cả hai đều đúng",why:"like, love, hate, prefer đi được cả hai dạng."},
+ {k:'mcq',s:"She hates ___ up early.",o:["getting","to get","cả hai đều đúng"],a:"cả hai đều đúng",why:"like, love, hate, prefer đi được cả hai dạng."},
+ {k:'mcq',s:"He avoids ___ to strangers.",o:["talking","to talk","cả hai đều đúng"],a:"talking",why:"avoid chỉ đi với V-ing, không bao giờ to V."},
+ {k:'mcq',s:"I don't mind ___ the dishes.",o:["to wash","washing","cả hai đều đúng"],a:"washing",why:"mind chỉ đi với V-ing, không bao giờ to V."},
+ {k:'tf',s:"I look forward to meeting you.",a:"Giới từ",why:"Thay được bằng danh từ: look forward to the trip. Vì vậy to là giới từ và sau nó là V-ing."},
+ {k:'tf',s:"I want to meet you.",a:"to + V",why:"Không nói được want to the trip. Đây là to của động từ nguyên mẫu."},
+ {k:'tf',s:"She is addicted to chocolate.",a:"Giới từ",why:"Sau to là danh từ. Be addicted to luôn có to là giới từ."},
+ {k:'tf',s:"He decided to leave early.",a:"to + V",why:"Không nói được decided to the trip. Đây là to của động từ nguyên mẫu."},
+ {k:'tf',s:"They are looking forward to the holiday.",a:"Giới từ",why:"Sau to là danh từ the holiday. Nếu thay bằng động từ thì dùng V-ing: looking forward to travelling."}
+];
+var RW=[
+ {s:"She likes swimming very much.",use:"be keen on",m:"She is keen on swimming.",re:/\b(is|'s) (very |really |so )?keen on \w+ing\b/},
+ {s:"My brother loves playing chess.",use:"be crazy about",m:"My brother is crazy about playing chess.",re:/\b(is|'s) (really |absolutely |so )?crazy about \w+ing\b/},
+ {s:"I can't wait to see my grandparents.",use:"look forward to",m:"I'm looking forward to seeing my grandparents.",re:/looking forward to \w+ing\b/},
+ {s:"I play the guitar for an hour every evening.",use:"spend",m:"I spend an hour every evening playing the guitar.",re:/\bspen[dt]s? .{0,30}\b\w+ing\b/},
+ {s:"He can't stop playing games.",use:"be addicted to",m:"He is addicted to playing games.",re:/addicted to \w+ing\b/},
+ {s:"Mai really likes reading comics.",use:"be fond of",m:"Mai is fond of reading comics.",re:/\b(is|'s) (really |very |so )?fond of \w+ing\b/},
+ {s:"He gets up at five every day.",use:"in the habit of",m:"He is in the habit of getting up at five.",re:/in the habit of \w+ing\b/},
+ {s:"My sister is a great singer.",use:"be good at",m:"My sister is good at singing.",re:/good at \w+ing\b/},
+ {s:"Peter enjoys watching football a lot.",use:"be interested in",m:"Peter is interested in watching football.",re:/interested in \w+ing\b/}
+];
+var PARTS=[
+ {t:"Câu 1. Sở thích",cue:"Nói 2 câu về điều bạn say mê. Dùng be keen on, be fond of hoặc be into + V-ing.",
+  items:[["be keen on / fond of / into + V-ing",/(keen on|fond of|into|crazy about|interested in|big fan of) \w+ing/],["spend time + V-ing",/spen[dt] .{0,30}\w+ing/]],
+  sample:["I'm really keen on playing badminton.","I spend about an hour every evening practising with my friends."]},
+ {t:"Câu 2. Điều mong chờ",cue:"Nói 2 câu về điều bạn đang mong chờ. Dùng look forward to + V-ing, rồi nói bạn giữ liên lạc với ai.",
+  items:[["look forward to + V-ing",/look(ing)? forward to \w+ing/],["keep in touch",/keep(ing)? in touch/]],
+  sample:["I'm looking forward to visiting my grandparents at Tet.","We keep in touch by video calls."]},
+ {t:"Câu 3. Thói quen và sức khoẻ",cue:"Nói 2 đến 3 câu về cách bạn giữ sức khoẻ. Dùng in the habit of, stay in shape, take part in hoặc be good at.",
+  items:[["in the habit of + V-ing",/in the habit of \w+ing/],["stay in shape",/stay(ing)? in shape/],["take part in / be good at + V-ing",/(take part in|taking part in|good at) \w+ing/]],
+  sample:["I'm in the habit of running every morning to stay in shape.","I also take part in playing football with my classmates."]}
+];
+var STEPS=[["rule","Quy tắc"],["vocab","Từ vựng"],["form","Chia dạng"],["rewrite","Viết lại"],["rec","Nói"]];
+
+/* ---------- helpers ---------- */
+function el(tag,at){var e=document.createElement(tag);if(at)for(var k in at){var v=at[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k.indexOf('on')===0)e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}
+ for(var i=2;i<arguments.length;i++){var c=arguments[i];if(Array.isArray(c)){c.forEach(function(x){if(x!=null&&x!==false)e.append(x instanceof Node?x:String(x))})}else if(c!=null&&c!==false)e.append(c instanceof Node?c:String(c))}
+ return e}
+function btn(label,fn,cls){return el('button',{type:'button',class:'b '+(cls||''),onclick:fn},label)}
+function norm(s){return String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' \-]/g,' ').replace(/\s+/g,' ').trim()}
+function stripArt(s){return norm(s).replace(/\b(a|an|the|my|your)\b/g,'').replace(/\s+/g,' ').trim()}
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function join(a,b){return (a&&!/\s$/.test(a)?a+' ':a)+b}
+var $=function(s){return document.querySelector(s)};
+
+/* ---------- storage ---------- */
+var KEY='ving-or-to-v-v1',ST={name:'',voice:0,rate:1,step:0,done:{},rwi:0,rw:{}};
+try{var raw=localStorage.getItem(KEY);if(raw)ST=Object.assign(ST,JSON.parse(raw))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+function panel(title){var p=el('section',{class:'panel'});if(title)p.append(el('h2',null,title));return p}
+function stripBe(s){return s.replace(/^be /,'')}
+function matchPhrase(inp,v){var x=stripBe(stripArt(inp));return v.ans.some(function(a){return stripBe(stripArt(a))===x})}
+function tbl(head,rows){return el('div',{class:'tblw'},el('table',{class:'tbl'},el('thead',null,el('tr',null,head.map(function(h){return el('th',null,h)}))),el('tbody',null,rows.map(function(r){return el('tr',null,r.map(function(c){return el('td',null,c)}))}))))}
+
+/* ---------- voices ---------- */
+var VOPTS=[],TTS=null,DICT=null,MIC={on:false,ta:null,btn:null,base:''};
+var ACC={'en-US':'Mỹ','en-GB':'Anh','en-AU':'Úc','en-IN':'Ấn Độ','en-CA':'Canada','en-IE':'Ireland','en-ZA':'Nam Phi','en-NZ':'New Zealand'};
+function buildVoices(){
+ var vs=('speechSynthesis' in window)?speechSynthesis.getVoices().filter(function(v){return /^en[-_]/i.test(v.lang)}):[];
+ var picked=[];
+ ['en-US','en-GB','en-AU','en-IN','en-CA','en-IE','en-ZA','en-NZ'].forEach(function(l){var v=vs.filter(function(x){return x.lang.replace('_','-')===l&&picked.indexOf(x)<0})[0];if(v)picked.push(v)});
+ vs.forEach(function(v){if(picked.length<6&&picked.indexOf(v)<0)picked.push(v)});
+ VOPTS=picked.slice(0,6).map(function(v){var l=v.lang.replace('_','-');return{voice:v,pitch:1,label:(ACC[l]||l)+' · '+v.name.replace(/^(Microsoft|Google)\s+/,'').replace(/\s*\(.*$/,'').slice(0,16)}});
+ var pit=[[0.7,'trầm'],[1.3,'cao'],[0.85,'ấm'],[1.15,'sáng']],k=0;
+ while(VOPTS.length<4){var base=picked.length?picked[k%picked.length]:null,l=base?base.lang.replace('_','-'):'en-US';VOPTS.push({voice:base,pitch:pit[k%4][0],label:(ACC[l]||'Mỹ')+' · '+pit[k%4][1]});k++}
+ VOPTS.forEach(function(o,i){o.label='Giọng '+(i+1)+' · '+o.label});
+ if(ST.voice>=VOPTS.length)ST.voice=0}
+function cur(){return VOPTS[ST.voice]||VOPTS[0]||{voice:null,pitch:1}}
+function webTTS(){if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance)return null;
+ var tok=0,cbLine=function(){},cbState=function(){};
+ return{speak:function(x,rate){speechSynthesis.cancel();var my=++tok,lines=Array.isArray(x)?x:[{text:x}],i=0;
+   return new Promise(function(res){function next(){if(my!==tok){res();return}if(i>=lines.length){cbState({state:'idle'});res();return}
+    var l=lines[i++],u=new SpeechSynthesisUtterance(l.text),o=cur();u.lang=(o.voice&&o.voice.lang)||'en-US';if(o.voice)u.voice=o.voice;u.pitch=o.pitch||1;u.rate=rate||ST.rate||1;
+    u.onstart=function(){if(my===tok)cbLine({id:l.id})};u.onend=next;u.onerror=function(){if(my===tok)cbState({state:'idle'});res()};speechSynthesis.speak(u)}next()})},
+  stop:function(){tok++;speechSynthesis.cancel();cbState({state:'idle'})},onLine:function(f){cbLine=f},onState:function(f){cbState=f}}}
+function webDict(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+ var rec=null,cbP=function(){},cbF=function(){},cbS=function(){};
+ return{start:function(){rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=true;
+   rec.onstart=function(){cbS({state:'listening'})};rec.onend=function(){cbS({state:'idle'})};rec.onerror=function(){cbS({state:'idle'})};
+   rec.onresult=function(e){var interim='';for(var i=e.resultIndex;i<e.results.length;i++){var r=e.results[i];if(r.isFinal)cbF({text:r[0].transcript.trim()});else interim+=r[0].transcript}if(interim)cbP({text:interim.trim()})};
+   try{rec.start()}catch(x){}return Promise.resolve()},
+  stop:function(){try{rec&&rec.stop()}catch(x){}return Promise.resolve()},onPartial:function(f){cbP=f},onFinal:function(f){cbF=f},onState:function(f){cbS=f}}}
+function say(text,slow){if(TTS)TTS.speak(text,slow?0.7:ST.rate).catch(function(){})}
+function listen(text,label){return el('button',{type:'button',class:'b sm tts-only','aria-label':'Nghe: '+text,onclick:function(){say(text)}},label||'Nghe')}
+function mic(ta){return el('button',{type:'button',class:'b sm mic-only','aria-label':'Nói để nhập câu trả lời',onclick:function(ev){var b=ev.currentTarget;
+ if(!DICT)return;if(MIC.on&&MIC.btn===b){DICT.stop();return}MIC.ta=ta;MIC.btn=b;MIC.base=ta.value;DICT.start().catch(function(){})}},'Nói')}
+function fire(ta){ta.dispatchEvent(new Event('input',{bubbles:true}))}
+function renderVoice(){var box=$('#vbar');if(!box)return;box.replaceChildren();
+ if(!TTS||!ST.name)return;
+ var sel=el('select',{id:'voice','aria-label':'Chọn giọng đọc',onchange:function(e){ST.voice=+e.target.value;save()}},VOPTS.map(function(o,i){return el('option',{value:i,selected:i===ST.voice},o.label)}));
+ var rate=el('select',{id:'rate','aria-label':'Tốc độ đọc',onchange:function(e){ST.rate=+e.target.value;save()}},el('option',{value:'0.8',selected:ST.rate===0.8},'Chậm'),el('option',{value:'1',selected:ST.rate!==0.8},'Vừa'));
+ box.append(el('span',{class:'vl'},'Giọng'),sel,rate,btn('Nghe thử',function(){say('Hello! This is voice number '+(ST.voice+1)+'.')},'sm'))}
+(function(){var t=webTTS();if(t){TTS=t;document.body.classList.add('has-tts');buildVoices();
+  if(speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',function(){buildVoices();renderVoice()});
+  t.onLine(function(o){document.querySelectorAll('.sent.now').forEach(function(x){x.classList.remove('now')});var n=o&&o.id&&document.getElementById(o.id);if(n){n.classList.add('now');n.scrollIntoView({block:'nearest',behavior:'smooth'})}});
+  t.onState(function(s){if(s&&s.state==='idle')document.querySelectorAll('.sent.now').forEach(function(x){x.classList.remove('now')})})}
+ var d=webDict();if(d){DICT=d;document.body.classList.add('has-mic');
+  d.onPartial(function(o){if(MIC.ta&&MIC.on){MIC.ta.value=join(MIC.base,o.text);fire(MIC.ta)}});
+  d.onFinal(function(o){if(MIC.ta){MIC.base=join(MIC.base,o.text);MIC.ta.value=MIC.base;fire(MIC.ta)}});
+  d.onState(function(s){MIC.on=s.state==='listening';if(MIC.btn){MIC.btn.textContent=MIC.on?'Dừng':'Nói';MIC.btn.classList.toggle('rec',MIC.on)}})}})();
+
+/* ---------- step 1: rules ---------- */
+var RI0=0;
+var RULES=[
+ function(){return el('div',{class:'gcard'},el('h3',null,'Bẫy nặng nhất: to là giới từ'),
+  el('div',{class:'trap'},'look forward to + V-ing · be addicted to + V-ing'),
+  el('p',{style:'margin:0'},'Trong look forward to và be addicted to, chữ to là giới từ, không phải to của động từ nguyên mẫu. Sau nó phải là V-ing.'),
+  el('p',{style:'margin:0'},el('span',{class:'x'},'I am looking forward to see you.'),' → ',el('span',{class:'v'},'I am looking forward to seeing you.')),
+  el('p',{class:'note',style:'margin:0'},'Mẹo kiểm tra: thử thay bằng một danh từ. Nói được look forward to the trip nghĩa là to đang làm giới từ.'),
+  el('div',{class:'ex-row'},listen('I am looking forward to seeing you.','Nghe ví dụ')))},
+ function(){return el('div',{class:'gcard'},el('h3',null,'Chỉ đi với V-ing'),
+  el('div',{class:'trap'},'enjoy · fancy · detest · mind · avoid · practise'),
+  el('p',{style:'margin:0'},'Những động từ này chỉ đi với V-ing, không bao giờ to V.'),
+  el('ul',null,['I enjoy listening to music.','Would you mind opening the window?'].map(function(x){return el('li',null,el('div',{class:'ex-row'},el('span',null,x),listen(x)))})))},
+ function(){return el('div',{class:'gcard'},el('h3',null,'Đi được cả hai'),
+  el('div',{class:'trap'},'like · love · hate · prefer + V-ing hoặc to V'),
+  el('p',{style:'margin:0'},'Hai dạng đều đúng. Riêng would like và would love thì đi với to V.'),
+  el('ul',null,['I like swimming. = I like to swim.','I would like to swim today.'].map(function(x){return el('li',null,el('div',{class:'ex-row'},el('span',null,x),listen(x)))})))},
+ function(){return el('div',{class:'gcard'},el('h3',null,'Cụm giới từ về sở thích'),
+  tbl(['Cụm','Nghĩa','Sau nó là'],VOCAB.slice(0,8).map(function(v){return[v.en,v.vi,/danh từ/.test(v.pat)?'V-ing / danh từ':'V-ing']})),
+  el('h3',null,'Cụm khác hay ra'),
+  tbl(['Cụm','Nghĩa','Unit'],VOCAB.slice(8).map(function(v){return[v.en,v.vi,(v.unit||'').replace('Unit ','')]})))}
+];
+function ruleView(){var last=RI0===RULES.length-1,w=panel('Quy tắc');
+ w.append(el('div',{class:'chips'},RULES.map(function(_,i){return el('span',{class:'chip'+(i===RI0?' on':(i<RI0?' done':''))},String(i+1))})),RULES[RI0](),
+  el('div',{class:'bar'},btn('Trước',function(){if(RI0>0){RI0--;render()}},RI0?'':'dis'),
+   last?btn('Học từ vựng',function(){VS=newVS(0);speakItem(VS.seq[0]);complete('rule',1)},'prim big go'):btn('Tiếp',function(){RI0++;render()},'prim go')));
+ return w}
+
+/* ---------- step 2: vocab (learn and test interleaved) ---------- */
+var VS=null;
+function sp(v){return v.sp||v.en}
+function kindsFor(v){return v.grp==='hob'?['listen','mcq','form']:['listen','mcq','vi','form']}
+function buildSeq(idx){
+ var kinds={},pool=[],seq=[],last=-1;idx.forEach(function(w){kinds[w]=shuffle(kindsFor(VOCAB[w]))});
+ function pull(){var k=0,tries=0;do{k=Math.floor(Math.random()*pool.length);tries++}while(pool[k].w===last&&pool.length>1&&tries<8);
+  var p=pool.splice(k,1)[0];seq.push({t:'T',w:p.w,k:kinds[p.w][p.n-1]});last=p.w;if(p.n===1&&p.again)pool.push({w:p.w,n:2,again:false})}
+ idx.forEach(function(w){seq.push({t:'L',w:w});last=w;pool.push({w:w,n:1,again:Math.random()<0.5});
+  var c=1+Math.floor(Math.random()*2);for(var j=0;j<c&&pool.length;j++)pull()});
+ while(pool.length)pull();
+ return seq}
+function newVS(round,keep){return{round:round,seq:buildSeq(ROUNDS[round].idx),i:0,fb:null,score:keep?keep.score:0,tries:keep?keep.tries:0,miss:{}}}
+function speakItem(it){if(it&&(it.t==='L'||it.k==='listen'))say(sp(VOCAB[it.w]))}
+function vsNext(){VS.fb=null;VS.i++;speakItem(VS.seq[VS.i]);render()}
+function vsAnswer(it,ok){VS.tries++;if(ok)VS.score++;else{VS.miss[it.w]=(VS.miss[it.w]||0)+1;
+  if(!it.retry){var others=kindsFor(VOCAB[it.w]).filter(function(k){return k!==it.k}),at=Math.min(VS.seq.length,VS.i+3+Math.floor(Math.random()*2));
+   VS.seq.splice(at,0,{t:'T',w:it.w,k:others[Math.floor(Math.random()*others.length)],retry:true})}}}
+function vocabView(){
+ if(!VS)VS=newVS(0);
+ var w=panel('Từ vựng'),it=VS.seq[VS.i];
+ if(!it){var miss=Object.keys(VS.miss).map(function(k){return VOCAB[+k].en}),lastRound=VS.round>=ROUNDS.length-1;
+  w.append(el('h3',null,'Vòng '+(VS.round+1)+': đúng '+VS.score+'/'+VS.tries),
+   miss.length?el('div',{class:'fb bad'},el('p',null,'Cần ôn thêm:'),el('p',{class:'ink'},miss.join(' · '))):el('div',{class:'fb good'},el('p',null,'Không sai cụm nào.')),
+   el('div',{class:'bar'},btn('Làm lại vòng này',function(){VS=newVS(VS.round);speakItem(VS.seq[0]);render()}),
+    lastRound?btn('Sang Chia dạng',function(){complete('vocab',2)},'prim big go'):btn('Vòng '+(VS.round+2),function(){VS=newVS(VS.round+1,VS);speakItem(VS.seq[0]);render()},'prim big go')));return w}
+ var pct=Math.round(VS.i*100/VS.seq.length);
+ w.append(el('div',{class:'pbar','aria-label':'Tiến độ '+pct+'%'},el('i',{style:'width:'+pct+'%'})));
+ w.append(it.t==='L'?learnUI(it):testUI(it));return w}
+function learnUI(it){var v=VOCAB[it.w],n=VS.seq.slice(0,VS.i+1).filter(function(x){return x.t==='L'}).length;
+ return el('div',{class:'center',style:'align-items:stretch'},
+  el('div',{class:'chips'},el('span',{class:'chip on'},'Vòng '+(VS.round+1)+' · '+ROUNDS[VS.round].name+' · Mới '+n+'/'+ROUNDS[VS.round].idx.length)),
+  el('div',{class:'card'},el('span',{class:'en'},v.en),el('span',{class:'vi'},v.vi),el('span',{class:'trap sm'},v.pat),el('span',{class:'ex'},v.ex),v.unit?el('small',null,v.unit):null),
+  el('div',{class:'bar'},listen(sp(v),'Nghe cụm từ'),listen(v.ex,'Nghe câu ví dụ')),
+  el('div',{class:'bar'},btn('Tiếp',vsNext,'prim big go')))}
+function testUI(it){var v=VOCAB[it.w],box=el('div',{class:'center',style:'align-items:stretch'}),done=!!VS.fb;
+ box.append(el('div',{class:'chips'},el('span',{class:'chip'+(it.retry?'':' on')},it.retry?'Làm lại cụm vừa sai':'Nhắc lại')));
+ function foot(){return el('div',{class:'bar'},btn('Tiếp',vsNext,'prim big go'),listen(sp(v)))}
+ function fbBox(ok,extra){return el('div',{class:'fb '+(ok?'good':'bad')},el('p',null,ok?'Đúng.':'Chưa đúng.'),el('p',{class:'ink'},extra),el('p',{class:'ink'},v.pat))}
+ if(it.k==='mcq'){
+  if(!it.opts){var pool=VOCAB.filter(function(o,i){return i!==it.w&&(v.grp!=='hob'||o.grp!=='hob')&&o.vi!==v.vi});
+   it.opts=shuffle([v.vi].concat(shuffle(pool).slice(0,2).map(function(o){return o.vi})))}
+  box.append(el('p',{class:'qq',style:'margin:0'},v.en),el('div',{class:'bar'},listen(sp(v))));
+  it.opts.forEach(function(o){var cls='opt'+(done?(o===v.vi?' ok':(o===VS.fb.pick?' no':'')):'');
+   box.append(el('button',{type:'button',class:cls,disabled:done,onclick:function(){var ok=o===v.vi;vsAnswer(it,ok);VS.fb={ok:ok,pick:o};render()}},o))});
+  if(done)box.append(fbBox(VS.fb.ok,v.en+' = '+v.vi),foot());
+  return box}
+ var inp=el('input',{type:'text',id:'vt-in',autocomplete:'off',autocapitalize:'off',spellcheck:'false','aria-label':'Gõ câu trả lời',disabled:done});
+ function check(){if(VS.fb)return;var ok=it.k==='form'?v.cl.a.some(function(a){return norm(inp.value)===a}):matchPhrase(inp.value,v);vsAnswer(it,ok);VS.fb={ok:ok,mine:inp.value};render()}
+ inp.addEventListener('keydown',function(e){if(e.key==='Enter')check()});
+ if(done)inp.value=VS.fb.mine;
+ setTimeout(function(){var x=$('#vt-in');if(x&&!VS.fb)x.focus()},0);
+ if(it.k==='listen')box.append(el('div',{class:'bar'},TTS?[btn('Nghe lại',function(){say(sp(v))},'prim big'),btn('Nghe chậm',function(){say(sp(v),true)},'big')]:el('p',{class:'qq',style:'margin:0'},sp(v))),
+  el('p',{class:'note',style:'margin:0'},TTS?'Nghe và gõ lại cụm từ.':'Trình duyệt không có giọng đọc. Hãy chép lại cụm từ.'));
+ else if(it.k==='vi')box.append(el('p',{class:'qq',style:'margin:0'},v.vi),el('p',{class:'note',style:'margin:0'},'Gõ cụm tiếng Anh.'));
+ else box.append(el('p',{class:'qq',style:'margin:0'},v.cl.s),el('p',{class:'note',style:'margin:0'},'Điền dạng đúng vào chỗ trống.'));
+ box.append(inp);
+ if(done)box.append(fbBox(VS.fb.ok,it.k==='form'?v.cl.s.replace('___',v.cl.a[0]):v.ans[0]+' = '+v.vi),foot());
+ else box.append(el('div',{class:'bar'},btn('Kiểm tra',check,'prim big go')));
+ return box}
+
+/* ---------- step 3: V-ing or to V ---------- */
+var DS=null;
+function newDS(){var seq=shuffle(DECK).map(function(d){return Object.assign({},d)});return{seq:seq,i:0,fb:null,score:0,tries:0,miss:0}}
+function dsNext(){DS.fb=null;DS.i++;render()}
+function dsAnswer(it,ok){DS.tries++;if(ok)DS.score++;else{DS.miss++;if(!it.retry){DS.seq.splice(Math.min(DS.seq.length,DS.i+3+Math.floor(Math.random()*2)),0,Object.assign({},it,{retry:true,o:it.o?shuffle(it.o):it.o}))}}}
+function formView(){
+ if(!DS)DS=newDS();
+ var w=panel('Chia dạng V-ing hay to V'),it=DS.seq[DS.i];
+ if(!it){w.append(el('h3',null,'Đúng '+DS.score+'/'+DS.tries+' lần'),
+  el('div',{class:'bar'},btn('Làm lại',function(){DS=newDS();render()}),btn('Sang Viết lại câu',function(){complete('form',3)},'prim big go')));return w}
+ var pct=Math.round(DS.i*100/DS.seq.length),done=!!DS.fb,box=el('div',{class:'center',style:'align-items:stretch'});
+ w.append(el('div',{class:'pbar','aria-label':'Tiến độ '+pct+'%'},el('i',{style:'width:'+pct+'%'})));
+ box.append(el('div',{class:'chips'},el('span',{class:'chip'+(it.retry?'':' on')},it.retry?'Làm lại câu vừa sai':'Câu '+(DS.i+1))));
+ function foot(){return el('div',{class:'bar'},btn('Tiếp',dsNext,'prim big go'))}
+ if(it.k==='type'){
+  var inp=el('input',{type:'text',id:'vt-in',autocomplete:'off',autocapitalize:'off',spellcheck:'false','aria-label':'Gõ dạng đúng',disabled:done});
+  function check(){if(DS.fb)return;var ok=it.a.some(function(a){return norm(inp.value)===a});dsAnswer(it,ok);DS.fb={ok:ok,mine:inp.value};render()}
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')check()});
+  if(done)inp.value=DS.fb.mine;
+  setTimeout(function(){var x=$('#vt-in');if(x&&!DS.fb)x.focus()},0);
+  box.append(el('p',{class:'qq',style:'margin:0'},it.s),el('p',{class:'note',style:'margin:0'},'Điền dạng đúng của động từ.'),inp);
+  if(done)box.append(el('div',{class:'fb '+(DS.fb.ok?'good':'bad')},el('p',null,DS.fb.ok?'Đúng.':'Chưa đúng.'),el('p',{class:'ink'},it.s.replace('___',it.a[0])),el('p',{class:'ink'},it.why)),foot());
+  else box.append(el('div',{class:'bar'},btn('Kiểm tra',check,'prim big go')));
+ }else{
+  var opts=it.k==='tf'?['Giới từ','to + V']:it.o;
+  box.append(el('p',{class:'qq',style:'margin:0'},it.s),el('p',{class:'note',style:'margin:0'},it.k==='tf'?'Chữ to trong câu là giới từ hay to + V?':'Chọn đáp án đúng.'));
+  opts.forEach(function(o){var cls='opt'+(done?(o===it.a?' ok':(o===DS.fb.pick?' no':'')):'');
+   box.append(el('button',{type:'button',class:cls,disabled:done,onclick:function(){var ok=o===it.a;dsAnswer(it,ok);DS.fb={ok:ok,pick:o};render()}},o))});
+  if(done)box.append(el('div',{class:'fb '+(DS.fb.ok?'good':'bad')},el('p',null,DS.fb.ok?'Đúng.':'Chưa đúng. Đáp án: '+it.a),el('p',{class:'ink'},it.why)),foot());
+ }
+ w.append(box);return w}
+
+/* ---------- step 4: rewrite ---------- */
+function rewriteView(){
+ var i=ST.rwi,w=panel('Viết lại câu');
+ if(i>=RW.length){var first=Object.keys(ST.rw).filter(function(k){return ST.rw[k].ok&&ST.rw[k].tries===1}).length;
+  w.append(el('h3',null,'Đúng ngay lần đầu: '+first+'/'+RW.length),
+   el('div',{class:'bar'},btn('Làm lại',function(){ST.rwi=0;ST.rw={};save();render()}),btn('Sang phần Nói',function(){complete('rewrite',4)},'prim big go')));return w}
+ var it=RW[i],ta=el('textarea',{id:'ap-in','aria-label':'Câu viết lại',spellcheck:'false'}),out=el('div'),act=el('div',{class:'bar'});
+ ta.value=(ST.rw[i]&&ST.rw[i].t)||'';
+ function redraw(){var s=ST.rw[i];out.replaceChildren();act.replaceChildren();
+  var settled=s&&s.checked&&(s.ok||s.shown);ta.readOnly=!!settled;
+  if(!s||!s.checked){act.append(btn('Kiểm tra',check,'prim big go'),mic(ta));return}
+  out.append(el('div',{class:'res '+(s.ok?'good':'warn')},
+   el('p',null,s.ok?'Đúng mẫu: '+it.use+' + V-ing.':'Chưa thấy đúng mẫu: '+it.use+' + V-ing (động từ phải ở dạng V-ing).'),
+   (s.ok||s.shown)?el('p',null,'Câu mẫu: '+it.m):null));
+  if(s.ok||s.shown)act.append(btn(i+1>=RW.length?'Xem kết quả':'Câu tiếp',function(){ST.rwi++;save();render();window.scrollTo(0,0)},'prim big go'),listen(it.m,'Nghe câu mẫu'));
+  else act.append(btn('Sửa lại',function(){ST.rw[i].checked=false;save();redraw();ta.focus()},'prim big go'),btn('Xem câu mẫu',function(){ST.rw[i].shown=true;save();redraw()}))}
+ function check(){var t=norm(ta.value);if(!t){out.replaceChildren(el('p',{class:'note'},'Hãy viết câu trả lời trước.'));return}
+  var prev=ST.rw[i]||{};ST.rw[i]={t:ta.value,ok:it.re.test(t),tries:(prev.tries||0)+1,checked:true,shown:false};save();redraw()}
+ ta.addEventListener('input',function(){var s=ST.rw[i]||(ST.rw[i]={});s.t=ta.value;save()});
+ w.append(el('p',{class:'mute',style:'margin:0'},'Câu '+(i+1)+'/'+RW.length),
+  el('p',{class:'note',style:'margin:0'},'Viết lại câu sau, dùng cụm:'),el('div',{class:'trap sm'},it.use+' + V-ing'),
+  el('p',{class:'qq',style:'margin:0'},it.s),ta,act,out);
+ redraw();return w}
+
+/* ---------- step 5: record ---------- */
+var RB=[null,null,null],RC={k:-1},PHINT=[false,false,false],RMSG='';
+function startSR(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+ try{var r=new SR();r.lang='en-US';r.continuous=true;r.interimResults=false;
+  r.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)RC.text=join(RC.text||'',e.results[i][0].transcript.trim())};
+  r.onend=function(){if(RC.k>=0&&RC.sr===r){try{r.start()}catch(x){}}};r.onerror=function(){};RC.sr=r;r.start()}catch(x){}}
+function startRec(k){
+ if(RC.k>=0)return;RMSG='';
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){RMSG='Trình duyệt này không ghi âm được. Hãy dùng Chrome, Edge hoặc Safari mới.';render();return}
+ if(TTS)TTS.stop();
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+  var mt=['audio/webm;codecs=opus','audio/webm','audio/mp4'].filter(function(t){return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)})[0];
+  var mr=mt?new MediaRecorder(stream,{mimeType:mt}):new MediaRecorder(stream);
+  RC={k:k,mr:mr,stream:stream,chunks:[],sr:null,text:'',t0:Date.now()};
+  mr.ondataavailable=function(e){if(e.data&&e.data.size)RC.chunks.push(e.data)};
+  mr.onstop=function(){var c=RC;setTimeout(function(){
+   stream.getTracks().forEach(function(t){t.stop()});
+   var ms=Date.now()-c.t0;RC={k:-1};
+   if(ms<1500){RMSG='Bản ghi quá ngắn. Hãy ghi lại.';render();return}
+   var blob=new Blob(c.chunks,{type:mr.mimeType||'audio/webm'});
+   if(RB[k]&&RB[k].url)URL.revokeObjectURL(RB[k].url);
+   RB[k]={url:URL.createObjectURL(blob),ms:ms,text:c.text||'',man:(RB[k]&&RB[k].man)||{}};render()},500)};
+  mr.start();startSR();render()
+ }).catch(function(){RMSG='Không mở được micro. Hãy chọn Cho phép micro khi trình duyệt hỏi.';render()})}
+function stopRec(){if(RC.k<0)return;var sr=RC.sr;RC.sr=null;if(sr){try{sr.stop()}catch(x){}}try{RC.mr.stop()}catch(x){}}
+function partCard(p,k){
+ var open=k===0||!!RB[k-1]||ST.done.rec,r=RB[k],recording=RC.k===k,t=norm(r?r.text:'');
+ var c=el('div',{class:'part'+(open?'':' locked')},el('h3',null,p.t));
+ if(!open){c.append(el('p',{class:'note',style:'margin:0'},'Ghi xong câu trước để mở.'));return c}
+ c.append(el('p',{style:'margin:0'},p.cue),
+  el('ul',{class:'checks'},p.items.map(function(it,j){var auto=it[1].test(t),man=r&&r.man&&r.man[j],on=auto||man;
+   return el('li',{class:on?'on':''},el('label',{class:'chk'},el('input',{type:'checkbox',checked:!!on,disabled:!r,onchange:function(e){if(r){r.man[j]=e.target.checked;render()}}}),it[0]))})),
+  el('div',{class:'bar'},btn(PHINT[k]?'Ẩn câu mẫu':'Xem câu mẫu',function(){PHINT[k]=!PHINT[k];render()},'sm')),
+  PHINT[k]?el('div',{class:'sample'},p.sample.map(function(s){return el('p',null,s)}),el('div',{class:'bar'},listen(p.sample.join(' '),'Nghe cả đoạn'))):null,
+  el('div',{class:'bar'},recording?btn('Dừng',stopRec,'rec big'):btn(r?'Ghi lại':'Ghi âm',function(){startRec(k)},'prim big'),recording?el('span',{class:'note'},'Đang ghi…'):null));
+ if(r){c.append(el('audio',{controls:true,src:r.url,'aria-label':'Nghe lại bản ghi'}));
+  if(r.text)c.append(el('p',{class:'note',style:'margin:0'},'Máy nghe được: '+r.text))}
+ return c}
+function recView(){
+ var w=panel('Nói 3 câu hỏi'),all=RB.every(Boolean);
+ if(ST.done.rec)w.append(el('div',{class:'fb good'},el('p',null,'Hoàn thành bài học, '+ST.name+'!')));
+ else w.append(el('p',{class:'mute',style:'margin:0'},'Trả lời 3 câu hỏi bằng các cụm vừa học. Nghe lại bản ghi của mình rồi ghi lại nếu muốn.'));
+ if(RMSG)w.append(el('div',{class:'fb bad'},el('p',null,RMSG)));
+ PARTS.forEach(function(p,k){w.append(partCard(p,k))});
+ if(!ST.done.rec)w.append(el('div',{class:'bar'},btn('Hoàn thành',function(){ST.done.rec=1;save();render();window.scrollTo(0,0)},'prim big'+(all?'':' dis'))));
+ else w.append(el('div',{class:'bar'},btn('Học lại từ đầu',function(){ST.done={};ST.step=0;ST.rwi=0;ST.rw={};VS=null;DS=null;RI0=0;save();render();window.scrollTo(0,0)})));
+ if(!ST.done.rec&&!all)w.lastChild.append(el('span',{class:'note'},'Cần ghi đủ 3 câu.'));
+ return w}
+
+/* ---------- shell ---------- */
+var VIEWS=[ruleView,vocabView,formView,rewriteView,recView],NAV=$('#steps'),MAIN=$('#main');
+function unlocked(i){return i===0||!!ST.done[STEPS[i-1][0]]}
+function complete(key,next){ST.done[key]=1;ST.step=next;save();render();window.scrollTo(0,0)}
+function go(i){if(!unlocked(i))return;ST.step=i;save();render();window.scrollTo(0,0)}
+function renderSteps(){NAV.replaceChildren.apply(NAV,STEPS.map(function(s,i){var d=!!ST.done[s[0]],on=i===ST.step;
+ return el('button',{type:'button',class:(d?'done ':'')+(on?'on':''),disabled:!unlocked(i),'aria-current':on?'step':'false',onclick:function(){go(i)}},el('i',null,d?'✓':String(i+1)),el('span',null,s[1]))}))}
+function greet(){$('#hello').textContent=ST.name?'Chào, '+ST.name:''}
+function gateView(){var inp=el('input',{type:'text',id:'nm',placeholder:'Tên của bạn',autocomplete:'given-name','aria-label':'Tên của bạn',maxlength:'30'});
+ function ok(){var v=inp.value.trim();if(!v){inp.focus();return}ST.name=v;save();render()}
+ inp.addEventListener('keydown',function(e){if(e.key==='Enter')ok()});
+ setTimeout(function(){inp.focus()},0);
+ return el('section',{class:'gate-card'},el('p',{class:'gate-q'},'Tên của bạn?'),inp,btn('Bắt đầu',ok,'big'))}
+$('#rename').addEventListener('click',function(){ST.name='';save();render()});
+function render(){
+ if(!ST.name){document.body.classList.add('gate');MAIN.replaceChildren(gateView());renderVoice();return}
+ document.body.classList.remove('gate');greet();renderSteps();renderVoice();
+ if(ST.step>=VIEWS.length||!unlocked(ST.step))ST.step=0;
+ MAIN.replaceChildren(VIEWS[ST.step]())}
+document.addEventListener('keydown',function(e){
+ if(e.key!=='Enter'||e.repeat||e.isComposing||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;
+ var t=e.target,tag=t&&t.tagName;
+ if(tag==='BUTTON'||tag==='SELECT'||tag==='A'||tag==='AUDIO')return;
+ if(tag==='INPUT'&&(t.id==='vt-in'||t.id==='nm')&&!t.disabled)return;
+ var b=document.querySelector('#main button.go:not(.dis):not(:disabled)');
+ if(b){e.preventDefault();b.click()}});
+render();
+})();
+</script>
+</body>
+</html>
