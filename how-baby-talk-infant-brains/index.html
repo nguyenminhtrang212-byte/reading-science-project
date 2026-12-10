@@ -77,7 +77,7 @@ ul.tight{margin:6px 0 0;padding-left:22px}
 @media (prefers-reduced-motion:reduce){.bear,.hearts span{animation:none}.bar>i{transition:none}}
 .stat{display:inline-block;background:var(--soft2);border:2px solid var(--line);border-radius:18px;padding:8px 16px;margin:4px;font-weight:700}
 .ref{background:var(--soft2);border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin-top:12px}
-.sr{position:absolute;left:-9999px}
+.prow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;align-items:start}.prow.head{margin-bottom:6px;color:var(--accent)}@media(max-width:600px){.prow{grid-template-columns:1fr}.prow.head{display:none}}
 @media(max-width:520px){.big{font-size:34px}h1{font-size:23px}.card{padding:20px 16px}}
 </style>
 </head>
@@ -147,22 +147,22 @@ const STRUCT=[
 const TR=[
 {en:"Researchers have long been fascinated by baby talk, the high-pitched, exaggerated way in which adults speak to infants.",
  vi:"Từ lâu, các nhà nghiên cứu đã rất bị cuốn hút bởi baby talk, cách người lớn nói với trẻ sơ sinh bằng giọng cao và điệu bộ phóng đại.",
- k:["fascinated by = bị cuốn hút bởi","high-pitched = giọng cao","exaggerated = phóng đại"]},
+ hl:["fascinated by", "high-pitched", "exaggerated"],k:["fascinated by = bị cuốn hút bởi","high-pitched = giọng cao","exaggerated = phóng đại"]},
 {en:"A series of recent studies have been conducted to shed light on how this style of speech influences early language development.",
  vi:"Nhiều nghiên cứu gần đây đã được tiến hành nhằm làm sáng tỏ việc kiểu nói chuyện này ảnh hưởng thế nào đến sự phát triển ngôn ngữ ở giai đoạn đầu.",
- k:["have been conducted = đã được tiến hành (bị động)","shed light on = làm sáng tỏ","how + mệnh đề = việc... như thế nào"]},
+ hl:["have been conducted", "shed light on"],k:["have been conducted = đã được tiến hành (bị động)","shed light on = làm sáng tỏ","how + mệnh đề = việc... như thế nào"]},
 {en:"One team found that fathers, unlike mothers, tend not to raise their pitch, which may help children become familiar with the kind of speech they will hear in public.",
  vi:"Một nhóm nghiên cứu phát hiện rằng các ông bố, không giống các bà mẹ, thường không nâng cao giọng; điều này có thể giúp trẻ làm quen với kiểu lời nói mà các em sẽ nghe thấy ở nơi công cộng.",
- k:["unlike mothers = không giống các bà mẹ","tend not to = thường không","which may help = điều này có thể giúp (which chỉ cả ý trước)"]},
+ hl:["unlike mothers", "tend not to", "which may help"],k:["unlike mothers = không giống các bà mẹ","tend not to = thường không","which may help = điều này có thể giúp (which chỉ cả ý trước)"]},
 {en:"Another study revealed that infants exposed to more baby talk babbled more and, by the age of two, had a larger vocabulary, regardless of their family's socioeconomic status.",
  vi:"Một nghiên cứu khác cho thấy những trẻ được tiếp xúc với nhiều baby talk hơn thì bập bẹ nhiều hơn và đến hai tuổi có vốn từ lớn hơn, bất kể địa vị kinh tế – xã hội của gia đình.",
- k:["revealed that = cho thấy rằng","exposed to = được tiếp xúc với","regardless of = bất kể"]},
+ hl:["revealed", "exposed to", "regardless of", "socioeconomic status"],k:["revealed that = cho thấy rằng","exposed to = được tiếp xúc với","regardless of = bất kể"]},
 {en:"A third team used a synthetic device that mimicked either an adult woman's voice or a baby's, and found that infants seemed to prefer the baby sounds, listening to them nearly 40 percent longer.",
  vi:"Nhóm thứ ba dùng một thiết bị tổng hợp mô phỏng giọng của một phụ nữ trưởng thành hoặc của một em bé, và nhận thấy trẻ dường như thích âm thanh của em bé hơn, lắng nghe lâu hơn gần 40%.",
- k:["synthetic device = thiết bị tổng hợp","mimicked = mô phỏng","seemed to prefer = dường như thích hơn"]},
+ hl:["synthetic", "mimicked", "seemed to prefer"],k:["synthetic device = thiết bị tổng hợp","mimicked = mô phỏng","seemed to prefer = dường như thích hơn"]},
 {en:"Finally, a brain-scan study suggests that even seven-month-olds' brains are already trying to figure out how to produce speech, while they are merely listening.",
  vi:"Cuối cùng, một nghiên cứu quét não cho thấy ngay cả não của trẻ bảy tháng tuổi cũng đã cố tìm ra cách tạo ra lời nói, trong khi các em chỉ đang lắng nghe.",
- k:["suggests that = gợi ý, cho thấy rằng","figure out how to = tìm ra cách để","while = trong khi (đối lập: nghe mà não vẫn hoạt động)"]}
+ hl:["suggests", "figure out", "while"],k:["suggests that = gợi ý, cho thấy rằng","figure out how to = tìm ra cách để","while = trong khi (đối lập: nghe mà não vẫn hoạt động)"]}
 ];
 
 /* ---------- speech ---------- */
@@ -186,28 +186,30 @@ function say(texts,rate){ // đọc lần lượt; mỗi lần gọi hủy mọi
 }
 
 /* ---------- state ---------- */
-const KEY="babytalk-infant-brains-v1";
+const KEY="babytalk-infant-brains-v2";
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwnf8X3_Xfk9F_8HQtBwSFU_s28sRjxKb0aFaHCA4ybmMJvgaztBAbdvaFzITdbVXBt/exec";
+const LESSON="Reading - How baby talk gives infant brains a boost";
 const CAP=6,GAPS=[3,5,7];
 const STAGES=["teach","mean","listen","syn"];
 const MU=[{n:1,t:"Làm quen"},{n:2,t:"Từ vựng nghiên cứu"},{n:3,t:"Cấu trúc cần để ý"},{n:4,t:"Dịch tóm tắt"}];
 let S=fresh();
-function fresh(){return{page:0,name:"",clock:0,sinceNew:0,last:-1,firstOk:0,firstTot:0,tr:0,items:ITEMS.map(()=>({stage:0,nextAt:0,intro:false}))}}
+function fresh(){return{page:0,name:"",clock:0,sinceNew:0,last:-1,firstOk:0,firstTot:0,tv:TR.map(()=>""),sub:false,vres:{},items:ITEMS.map(()=>({stage:0,nextAt:0,intro:false}))}}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.items&&j.items.length===ITEMS.length){S=Object.assign(fresh(),j)}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let cur=null;        // thẻ từ vựng hiện tại
-let onEnter=null,onDigit=null;
+let onEnter=null,onDigit=null,onBack=null,snap=null;
 const norm=s=>String(s).toLowerCase().replace(/[^a-z]/g,"");
 
 /* ---------- frame ---------- */
 function steps(mu){
   $("#steps").innerHTML=MU.map(m=>`<span class="chip ${m.n===mu?"on":m.n<mu?"done":""}">Mục ${m.n}</span>`).join("")
 }
-function frame(mu,html){steps(mu);$("#app").innerHTML=html;window.scrollTo(0,0)}
+function frame(mu,html){steps(mu);$("#app").innerHTML=html;window.scrollTo(0,0);onBack=null;const b=$("#bk");if(b)onBack=()=>b.click()}
 function enterBtn(label,disabled){return `<button class="btn" id="go" ${disabled?"disabled":""}>${label} ⏎</button>`}
 function hintEnter(extra){return `<div class="hint">Nhấn <kbd>Enter</kbd> để tiếp tục${extra||""}</div>`}
 
 /* ---------- pages ---------- */
-const PAGES=[pIntro,pOverview,pVocab,pGate,()=>pStruct(0),()=>pStruct(1),()=>pStruct(2),pTrans,pEnd];
+const PAGES=[pIntro,pOverview,pVocab,pGate,()=>pStruct(0),()=>pStruct(1),()=>pStruct(2),pBridge,pRead,pPara,pSubmit,pEnd];
 function go(i){S.page=i;cur=null;render()}
 function render(){stop();onEnter=null;onDigit=null;save();PAGES[S.page]()}
 function next(){go(S.page+1)}
@@ -259,24 +261,49 @@ function pVocab(){
   const s=S.items[i],type=STAGES[s.stage];
   cur={i,type,done:false,first:true};
   save();
+  showCurrent();
+}
+function showCurrent(){
+  const{i,type}=cur;
   if(type==="teach")vTeach(i);else if(type==="mean")vMean(i);else if(type==="listen")vListen(i);else vSyn(i);
 }
+function goBackV(){ // quay lại thẻ trước (xem lại, không tính điểm)
+  if(!snap){go(1);return}
+  showSnap(()=>showCurrent());
+}
+function showSnap(ret){
+  stop();onEnter=ret;onDigit=null;onBack=null;
+  steps(2);
+  $("#app").innerHTML=`<div class="fb" style="margin:0 0 12px;background:#fff9db;border:2px solid #ffd43b">Đây là thẻ trước, chỉ để xem lại (không tính điểm).</div>`+snap.html;
+  window.scrollTo(0,0);
+  const bk=$("#bk");if(bk)bk.remove();
+  const f=$("#foot");
+  if(f){f.innerHTML=`${hintEnter()}<button class="btn" id="go2">Quay lại ⏎</button>`;$("#go2").onclick=ret}
+  const x=ITEMS[snap.i];
+  if($("#sw"))$("#sw").onclick=()=>say(x.w);
+  if($("#se"))$("#se").onclick=()=>say(x.ex);
+  if($("#ss"))$("#ss").onclick=()=>say(x.w,0.6);
+  document.querySelectorAll(".opt").forEach(b=>b.disabled=true);
+  const a=$("#ans");if(a)a.disabled=true;
+}
 function vFrame(inner,label){
-  frame(2,`<div class="barlbl"><span>${label}</span><span>${pct()}%</span></div><div class="bar" role="progressbar" aria-valuenow="${pct()}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct()}%"></i></div><div style="height:16px"></div>${inner}`);
+  frame(2,`<div style="margin-bottom:10px"><button class="btn ghost" id="bk" title="Phím ←">← Trang trước</button></div><div class="barlbl"><span>${label}</span><span>${pct()}%</span></div><div class="bar" role="progressbar" aria-valuenow="${pct()}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct()}%"></i></div><div style="height:16px"></div>${inner}`);
+  $("#bk").onclick=goBackV;
 }
 function advance(ok){ // sau khi trả lời / đọc xong thẻ
   const s=S.items[cur.i];
-  if(cur.type==="teach"){s.stage=1;s.nextAt=S.clock+3+rnd(2)}
+  if(cur.type==="teach"){snap={i:cur.i,html:$("#app").innerHTML};s.stage=1;s.nextAt=S.clock+3+rnd(2)}
   else if(ok){s.stage++;if(s.stage<4)s.nextAt=S.clock+GAPS[s.stage-1]+rnd(2)}
   else{s.nextAt=S.clock+3}
   pVocab();
 }
 function fbBox(ok,html){const b=$("#fb");b.className="fb "+(ok?"ok":"bad");b.innerHTML=html;b.hidden=false}
 function finish(ok){ // ghi nhận kết quả câu kiểm tra
-  if(cur.first){S.firstTot++;if(ok)S.firstOk++}
+  if(cur.first){S.firstTot++;if(ok)S.firstOk++;const w=ITEMS[cur.i].w;(S.vres[w]=S.vres[w]||{})[cur.type]=ok}
   cur.first=false;cur.done=true;cur.ok=ok;
+  const bk=$("#bk");if(bk)bk.remove();onBack=null;
   $("#foot").innerHTML=`${hintEnter()}${enterBtn("Tiếp tục")}`;
-  $("#go").onclick=()=>advance(ok);onEnter=()=>advance(ok);onDigit=null;save();
+  $("#go").onclick=()=>advance(ok);onEnter=()=>advance(ok);onDigit=null;snap={i:cur.i,html:$("#app").innerHTML};save();
 }
 
 function vTeach(i){
@@ -361,7 +388,8 @@ function pGate(){
   <p>Bạn đã gặp đủ ${ITEMS.length} từ và cụm. Trả lời đúng ngay lần đầu: <b>${S.firstOk}/${S.firstTot}</b> câu (${acc}%).</p>
   <div class="note" style="font-size:16px"><b>Dừng lại một chút.</b> Trước khi sang Mục 3 và Mục 4, hãy <b>đọc bài "How baby talk gives infant brains a boost"</b> (Cambridge IELTS 13, Test 3, Passage 2) và <b>làm bài Questions 14–26</b>. Các trang sau dùng đúng nội dung của bài này.</div>
   <label><input type="checkbox" id="ck"> Em đã đọc bài và làm bài xong</label>
-  <div class="foot"><div class="hint">Nhấn <kbd>Enter</kbd> để tick, nhấn <kbd>Enter</kbd> lần nữa để tiếp tục</div>${enterBtn("Sang Mục 3",true)}</div></div>`);
+  <div class="foot"><button class="btn ghost" id="bk" title="Phím ←">← Xem lại thẻ trước</button><div class="hint">Nhấn <kbd>Enter</kbd> để tick, nhấn <kbd>Enter</kbd> lần nữa để tiếp tục</div>${enterBtn("Sang Mục 3",true)}</div></div>`);
+  $("#bk").onclick=()=>{if(snap)showSnap(()=>render());else go(1)};
   const ck=$("#ck"),b=$("#go");
   const sync=()=>{b.disabled=!ck.checked};
   ck.onchange=sync;
@@ -388,28 +416,104 @@ function pStruct(k){
   $("#go").onclick=next;onEnter=next;$("#bk").onclick=()=>go(S.page-1);
 }
 
-/* ----- translation ----- */
-function pTrans(){
-  const i=Math.min(S.tr,TR.length-1),t=TR[i];
-  let shown=false,warned=false;
-  frame(4,`<div class="barlbl"><span>Câu ${i+1}/${TR.length}</span><span>Dịch Anh → Việt</span></div><div class="bar"><i style="width:${Math.round(i/TR.length*100)}%"></i></div><div style="height:14px"></div>
-  <h3>Dịch câu này sang tiếng Việt</h3>
-  <div class="ex"><div class="en">${esc(t.en)}</div><div style="margin-top:6px"><button class="spk" id="sp">🔊 Nghe câu</button></div></div>
-  <textarea id="vi" aria-label="Bản dịch tiếng Việt" placeholder="Gõ bản dịch của bạn, rồi nhấn Enter để xem bản tham khảo (Shift + Enter để xuống dòng)"></textarea>
-  <div id="ref"></div>
-  <div class="foot" id="foot"><div class="hint">Nhấn <kbd>Enter</kbd> để xem bản tham khảo</div><button class="btn" id="go">Xem bản tham khảo ⏎</button></div>`);
-  const ta=$("#vi");ta.focus();$("#sp").onclick=()=>say(t.en);
-  const show=()=>{
-    if(!shown){
-      if(ta.value.trim().split(/\s+/).filter(Boolean).length<3&&!warned){warned=true;$("#ref").innerHTML=`<div class="fb bad">Hãy thử dịch trước nhé, dịch sai cũng không sao. Nhấn Enter lần nữa nếu muốn xem luôn.</div>`;return}
-      shown=true;ta.readOnly=true;
-      $("#ref").innerHTML=`<div class="ref"><h3>Bản dịch tham khảo</h3><div>${esc(t.vi)}</div><h3 style="margin-top:10px">Đối chiếu các điểm chính</h3><ul class="tight">${t.k.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="mini" style="margin-top:8px">Hãy so sánh với bản của bạn: ý đã đủ chưa, các cấu trúc đã đúng chưa?</div></div>`;
-      $("#foot").innerHTML=`${hintEnter()}${enterBtn(i<TR.length-1?"Câu tiếp theo":"Hoàn thành")}`;
-      $("#go").onclick=fin;onEnter=fin;
-    }
+/* ----- chuyển trang + dịch tóm tắt ----- */
+const hlText=t=>{let s=esc(t.en);t.hl.forEach(x=>{s=s.replace(esc(x),'<span class="hl">$&</span>')});return s};
+function pBridge(){
+  frame(4,`<div class="center"><div class="bear" aria-hidden="true">🍼</div></div>
+  <h2 class="center">Mục 4: Vì sao chúng ta đi sâu vào bản tóm tắt?</h2>
+  <p>Bạn vừa học 21 từ và 3 cấu trúc. Bản tóm tắt của bài reading gom ý chính của cả bài thành vài câu, và <b>các từ, cấu trúc đó đều xuất hiện lại trong đó</b>.</p>
+  <p>Khi dịch từng câu, bạn buộc phải hiểu thật rõ từng ý. Gặp lại từ vựng và cấu trúc trong một ngữ cảnh mới giúp bạn <b>khắc ghi kiến thức</b> và <b>hiểu rõ nội dung bài</b> hơn, thay vì chỉ nhận ra từ rồi quên.</p>
+  <div class="ex"><b>Ba bước tiếp theo</b><ol class="tight"><li><b>Đọc</b> bản tóm tắt tiếng Anh một lượt, chưa cần dịch.</li><li><b>Dịch song song</b>: tiếng Anh bên trái, bản dịch của bạn bên phải.</li><li><b>Nộp bài</b> cho cô, rồi đối chiếu với bản dịch tham khảo.</li></ol></div>
+  <div class="foot"><button class="btn ghost" id="bk">← Quay lại</button>${hintEnter()}${enterBtn("Đọc bản tóm tắt")}</div>`);
+  $("#go").onclick=next;onEnter=next;$("#bk").onclick=()=>go(6);
+}
+function pRead(){
+  frame(4,`<span class="chip on">Bước 1/3 · Đọc một lượt</span>
+  <h2 style="margin-top:10px">Bản tóm tắt bài reading</h2>
+  <p class="mini">Đọc chậm một lần, chưa cần dịch. Những cụm tô vàng là từ và cấu trúc bạn vừa học.</p>
+  <div class="ex" style="font-size:19px;line-height:1.75">${TR.map(t=>hlText(t)).join(" ")}</div>
+  <button class="spk" id="sa">🔊 Nghe cả đoạn</button>
+  <div class="foot"><button class="btn ghost" id="bk">← Quay lại</button>${hintEnter()}${enterBtn("Đã đọc xong, sang dịch")}</div>`);
+  $("#sa").onclick=()=>say(TR.map(t=>t.en),0.85);
+  $("#go").onclick=next;onEnter=next;$("#bk").onclick=()=>go(7);
+}
+const filled=()=>S.tv.filter(v=>v.trim().split(/\s+/).filter(Boolean).length>=2).length;
+function pPara(){
+  let warned=false;
+  frame(4,`<span class="chip on">Bước 2/3 · Dịch song song</span>
+  <h2 style="margin-top:10px">Dịch từng câu sang tiếng Việt</h2>
+  <p class="mini">Cột trái là tiếng Anh, cột phải là bản dịch của bạn. Gõ xong một câu nhấn <kbd>Enter</kbd> để sang câu sau (<kbd>Shift</kbd> + <kbd>Enter</kbd> để xuống dòng). Dịch ý, không cần dịch từng chữ.</p>
+  <div class="prow head"><b>English</b><b>Tiếng Việt của bạn</b></div>
+  ${TR.map((t,i)=>`<div class="prow"><div class="ex" style="margin:0"><div class="mini">Câu ${i+1}</div><div class="en">${hlText(t)}</div><button class="spk" data-s="${i}" aria-label="Nghe câu ${i+1}">🔊</button></div><textarea data-i="${i}" aria-label="Bản dịch câu ${i+1}" placeholder="Gõ bản dịch câu ${i+1}">${esc(S.tv[i])}</textarea></div>`).join("")}
+  <div id="wm"></div>
+  <div class="foot"><button class="btn ghost" id="bk">← Quay lại</button><div class="hint" id="cnt"></div>${enterBtn("Sang trang nộp bài")}</div>`);
+  const tas=[...document.querySelectorAll("textarea")];
+  const upd=()=>{$("#cnt").textContent=`Đã dịch ${filled()}/${TR.length} câu`};upd();
+  tas.forEach(t=>t.addEventListener("input",()=>{S.tv[+t.dataset.i]=t.value;save();upd()}));
+  document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>say(TR[+b.dataset.s].en));
+  if(S.sub){tas.forEach(t=>t.readOnly=true)}else tas[0].focus();
+  const proceed=()=>{
+    if(filled()<3&&!warned){warned=true;$("#wm").innerHTML=`<div class="fb bad">Bạn mới dịch ${filled()} câu. Hãy thử dịch thêm nhé, dịch chưa hoàn hảo cũng không sao. Nhấn Enter lần nữa nếu muốn sang trang nộp bài.</div>`;return}
+    next()
   };
-  const fin=()=>{S.tr=i+1;if(S.tr>=TR.length){S.tr=TR.length;next()}else{render()}};
-  $("#go").onclick=show;onEnter=show;
+  onEnter=()=>{
+    const a=document.activeElement,k=tas.indexOf(a);
+    if(k>=0&&k<tas.length-1){tas[k+1].focus();return}
+    if(k<0){const e=tas.find(t=>!t.value.trim())||tas[0];e.focus();return}
+    proceed()
+  };
+  $("#go").onclick=proceed;$("#bk").onclick=()=>go(8);
+}
+async function post(obj){
+  const body=JSON.stringify(obj),headers={"Content-Type":"text/plain;charset=utf-8"};
+  try{const r=await fetch(SCRIPT_URL,{method:"POST",headers,body,redirect:"follow"});const j=await r.json();return !!(j&&j.ok===true)}
+  catch(e){try{await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers,body});return true}catch(e2){return false}}
+}
+const mark=v=>v===true?"✅":v===false?"❌":"–";
+function buildDetails(){
+  const d=[];
+  ITEMS.forEach(x=>{const r=S.vres[x.w]||{};d.push({part:"Từ vựng",question:x.w+" ("+x.vi+")",answer:"chọn nghĩa "+mark(r.mean)+" · nghe chép "+mark(r.listen)+" · đồng nghĩa "+mark(r.syn),correct:"",result:(r.mean!==false&&r.listen!==false&&r.syn!==false)?"✅ Đúng cả lần đầu":"❌ Có câu sai lần đầu"})});
+  TR.forEach((t,i)=>d.push({part:"Dịch tóm tắt",question:"Câu "+(i+1)+": "+t.en,answer:S.tv[i]||"",correct:t.vi,result:S.tv[i].trim()?"Đã dịch":"Bỏ trống"}));
+  return d;
+}
+function refPanel(){
+  return `<div class="ref"><h3>Đối chiếu với bản dịch tham khảo</h3>${TR.map((t,i)=>`<div class="prow" style="margin:10px 0"><div><div class="mini">Câu ${i+1} · bản của bạn</div><div>${S.tv[i].trim()?esc(S.tv[i]):"<i>(bỏ trống)</i>"}</div></div><div><div class="mini">Bản tham khảo</div><div>${esc(t.vi)}</div><ul class="tight mini">${t.k.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`).join("")}<div class="mini">Gạch chân chỗ khác nhau và tự hỏi: mình đã hiểu sai ý nào, cấu trúc nào?</div></div>`;
+}
+function pSubmit(){
+  const acc=S.firstTot?Math.round(S.firstOk/S.firstTot*100):0;
+  let busy=false;
+  const shell=()=>{
+    frame(4,`<span class="chip on">Bước 3/3 · Nộp bài</span>
+    <h2 style="margin-top:10px">Nộp bài cho cô</h2>
+    <p>Bài nộp gồm ${filled()}/${TR.length} câu dịch và kết quả từ vựng của bạn (đúng ngay lần đầu ${S.firstOk}/${S.firstTot}, ${acc}%).</p>
+    ${S.sub?"":`<label class="mini" for="nm2">Tên của bạn (cô cần tên để biết bài của ai)</label><input type="text" id="nm2" maxlength="30" autocomplete="off" value="${esc(S.name)}" placeholder="Gõ tên của bạn">`}
+    <div id="sm"></div>
+    <div id="after"></div>
+    <div class="foot" id="foot">${S.sub?"":`<button class="btn ghost" id="bk">← Quay lại</button>`}<div class="hint">${S.sub?"Nhấn <kbd>Enter</kbd> để sang trang cuối":"Nhấn <kbd>Enter</kbd> để nộp bài"}</div><button class="btn" id="go">${S.sub?"Trang cuối":"Nộp bài cho cô"} ⏎</button></div>`);
+  };
+  shell();
+  const done=()=>{
+    $("#sm").innerHTML=`<div class="fb ok">Đã nộp bài cho cô. Bạn làm rất tốt! 🎉</div>`;
+    $("#after").innerHTML=refPanel();
+    $("#foot").innerHTML=`<button class="btn ghost" id="bk" title="Phím ←">← Quay lại</button><div class="hint">Nhấn <kbd>Enter</kbd> để sang trang cuối</div><button class="btn" id="go">Trang cuối ⏎</button>`;
+    $("#go").onclick=next;onEnter=next;$("#bk").onclick=()=>go(9);onBack=()=>go(9);
+  };
+  if(S.sub){done();return}
+  const nm=$("#nm2");nm.focus();$("#bk").onclick=()=>go(9);
+  const submit=async()=>{
+    if(busy)return;
+    const n=nm.value.trim();
+    if(!n){$("#sm").innerHTML=`<div class="fb bad">Bạn hãy gõ tên trước khi nộp nhé.</div>`;nm.focus();return}
+    S.name=n;save();busy=true;$("#go").disabled=true;
+    $("#sm").innerHTML=`<div class="fb ok">Đang gửi bài... bạn đừng đóng trang nhé.</div>`;
+    const ok=await post({type:"submit",name:n,lesson:LESSON,summary:{recordings:null,avg:null,full:null,writes:filled()+"/"+TR.length+" câu dịch",quiz:S.firstOk+"/"+S.firstTot},details:buildDetails()});
+    busy=false;
+    if(ok){S.sub=true;save();done()}
+    else{$("#go").disabled=false;$("#sm").innerHTML=`<div class="fb bad">Chưa gửi được (mạng yếu hoặc cô chưa mở cổng nhận bài). Bạn kiểm tra mạng rồi nhấn Enter để nộp lại. Bài làm của bạn vẫn còn đó.</div>
+      <button class="btn ghost" id="skip" style="margin-top:8px">Xem bản dịch tham khảo trước</button>`;
+      $("#skip").onclick=()=>{$("#after").innerHTML=refPanel()}}
+  };
+  $("#go").onclick=submit;onEnter=submit;
 }
 
 /* ----- end ----- */
@@ -420,9 +524,10 @@ function pEnd(){
   <h1>Chúc mừng bạn${nm}!</h1>
   <p style="font-size:19px">Bạn đã hoàn thành rất tốt bài này. Cứ thế tiếp tục trong các bài reading sau nhé!</p>
   <div class="hearts" aria-hidden="true"><span>💗</span><span>🍼</span><span>🎀</span><span>🍼</span><span>💗</span></div>
-  <div style="margin:14px 0"><span class="stat">${ITEMS.length} từ và cụm đã học</span><span class="stat">Đúng ngay lần đầu: ${S.firstOk}/${S.firstTot} (${acc}%)</span><span class="stat">3 cấu trúc, ${TR.length} câu dịch</span></div>
-  <button class="btn ghost" id="again">Học lại từ đầu</button></div>`);
-  $("#again").onclick=()=>{S=fresh();go(0)};
+  <div style="margin:14px 0"><span class="stat">${ITEMS.length} từ và cụm đã học</span><span class="stat">Đúng ngay lần đầu: ${S.firstOk}/${S.firstTot} (${acc}%)</span><span class="stat">3 cấu trúc, ${filled()}/${TR.length} câu dịch</span></div>
+  <button class="btn ghost" id="bk" title="Phím ←">← Xem lại bài nộp</button> <button class="btn ghost" id="again">Học lại từ đầu</button></div>`);
+  $("#bk").onclick=()=>go(10);
+  $("#again").onclick=()=>{S=fresh();snap=null;go(0)};
 }
 
 /* ---------- keys ---------- */
@@ -431,6 +536,8 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Enter"){
     if(e.target&&e.target.tagName==="TEXTAREA"&&e.shiftKey)return;
     if(onEnter){e.preventDefault();onEnter()}
+  }else if(e.key==="ArrowLeft"&&onBack&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=="checkbox")){
+    e.preventDefault();onBack()
   }else if(/^[1-9]$/.test(e.key)&&onDigit&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=="checkbox")){
     e.preventDefault();onDigit(+e.key)
   }
