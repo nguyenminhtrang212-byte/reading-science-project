@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How baby talk gives infant brains a boost</title>
+<style>
+:root{--accent:#c2255c;--accent2:#e64980;--soft:#ffe3ee;--soft2:#fff0f6;--line:#ffc2d9;--ink:#4a1d33;--mute:#8a5a70;--ok:#2b8a3e;--okbg:#ebfbee;--bad:#c92a2a;--badbg:#fff0f0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:#fff5f8;min-height:100vh;line-height:1.55;
+background-image:radial-gradient(circle at 8% 12%,#ffdce9 0 70px,transparent 71px),radial-gradient(circle at 94% 20%,#ffe9f1 0 90px,transparent 91px),radial-gradient(circle at 12% 88%,#ffe9f1 0 110px,transparent 111px),radial-gradient(circle at 90% 92%,#ffdce9 0 60px,transparent 61px);background-attachment:fixed}
+#wrap{max-width:760px;margin:0 auto;padding:18px 14px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.brand{font-weight:800;font-size:15px;color:var(--accent)}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;padding:3px 10px;border-radius:999px;background:#fff;border:2px solid var(--line);color:var(--mute);font-weight:700}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.done{background:var(--soft);border-color:var(--line);color:var(--accent)}
+.card{background:#fff;border:3px solid var(--line);border-radius:28px;padding:26px 24px;box-shadow:0 8px 0 var(--soft),0 14px 30px rgba(194,37,92,.08)}
+h1,h2,h3{margin:0 0 10px;line-height:1.25}
+h1{font-size:28px;color:var(--accent)}
+h2{font-size:22px;color:var(--accent)}
+h3{font-size:16px;color:var(--accent)}
+p{margin:0 0 12px}
+.big{font-size:44px;font-weight:800;color:var(--accent);line-height:1.15;margin:4px 0 6px;word-break:break-word}
+.ipa{color:var(--mute);font-size:18px;margin-right:8px}
+.pos{display:inline-block;font-size:13px;font-weight:700;background:var(--soft);color:var(--accent);border-radius:999px;padding:2px 10px}
+.vi{font-size:22px;font-weight:700;margin:10px 0}
+.ex{background:var(--soft2);border-left:6px solid var(--accent2);border-radius:14px;padding:10px 14px;margin:12px 0}
+.ex .en{font-size:18px}
+.ex .v{color:var(--mute);font-size:15px}
+.note{background:#fff9db;border:2px dashed #ffd43b;border-radius:14px;padding:8px 12px;font-size:14px;margin-top:10px}
+.mini{font-size:13px;color:var(--mute)}
+button{font-family:inherit;cursor:pointer}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:11px 26px;font-size:17px;font-weight:800;box-shadow:0 4px 0 #8f1a43}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8f1a43}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--accent);border:2px solid var(--line);box-shadow:none;padding:8px 18px;font-size:15px}
+.spk{background:var(--soft);border:2px solid var(--line);color:var(--accent);border-radius:999px;padding:5px 14px;font-size:15px;font-weight:700}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.hint{font-size:13px;color:var(--mute)}
+kbd{background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:8px;padding:0 7px;font-size:12px;font-family:inherit;font-weight:800;color:var(--accent)}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:3px solid var(--line);border-radius:18px;padding:12px 16px;font-size:18px;color:var(--ink)}
+.opt:hover:not([disabled]){border-color:var(--accent2);background:var(--soft2)}
+.opt .n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:800;font-size:14px;display:grid;place-items:center}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt[disabled]{cursor:default}
+input[type=text],textarea{width:100%;font-family:inherit;font-size:22px;padding:12px 16px;border:3px solid var(--line);border-radius:18px;color:var(--ink);background:#fff}
+textarea{font-size:17px;min-height:96px;resize:vertical}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 4px var(--soft)}
+.fb{margin-top:14px;border-radius:16px;padding:10px 14px;font-size:16px}
+.fb.ok{background:var(--okbg);border:2px solid var(--ok)}
+.fb.bad{background:var(--badbg);border:2px solid var(--bad)}
+.bar{height:16px;background:var(--soft);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),#ff8fb8);border-radius:999px;transition:width .4s}
+.barlbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:0 4px 4px;font-weight:700}
+.grp{margin:14px 0}
+.grp .tags{display:flex;gap:8px;flex-wrap:wrap}
+.tag{background:var(--soft2);border:2px solid var(--line);border-radius:14px;padding:5px 12px;font-size:15px}
+.tag b{color:var(--accent)}
+.tag span{color:var(--mute);font-size:13px}
+.topic{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:1px 10px;margin-right:6px}
+.hl{background:#ffe066;border-radius:5px;padding:0 3px}
+.pat{background:var(--soft);border-radius:14px;padding:10px 14px;font-weight:700;color:var(--accent);font-size:17px;margin:8px 0}
+ul.tight{margin:6px 0 0;padding-left:22px}
+.gate label{display:flex;gap:12px;align-items:center;font-size:18px;font-weight:700;margin:16px 0;padding:12px 16px;border:3px solid var(--line);border-radius:18px;cursor:pointer}
+.gate input{width:24px;height:24px;accent-color:var(--accent)}
+.center{text-align:center}
+.bear{font-size:80px;display:inline-block;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg)}}
+.hearts span{display:inline-block;font-size:26px;animation:bob 2.6s ease-in-out infinite}
+.hearts span:nth-child(2){animation-delay:.3s}.hearts span:nth-child(3){animation-delay:.6s}.hearts span:nth-child(4){animation-delay:.9s}.hearts span:nth-child(5){animation-delay:1.2s}
+@media (prefers-reduced-motion:reduce){.bear,.hearts span{animation:none}.bar>i{transition:none}}
+.stat{display:inline-block;background:var(--soft2);border:2px solid var(--line);border-radius:18px;padding:8px 16px;margin:4px;font-weight:700}
+.ref{background:var(--soft2);border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin-top:12px}
+.sr{position:absolute;left:-9999px}
+@media(max-width:520px){.big{font-size:34px}h1{font-size:23px}.card{padding:20px 16px}}
+</style>
+</head>
+<body>
+<div id="wrap">
+<header><div class="brand">🍼 How baby talk gives infant brains a boost</div><div class="steps" id="steps"></div></header>
+<main id="app" class="card" aria-live="polite"></main>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- data ---------- */
+// g = nhóm nghĩa: các từ cùng nhóm không làm đáp án nhiễu cho nhau
+const ITEMS=[
+{w:"do research",ipa:"/duː rɪˈsɜːtʃ/",pos:"cụm động từ",vi:"tiến hành nghiên cứu",g:1,acc:["do research","do the research","doing research"],ex:"Scientists do research on how babies learn their first words.",exvi:"Các nhà khoa học nghiên cứu cách em bé học những từ đầu tiên.",note:"Research không đếm được: nói do research, không nói researches.",syn:{ok:"carry out research",bad:["avoid a topic","write a story"]}},
+{w:"conduct",ipa:"/kənˈdʌkt/",pos:"động từ",vi:"tiến hành (một nghiên cứu, khảo sát)",g:1,acc:["conduct","conducted","conducts"],ex:"The university conducted a study on how babies learn to speak.",exvi:"Trường đại học đã tiến hành một nghiên cứu về cách trẻ học nói.",note:"Hay đi với: conduct a study / a survey / an experiment.",syn:{ok:"carry out",bad:["turn off","copy"]}},
+{w:"exposure",ipa:"/ɪkˈspəʊʒə/",pos:"danh từ",vi:"sự tiếp xúc (với)",g:3,acc:["exposure"],ex:"Early exposure to music may help children develop language skills.",exvi:"Việc tiếp xúc với âm nhạc sớm có thể giúp trẻ phát triển kỹ năng ngôn ngữ.",note:"Mẫu câu: exposure to + danh từ.",syn:{ok:"contact",bad:["protection","secret"]}},
+{w:"seem to",ipa:"/siːm tuː/",pos:"động từ",vi:"dường như, có vẻ",g:4,acc:["seem to","seems to","seemed to"],ex:"Babies seem to prefer the sounds of other babies.",exvi:"Trẻ sơ sinh dường như thích âm thanh của những em bé khác hơn.",note:"Dùng khi kết luận chưa chắc chắn: seem to + động từ nguyên mẫu.",syn:{ok:"appear to",bad:["refuse to","hope to"]}},
+{w:"unlikely",ipa:"/ʌnˈlaɪkli/",pos:"tính từ",vi:"khó xảy ra, không chắc",g:4,acc:["unlikely"],ex:"It is unlikely that a baby understands every word it hears.",exvi:"Khó có chuyện em bé hiểu mọi từ mà mình nghe được.",note:"Mẫu câu: be unlikely to + V, hoặc It is unlikely that + mệnh đề.",syn:{ok:"improbable",bad:["certain","common"]}},
+{w:"hypothesis",ipa:"/haɪˈpɒθəsɪs/",pos:"danh từ",vi:"giả thuyết",g:1,acc:["hypothesis","hypotheses","hypothesize","hypothesise"],ex:"The researchers tested a hypothesis about how fathers talk to children.",exvi:"Các nhà nghiên cứu kiểm tra một giả thuyết về cách các ông bố nói chuyện với con.",note:"Họ từ: hypothesize (động từ), số nhiều hypotheses.",syn:{ok:"theory",bad:["proof","conclusion"]}},
+{w:"impact on",ipa:"/ˈɪmpækt ɒn/",pos:"danh từ / động từ",vi:"tác động đến",g:3,acc:["impact on","impacts on","impact"],ex:"Baby talk has a strong impact on early vocabulary.",exvi:"Baby talk có tác động mạnh đến vốn từ ở giai đoạn đầu.",note:"have an impact on + danh từ.",syn:{ok:"influence",bad:["protect","ignore"]}},
+{w:"regardless of",ipa:"/rɪˈɡɑːdləs əv/",pos:"giới từ",vi:"bất kể",g:3,acc:["regardless of"],ex:"Baby talk helped vocabulary regardless of family income.",exvi:"Baby talk giúp tăng vốn từ bất kể thu nhập của gia đình.",note:"Đừng nhầm với regarding (liên quan đến).",syn:{ok:"no matter",bad:["because of","instead of"]}},
+{w:"they found that",ipa:"",pos:"cụm báo kết quả",vi:"họ phát hiện ra rằng",g:2,acc:["they found that","we found that"],ex:"They found that babies listened longer to baby sounds.",exvi:"Họ phát hiện trẻ nghe lâu hơn những âm thanh của trẻ nhỏ.",note:"Sau that là một mệnh đề đầy đủ (chủ ngữ + động từ).",syn:{ok:"they discovered that",bad:["they hoped that","they forgot that"]}},
+{w:"figure out",ipa:"/ˌfɪɡər ˈaʊt/",pos:"cụm động từ",vi:"tìm ra, hiểu ra",g:2,acc:["figure out","figured out","figures out"],ex:"Scientists want to figure out how babies learn speech.",exvi:"Các nhà khoa học muốn tìm hiểu cách trẻ học nói.",note:"Mẫu câu: figure out how / why / what + mệnh đề.",syn:{ok:"work out",bad:["give up","put off"]}},
+{w:"reveal",ipa:"/rɪˈviːl/",pos:"động từ",vi:"cho thấy, tiết lộ",g:2,acc:["reveal","revealed","reveals"],ex:"The scan revealed activity in the part of the brain linked to speech.",exvi:"Ảnh quét cho thấy hoạt động ở vùng não liên quan đến lời nói.",note:"The study revealed that + mệnh đề.",syn:{ok:"show",bad:["hide","repeat"]}},
+{w:"detect",ipa:"/dɪˈtekt/",pos:"động từ",vi:"phát hiện (thay đổi nhỏ, tín hiệu)",g:2,acc:["detect","detected","detects"],ex:"The device can detect tiny changes in a baby's brain activity.",exvi:"Thiết bị này phát hiện được những thay đổi rất nhỏ trong hoạt động não của bé.",note:"Hay đi với: detect a change / a difference / a signal.",syn:{ok:"notice",bad:["create","delay"]}},
+{w:"derive",ipa:"/dɪˈraɪv/",pos:"động từ",vi:"rút ra, bắt nguồn từ",g:2,acc:["derive","derived","derives"],ex:"Babies derive meaning from the tone of a voice.",exvi:"Trẻ nhỏ rút ra ý nghĩa từ giọng điệu của người nói.",note:"derive A from B, hoặc be derived from B.",syn:{ok:"obtain",bad:["lose","avoid"]}},
+{w:"unravel",ipa:"/ʌnˈrævl/",pos:"động từ",vi:"gỡ rối, làm sáng tỏ",g:2,acc:["unravel","unraveled","unravelled","unravels"],ex:"Researchers are trying to unravel how the infant brain learns language.",exvi:"Các nhà nghiên cứu đang cố làm sáng tỏ cách não trẻ sơ sinh học ngôn ngữ.",note:"Hay đi với: unravel a mystery / a puzzle.",syn:{ok:"solve",bad:["make more confusing","cover up"]}},
+{w:"shed light on",ipa:"",pos:"cụm cố định",vi:"làm sáng tỏ",g:2,acc:["shed light on","sheds light on","shedding light on"],ex:"The new study sheds light on why parents use baby talk.",exvi:"Nghiên cứu mới làm sáng tỏ lý do cha mẹ dùng baby talk.",note:"shed light on + danh từ / how / why.",syn:{ok:"make clearer",bad:["make worse","turn off"]}},
+{w:"disentangle",ipa:"/ˌdɪsɪnˈtæŋɡl/",pos:"động từ",vi:"tách bạch (các yếu tố lẫn vào nhau)",g:2,acc:["disentangle","disentangled","disentangles"],ex:"It is hard to disentangle the effect of baby talk from the effect of family income.",exvi:"Rất khó tách riêng tác động của baby talk khỏi tác động của thu nhập gia đình.",note:"disentangle A from B.",syn:{ok:"separate",bad:["join together","mix up"]}},
+{w:"uncover",ipa:"/ʌnˈkʌvə/",pos:"động từ",vi:"khám phá, đưa ra ánh sáng",g:2,acc:["uncover","uncovered","uncovers"],ex:"The team uncovered a link between baby talk and later vocabulary.",exvi:"Nhóm nghiên cứu khám phá ra mối liên hệ giữa baby talk và vốn từ về sau.",note:"Hay đi với: uncover evidence / a link / a process.",syn:{ok:"discover",bad:["hide","lose"]}},
+{w:"socioeconomic status",ipa:"/ˌsəʊsiəʊˌiːkəˈnɒmɪk ˈsteɪtəs/",pos:"danh từ",vi:"địa vị kinh tế – xã hội",g:3,acc:["socioeconomic status","socio-economic status","socio economic status"],ex:"The study included families of different socioeconomic status.",exvi:"Nghiên cứu gồm các gia đình có địa vị kinh tế – xã hội khác nhau.",note:"Gặp nhiều trong nghiên cứu xã hội: low / high socioeconomic status.",syn:{ok:"social and financial position",bad:["age and gender","health condition"]}},
+{w:"it really matters whether",ipa:"",pos:"cụm",vi:"việc... hay không thật sự quan trọng",g:3,acc:["it really matters whether","it really matters if"],ex:"It really matters whether parents talk to their baby one-on-one.",exvi:"Việc cha mẹ có nói chuyện riêng với con hay không thật sự quan trọng.",note:"whether = liệu (có hay không), không phải \"khi nào\".",syn:{ok:"it is truly important whether",bad:["it makes no difference whether","it is certain that"]}},
+{w:"synthetic",ipa:"/sɪnˈθetɪk/",pos:"tính từ",vi:"nhân tạo, tổng hợp",g:5,acc:["synthetic","synthesize","synthesise","synthesized","synthesizing"],ex:"The scientists played synthetic sounds that copied a baby's voice.",exvi:"Các nhà khoa học phát những âm thanh nhân tạo bắt chước giọng của em bé.",note:"Họ từ: synthesize (động từ: tổng hợp, tạo ra), synthesizer (thiết bị tổng hợp).",syn:{ok:"artificial",bad:["natural","ancient"]}},
+{w:"mimic",ipa:"/ˈmɪmɪk/",pos:"động từ",vi:"bắt chước, mô phỏng",g:5,acc:["mimic","mimicked","mimics","mimicking"],ex:"The device mimicked the sounds that babies make.",exvi:"Thiết bị này mô phỏng những âm thanh mà trẻ nhỏ tạo ra.",note:"Quá khứ viết mimicked (thêm k).",syn:{ok:"copy",bad:["measure","ignore"]}}
+];
+const GROUPS=[
+ ["Nói về việc nghiên cứu",["do research","conduct","hypothesis","they found that","figure out"]],
+ ["Cho thấy, làm sáng tỏ kết quả",["reveal","detect","uncover","unravel","shed light on","disentangle","derive"]],
+ ["Tác động và điều kiện",["exposure","impact on","regardless of","socioeconomic status","it really matters whether"]],
+ ["Mức độ chắc chắn",["seem to","unlikely"]],
+ ["Âm thanh mô phỏng",["synthetic","mimic"]]
+];
+const STRUCT=[
+{n:"1",title:"The more A, the more B",sub:"So sánh kép: càng... càng...",para:"D",quote:"the more baby talk parents used, the more their youngsters began to babble",
+ use:["Nêu mối quan hệ tỉ lệ giữa hai điều: điều này tăng thì điều kia cũng tăng (hoặc giảm).","Dùng ở câu giải thích hoặc câu chủ đề để chỉ ra hậu quả của một xu hướng, rồi nối với quan điểm của mình."],
+ pat:"The + more / adj-er + S + V, the + more / adj-er + S + V",
+ ex:[{t:"Environment",en:"The more plastic we throw away, the more damage we cause to marine life, so governments should ban single-use bags.",vi:"Chúng ta vứt đi càng nhiều nhựa thì càng gây nhiều thiệt hại cho sinh vật biển, vì vậy chính phủ nên cấm túi dùng một lần."},
+     {t:"Education",en:"The more time students spend on social media, the less they concentrate in class, so schools should limit phone use.",vi:"Học sinh dành càng nhiều thời gian cho mạng xã hội thì càng ít tập trung trong lớp, vì vậy trường học nên hạn chế dùng điện thoại."}],
+ warn:["Cả hai vế đều phải có the. Sai: The more plastic we use, more damage we cause.","Muốn nói càng ít, dùng the less ở một hoặc cả hai vế."]},
+{n:"2",title:"While A, B",sub:"Thừa nhận ý đối lập rồi nêu quan điểm",para:"F",quote:"while the seven-month-olds responded to all speech sounds regardless of language",
+ use:["Mở đầu bằng ý ngược lại với quan điểm của mình (thừa nhận mặt tốt của phía bên kia), rồi nêu quan điểm chính ở vế sau.","Giúp bài Opinion hoặc Discuss both views cân bằng và dùng được câu phức, thay vì chỉ dùng but."],
+ pat:"While + ý đối lập / nhượng bộ, + quan điểm chính của em",
+ ex:[{t:"Politics",en:"While compulsory voting may increase turnout, it limits citizens' freedom, so I believe voting should remain voluntary.",vi:"Mặc dù bắt buộc đi bầu có thể làm tăng tỉ lệ cử tri, nó hạn chế tự do của công dân, nên tôi cho rằng việc đi bầu nên mang tính tự nguyện."},
+     {t:"Crime",en:"While harsh punishments may discourage some people from committing crimes, I believe education does more to stop people from offending again.",vi:"Mặc dù hình phạt nặng có thể ngăn một số người phạm tội, tôi cho rằng giáo dục có tác dụng lớn hơn trong việc giúp họ không tái phạm."}],
+ warn:["Đặt dấu phẩy sau mệnh đề while. Không thêm but ở vế sau.","Ở đây while nghĩa là mặc dù / trong khi (ngược lại), không phải làm hai việc cùng lúc."]},
+{n:"3",title:"..., which may be why ...",sub:"Thêm lời giải thích thận trọng",para:"E",quote:"which may be why baby talk is such a universal tool among parents",
+ use:["Sau một nhận định hoặc sự thật, thêm lời giải thích cho nó mà không khẳng định tuyệt đối nhờ may / might.","Thể hiện khả năng lập luận và dùng ngôn ngữ thận trọng (hedging), rất hợp ở phần giải thích nguyên nhân trong Task 2."],
+ pat:"Mệnh đề A, which may be why + mệnh đề B",
+ ex:[{t:"Relationship",en:"Many teenagers now talk mostly through messages, which may be why face-to-face conversations feel uncomfortable for them.",vi:"Nhiều thiếu niên ngày nay chủ yếu trò chuyện qua tin nhắn, đó có thể là lý do nói chuyện trực tiếp khiến các em thấy không thoải mái."},
+     {t:"Health",en:"Fast food is cheap and available everywhere, which may be why obesity rates keep rising in many countries.",vi:"Đồ ăn nhanh rẻ và có ở khắp nơi, đó có thể là lý do tỉ lệ béo phì tiếp tục tăng ở nhiều quốc gia."}],
+ warn:["Luôn có dấu phẩy trước which. Which thay cho cả ý ở trước, không chỉ một danh từ.","Sau dấu phẩy không dùng that. Sau why là một mệnh đề đầy đủ (chủ ngữ + động từ)."]}
+];
+const TR=[
+{en:"Researchers have long been fascinated by baby talk, the high-pitched, exaggerated way in which adults speak to infants.",
+ vi:"Từ lâu, các nhà nghiên cứu đã rất bị cuốn hút bởi baby talk, cách người lớn nói với trẻ sơ sinh bằng giọng cao và điệu bộ phóng đại.",
+ k:["fascinated by = bị cuốn hút bởi","high-pitched = giọng cao","exaggerated = phóng đại"]},
+{en:"A series of recent studies have been conducted to shed light on how this style of speech influences early language development.",
+ vi:"Nhiều nghiên cứu gần đây đã được tiến hành nhằm làm sáng tỏ việc kiểu nói chuyện này ảnh hưởng thế nào đến sự phát triển ngôn ngữ ở giai đoạn đầu.",
+ k:["have been conducted = đã được tiến hành (bị động)","shed light on = làm sáng tỏ","how + mệnh đề = việc... như thế nào"]},
+{en:"One team found that fathers, unlike mothers, tend not to raise their pitch, which may help children become familiar with the kind of speech they will hear in public.",
+ vi:"Một nhóm nghiên cứu phát hiện rằng các ông bố, không giống các bà mẹ, thường không nâng cao giọng; điều này có thể giúp trẻ làm quen với kiểu lời nói mà các em sẽ nghe thấy ở nơi công cộng.",
+ k:["unlike mothers = không giống các bà mẹ","tend not to = thường không","which may help = điều này có thể giúp (which chỉ cả ý trước)"]},
+{en:"Another study revealed that infants exposed to more baby talk babbled more and, by the age of two, had a larger vocabulary, regardless of their family's socioeconomic status.",
+ vi:"Một nghiên cứu khác cho thấy những trẻ được tiếp xúc với nhiều baby talk hơn thì bập bẹ nhiều hơn và đến hai tuổi có vốn từ lớn hơn, bất kể địa vị kinh tế – xã hội của gia đình.",
+ k:["revealed that = cho thấy rằng","exposed to = được tiếp xúc với","regardless of = bất kể"]},
+{en:"A third team used a synthetic device that mimicked either an adult woman's voice or a baby's, and found that infants seemed to prefer the baby sounds, listening to them nearly 40 percent longer.",
+ vi:"Nhóm thứ ba dùng một thiết bị tổng hợp mô phỏng giọng của một phụ nữ trưởng thành hoặc của một em bé, và nhận thấy trẻ dường như thích âm thanh của em bé hơn, lắng nghe lâu hơn gần 40%.",
+ k:["synthetic device = thiết bị tổng hợp","mimicked = mô phỏng","seemed to prefer = dường như thích hơn"]},
+{en:"Finally, a brain-scan study suggests that even seven-month-olds' brains are already trying to figure out how to produce speech, while they are merely listening.",
+ vi:"Cuối cùng, một nghiên cứu quét não cho thấy ngay cả não của trẻ bảy tháng tuổi cũng đã cố tìm ra cách tạo ra lời nói, trong khi các em chỉ đang lắng nghe.",
+ k:["suggests that = gợi ý, cho thấy rằng","figure out how to = tìm ra cách để","while = trong khi (đối lập: nghe mà não vẫn hoạt động)"]}
+];
+
+/* ---------- speech ---------- */
+let tok=0,voice=null;
+const hasTTS=()=>"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
+function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/en[-_]GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+if(hasTTS()){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function stop(){tok++;if(hasTTS()){try{speechSynthesis.cancel()}catch(e){}}}
+function say(texts,rate){ // đọc lần lượt; mỗi lần gọi hủy mọi thứ đang đọc
+  if(!hasTTS())return;
+  if(!Array.isArray(texts))texts=[texts];
+  const my=++tok;try{speechSynthesis.cancel()}catch(e){}
+  let i=0;
+  const next=()=>{
+    if(my!==tok||i>=texts.length)return;
+    const u=new SpeechSynthesisUtterance(texts[i++]);u.lang="en-GB";if(voice)u.voice=voice;u.rate=rate||0.9;
+    u.onend=()=>{setTimeout(next,250)};u.onerror=()=>{};
+    try{speechSynthesis.speak(u)}catch(e){}
+  };
+  setTimeout(()=>{if(my===tok)next()},180);
+}
+
+/* ---------- state ---------- */
+const KEY="babytalk-infant-brains-v1";
+const CAP=6,GAPS=[3,5,7];
+const STAGES=["teach","mean","listen","syn"];
+const MU=[{n:1,t:"Làm quen"},{n:2,t:"Từ vựng nghiên cứu"},{n:3,t:"Cấu trúc cần để ý"},{n:4,t:"Dịch tóm tắt"}];
+let S=fresh();
+function fresh(){return{page:0,name:"",clock:0,sinceNew:0,last:-1,firstOk:0,firstTot:0,tr:0,items:ITEMS.map(()=>({stage:0,nextAt:0,intro:false}))}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.items&&j.items.length===ITEMS.length){S=Object.assign(fresh(),j)}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let cur=null;        // thẻ từ vựng hiện tại
+let onEnter=null,onDigit=null;
+const norm=s=>String(s).toLowerCase().replace(/[^a-z]/g,"");
+
+/* ---------- frame ---------- */
+function steps(mu){
+  $("#steps").innerHTML=MU.map(m=>`<span class="chip ${m.n===mu?"on":m.n<mu?"done":""}">Mục ${m.n}</span>`).join("")
+}
+function frame(mu,html){steps(mu);$("#app").innerHTML=html;window.scrollTo(0,0)}
+function enterBtn(label,disabled){return `<button class="btn" id="go" ${disabled?"disabled":""}>${label} ⏎</button>`}
+function hintEnter(extra){return `<div class="hint">Nhấn <kbd>Enter</kbd> để tiếp tục${extra||""}</div>`}
+
+/* ---------- pages ---------- */
+const PAGES=[pIntro,pOverview,pVocab,pGate,()=>pStruct(0),()=>pStruct(1),()=>pStruct(2),pTrans,pEnd];
+function go(i){S.page=i;cur=null;render()}
+function render(){stop();onEnter=null;onDigit=null;save();PAGES[S.page]()}
+function next(){go(S.page+1)}
+
+function pIntro(){
+  frame(1,`<div class="center"><div class="bear" aria-hidden="true">🧸</div></div>
+  <h1 class="center">Em bé nghe gì, và bộ não bé làm gì?</h1>
+  <p>Bạn đã bao giờ nghe người lớn nói chuyện với em bé bằng giọng cao, kéo dài, lặp đi lặp lại chưa? Kiểu nói đó có tên là <b>baby talk</b>.</p>
+  <p>Hôm nay bạn sẽ được đọc qua một bài tổng hợp các nghiên cứu về sự phát triển của em bé: bố mẹ nói chuyện với bé như thế nào, bé thích nghe những âm thanh nào, và bộ não của bé làm gì khi bé chỉ đang lắng nghe.</p>
+  <p>Trên đường đi, bạn sẽ gặp những từ vựng và cấu trúc rất hay gặp trong các bài nghiên cứu. Chúng ta bắt đầu nhé 🍼</p>
+  <label class="mini" for="nm">Tên của bạn (không bắt buộc)</label>
+  <input type="text" id="nm" maxlength="30" placeholder="Gõ tên rồi nhấn Enter" autocomplete="off" value="${esc(S.name)}">
+  <div class="foot">${hintEnter()}${enterBtn("Bắt đầu")}</div>`);
+  const nm=$("#nm");nm.focus();
+  const go1=()=>{S.name=nm.value.trim();next()};
+  $("#go").onclick=go1;onEnter=go1;
+}
+
+function pOverview(){
+  const byW=Object.fromEntries(ITEMS.map(x=>[x.w,x]));
+  frame(1,`<h2>Hãy chú ý các từ vựng này nhé</h2>
+  <p>Đây là ${ITEMS.length} từ và cụm rất hợp với các bài nghiên cứu. Bạn chưa cần nhớ ngay, vì bước sau sẽ cho bạn gặp lại từng từ nhiều lần.</p>
+  ${GROUPS.map(([t,ws])=>`<div class="grp"><h3>${esc(t)}</h3><div class="tags">${ws.map(w=>`<span class="tag"><b>${esc(w)}</b> <span>${esc(byW[w].vi)}</span></span>`).join("")}</div></div>`).join("")}
+  <div class="foot"><button class="btn ghost" id="bk">← Quay lại</button>${hintEnter()}${enterBtn("Học từ vựng")}</div>`);
+  $("#go").onclick=next;onEnter=next;$("#bk").onclick=()=>go(0);
+}
+
+/* ----- vocab engine ----- */
+const pct=()=>Math.round(S.items.reduce((a,s)=>a+Math.min(s.stage,4),0)/(ITEMS.length*4)*100);
+function pick(){
+  const it=S.items,act=[],un=[];
+  it.forEach((s,i)=>{if(!s.intro)un.push(i);else if(s.stage<4)act.push(i)});
+  const due=act.filter(i=>it[i].nextAt<=S.clock&&i!==S.last);
+  const intro=()=>{const i=un[0];it[i].intro=true;S.sinceNew=0;return i};
+  if(un.length&&act.length<CAP&&(S.sinceNew>=3||due.length===0))return intro();
+  if(due.length)return due[rnd(due.length)];
+  if(act.length){
+    const pool=act.filter(i=>i!==S.last);const p=pool.length?pool:act;
+    return p.reduce((a,b)=>it[b].nextAt<it[a].nextAt?b:a)
+  }
+  if(un.length)return intro();
+  return -1;
+}
+function pVocab(){
+  const i=pick();
+  if(i<0){go(3);return}
+  S.clock++;if(S.items[i].stage>0)S.sinceNew++;
+  S.last=i;
+  const s=S.items[i],type=STAGES[s.stage];
+  cur={i,type,done:false,first:true};
+  save();
+  if(type==="teach")vTeach(i);else if(type==="mean")vMean(i);else if(type==="listen")vListen(i);else vSyn(i);
+}
+function vFrame(inner,label){
+  frame(2,`<div class="barlbl"><span>${label}</span><span>${pct()}%</span></div><div class="bar" role="progressbar" aria-valuenow="${pct()}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct()}%"></i></div><div style="height:16px"></div>${inner}`);
+}
+function advance(ok){ // sau khi trả lời / đọc xong thẻ
+  const s=S.items[cur.i];
+  if(cur.type==="teach"){s.stage=1;s.nextAt=S.clock+3+rnd(2)}
+  else if(ok){s.stage++;if(s.stage<4)s.nextAt=S.clock+GAPS[s.stage-1]+rnd(2)}
+  else{s.nextAt=S.clock+3}
+  pVocab();
+}
+function fbBox(ok,html){const b=$("#fb");b.className="fb "+(ok?"ok":"bad");b.innerHTML=html;b.hidden=false}
+function finish(ok){ // ghi nhận kết quả câu kiểm tra
+  if(cur.first){S.firstTot++;if(ok)S.firstOk++}
+  cur.first=false;cur.done=true;cur.ok=ok;
+  $("#foot").innerHTML=`${hintEnter()}${enterBtn("Tiếp tục")}`;
+  $("#go").onclick=()=>advance(ok);onEnter=()=>advance(ok);onDigit=null;save();
+}
+
+function vTeach(i){
+  const x=ITEMS[i];
+  vFrame(`<span class="pos">${esc(x.pos)}</span>
+  <div class="big">${esc(x.w)}</div>
+  <div>${x.ipa?`<span class="ipa">${esc(x.ipa)}</span>`:""}<button class="spk" id="sw" aria-label="Nghe từ">🔊 Nghe từ</button></div>
+  <div class="vi">${esc(x.vi)}</div>
+  <div class="ex"><div class="en">${esc(x.ex)}</div><div class="v">${esc(x.exvi)}</div><div style="margin-top:6px"><button class="spk" id="se" aria-label="Nghe câu ví dụ">🔊 Nghe câu</button></div></div>
+  <div class="note">💡 ${esc(x.note)}</div>
+  <div class="foot" id="foot">${hintEnter()}${enterBtn("Đã hiểu")}</div>`,"Từ mới");
+  $("#sw").onclick=()=>say(x.w);$("#se").onclick=()=>say(x.ex);
+  $("#go").onclick=()=>advance(true);onEnter=()=>advance(true);
+  say([x.w,x.ex]);
+}
+function vMean(i){
+  const x=ITEMS[i];
+  const bad=shuffle(ITEMS.filter((y,j)=>j!==i&&y.g!==x.g)).slice(0,2).map(y=>({t:y.vi,ok:false}));
+  const opts=shuffle([{t:x.vi,ok:true},...bad]);
+  vFrame(`<h3>Chọn nghĩa đúng</h3><div class="big">${esc(x.w)}</div><span class="pos">${esc(x.pos)}</span> <button class="spk" id="sw">🔊 Nghe lại</button>
+  <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}"><span class="n">${k+1}</span>${esc(o.t)}</button>`).join("")}</div>
+  <div class="fb" id="fb" hidden></div>
+  <div class="foot" id="foot"><div class="hint">Bấm vào đáp án hoặc nhấn phím <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></div></div>`,"Chọn nghĩa");
+  $("#sw").onclick=()=>say(x.w);
+  const choose=k=>{
+    if(cur.done)return;
+    const o=opts[k];
+    document.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(opts[j].ok)b.classList.add("ok");else if(j===k)b.classList.add("bad")});
+    fbBox(o.ok,o.ok?"Đúng rồi! 🎉":`Chưa đúng. Nghĩa của <b>${esc(x.w)}</b> là: <b>${esc(x.vi)}</b>`);
+    finish(o.ok);say(x.w);
+  };
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>choose(+b.dataset.k));
+  onDigit=n=>{if(n>=1&&n<=opts.length)choose(n-1)};
+  say(x.w);
+}
+function vListen(i){
+  const x=ITEMS[i],nw=x.w.split(" ").length;
+  vFrame(`<h3>Nghe và gõ lại</h3>
+  <p>Bấm 🔊 nghe, rồi gõ từ hoặc cụm bạn nghe được (${nw>1?nw+" từ":"1 từ"}).</p>
+  <div class="row" style="margin-bottom:12px"><button class="spk" id="sw">🔊 Nghe</button><button class="spk" id="ss">🐢 Nghe chậm</button></div>
+  <input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gõ từ bạn nghe được" placeholder="Gõ ở đây rồi nhấn Enter">
+  <div class="fb" id="fb" hidden></div>
+  <div class="foot" id="foot"><div class="hint">Nhấn <kbd>Enter</kbd> để kiểm tra</div><button class="btn" id="go">Kiểm tra ⏎</button></div>`,"Nghe chép");
+  $("#sw").onclick=()=>{say(x.w);$("#ans").focus()};$("#ss").onclick=()=>{say(x.w,0.6);$("#ans").focus()};
+  const inp=$("#ans");inp.focus();
+  const check=()=>{
+    if(cur.done)return;
+    const v=norm(inp.value);
+    if(!v){inp.focus();return}
+    const ok=x.acc.some(a=>norm(a)===v);
+    inp.disabled=true;
+    fbBox(ok,ok?`Đúng rồi! <b>${esc(x.w)}</b> = ${esc(x.vi)} 🎉`:`Chưa đúng. Đáp án là: <b>${esc(x.w)}</b> (${esc(x.vi)})`);
+    finish(ok);say(x.w);
+  };
+  $("#go").onclick=check;onEnter=check;
+  say(x.w);
+}
+function vSyn(i){
+  const x=ITEMS[i];
+  const opts=shuffle([{t:x.syn.ok,ok:true},...x.syn.bad.map(t=>({t,ok:false}))]);
+  vFrame(`<h3>Chọn từ / cụm có nghĩa gần nhất</h3><div class="big">${esc(x.w)}</div><button class="spk" id="sw">🔊 Nghe lại</button>
+  <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}"><span class="n">${k+1}</span>${esc(o.t)}</button>`).join("")}</div>
+  <div class="fb" id="fb" hidden></div>
+  <div class="foot" id="foot"><div class="hint">Bấm vào đáp án hoặc nhấn phím <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></div></div>`,"Từ đồng nghĩa");
+  $("#sw").onclick=()=>say(x.w);
+  const choose=k=>{
+    if(cur.done)return;
+    const o=opts[k];
+    document.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(opts[j].ok)b.classList.add("ok");else if(j===k)b.classList.add("bad")});
+    fbBox(o.ok,o.ok?`Đúng rồi! <b>${esc(x.w)}</b> ≈ <b>${esc(x.syn.ok)}</b> 🎉`:`Chưa đúng. <b>${esc(x.w)}</b> gần nghĩa với <b>${esc(x.syn.ok)}</b>.`);
+    finish(o.ok);say(x.w);
+  };
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>choose(+b.dataset.k));
+  onDigit=n=>{if(n>=1&&n<=opts.length)choose(n-1)};
+  say(x.w);
+}
+
+/* ----- gate ----- */
+function pGate(){
+  const acc=S.firstTot?Math.round(S.firstOk/S.firstTot*100):0;
+  frame(3,`<div class="gate"><h2>Xong Mục 2, giỏi lắm! 🌟</h2>
+  <p>Bạn đã gặp đủ ${ITEMS.length} từ và cụm. Trả lời đúng ngay lần đầu: <b>${S.firstOk}/${S.firstTot}</b> câu (${acc}%).</p>
+  <div class="note" style="font-size:16px"><b>Dừng lại một chút.</b> Trước khi sang Mục 3 và Mục 4, hãy <b>đọc bài "How baby talk gives infant brains a boost"</b> (Cambridge IELTS 13, Test 3, Passage 2) và <b>làm bài Questions 14–26</b>. Các trang sau dùng đúng nội dung của bài này.</div>
+  <label><input type="checkbox" id="ck"> Em đã đọc bài và làm bài xong</label>
+  <div class="foot"><div class="hint">Nhấn <kbd>Enter</kbd> để tick, nhấn <kbd>Enter</kbd> lần nữa để tiếp tục</div>${enterBtn("Sang Mục 3",true)}</div></div>`);
+  const ck=$("#ck"),b=$("#go");
+  const sync=()=>{b.disabled=!ck.checked};
+  ck.onchange=sync;
+  b.onclick=()=>{if(ck.checked)next()};
+  onEnter=()=>{if(!ck.checked){ck.checked=true;sync()}else next()};
+}
+
+/* ----- structures ----- */
+function pStruct(k){
+  const s=STRUCT[k];
+  const hl=s.quote;
+  frame(3,`<span class="chip on">Cấu trúc ${s.n}/3</span>
+  <h2 style="margin-top:10px">${esc(s.title)}</h2><div class="vi" style="margin-top:0;font-size:18px">${esc(s.sub)}</div>
+  <h3>Trong bài (đoạn ${s.para})</h3>
+  <div class="ex"><div class="en"><span class="hl">${esc(hl)}</span></div></div>
+  <h3>Dùng khi đưa ra quan điểm trong Writing Task 2</h3>
+  <ul class="tight">${s.use.map(u=>`<li>${esc(u)}</li>`).join("")}</ul>
+  <div class="pat">${esc(s.pat)}</div>
+  <h3>Hai ví dụ</h3>
+  ${s.ex.map((e,j)=>`<div class="ex"><div><span class="topic">${esc(e.t)}</span></div><div class="en" style="margin-top:4px">${esc(e.en)}</div><div class="v">${esc(e.vi)}</div><div style="margin-top:6px"><button class="spk" data-s="${j}">🔊 Nghe câu</button></div></div>`).join("")}
+  <div class="note"><b>Lưu ý:</b><ul class="tight">${s.warn.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>
+  <div class="foot"><button class="btn ghost" id="bk">← Quay lại</button>${hintEnter()}${enterBtn(k<2?"Cấu trúc tiếp theo":"Sang Mục 4")}</div>`);
+  document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>say(s.ex[+b.dataset.s].en));
+  $("#go").onclick=next;onEnter=next;$("#bk").onclick=()=>go(S.page-1);
+}
+
+/* ----- translation ----- */
+function pTrans(){
+  const i=Math.min(S.tr,TR.length-1),t=TR[i];
+  let shown=false,warned=false;
+  frame(4,`<div class="barlbl"><span>Câu ${i+1}/${TR.length}</span><span>Dịch Anh → Việt</span></div><div class="bar"><i style="width:${Math.round(i/TR.length*100)}%"></i></div><div style="height:14px"></div>
+  <h3>Dịch câu này sang tiếng Việt</h3>
+  <div class="ex"><div class="en">${esc(t.en)}</div><div style="margin-top:6px"><button class="spk" id="sp">🔊 Nghe câu</button></div></div>
+  <textarea id="vi" aria-label="Bản dịch tiếng Việt" placeholder="Gõ bản dịch của bạn, rồi nhấn Enter để xem bản tham khảo (Shift + Enter để xuống dòng)"></textarea>
+  <div id="ref"></div>
+  <div class="foot" id="foot"><div class="hint">Nhấn <kbd>Enter</kbd> để xem bản tham khảo</div><button class="btn" id="go">Xem bản tham khảo ⏎</button></div>`);
+  const ta=$("#vi");ta.focus();$("#sp").onclick=()=>say(t.en);
+  const show=()=>{
+    if(!shown){
+      if(ta.value.trim().split(/\s+/).filter(Boolean).length<3&&!warned){warned=true;$("#ref").innerHTML=`<div class="fb bad">Hãy thử dịch trước nhé, dịch sai cũng không sao. Nhấn Enter lần nữa nếu muốn xem luôn.</div>`;return}
+      shown=true;ta.readOnly=true;
+      $("#ref").innerHTML=`<div class="ref"><h3>Bản dịch tham khảo</h3><div>${esc(t.vi)}</div><h3 style="margin-top:10px">Đối chiếu các điểm chính</h3><ul class="tight">${t.k.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="mini" style="margin-top:8px">Hãy so sánh với bản của bạn: ý đã đủ chưa, các cấu trúc đã đúng chưa?</div></div>`;
+      $("#foot").innerHTML=`${hintEnter()}${enterBtn(i<TR.length-1?"Câu tiếp theo":"Hoàn thành")}`;
+      $("#go").onclick=fin;onEnter=fin;
+    }
+  };
+  const fin=()=>{S.tr=i+1;if(S.tr>=TR.length){S.tr=TR.length;next()}else{render()}};
+  $("#go").onclick=show;onEnter=show;
+}
+
+/* ----- end ----- */
+function pEnd(){
+  const nm=S.name?`, ${esc(S.name)}`:"";
+  const acc=S.firstTot?Math.round(S.firstOk/S.firstTot*100):0;
+  frame(4,`<div class="center"><div class="bear" aria-hidden="true">🧸</div>
+  <h1>Chúc mừng bạn${nm}!</h1>
+  <p style="font-size:19px">Bạn đã hoàn thành rất tốt bài này. Cứ thế tiếp tục trong các bài reading sau nhé!</p>
+  <div class="hearts" aria-hidden="true"><span>💗</span><span>🍼</span><span>🎀</span><span>🍼</span><span>💗</span></div>
+  <div style="margin:14px 0"><span class="stat">${ITEMS.length} từ và cụm đã học</span><span class="stat">Đúng ngay lần đầu: ${S.firstOk}/${S.firstTot} (${acc}%)</span><span class="stat">3 cấu trúc, ${TR.length} câu dịch</span></div>
+  <button class="btn ghost" id="again">Học lại từ đầu</button></div>`);
+  $("#again").onclick=()=>{S=fresh();go(0)};
+}
+
+/* ---------- keys ---------- */
+document.addEventListener("keydown",e=>{
+  if(e.isComposing)return;
+  if(e.key==="Enter"){
+    if(e.target&&e.target.tagName==="TEXTAREA"&&e.shiftKey)return;
+    if(onEnter){e.preventDefault();onEnter()}
+  }else if(/^[1-9]$/.test(e.key)&&onDigit&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=="checkbox")){
+    e.preventDefault();onDigit(+e.key)
+  }
+});
+window.addEventListener("pagehide",()=>stop());
+load();
+if(S.page>=PAGES.length)S.page=PAGES.length-1;
+render();
+</script>
+</body>
+</html>
