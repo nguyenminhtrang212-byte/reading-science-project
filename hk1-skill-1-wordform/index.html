@@ -72,6 +72,11 @@ h1 { font-family: var(--font-display); font-size: clamp(24px, 5vw, 34px); line-h
 .wchip:hover { border-color: var(--accent); }
 .wchip.put { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .lbl .ent { display: block; font-size: 11px; opacity: .75; }
+.namerow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.npart { display: flex; flex-direction: column; gap: 5px; }
+.npart span { font-size: 13px; font-weight: 700; color: var(--accent); }
+.npart .name { width: 100%; box-sizing: border-box; }
+@media (max-width: 430px) { .namerow { grid-template-columns: 1fr; } }
 .wl { line-height: 1.9; }
 .wl b { color: var(--accent); }
 .ex b { color: var(--accent); }
@@ -151,7 +156,7 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
   function norm(s) { return String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9'\s-]/g, " ").replace(/\s+/g, " ").trim(); }
 
   var S = { i: 0, name: "", tick: {}, res: {}, submitted: false };
-  try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv && typeof sv === "object") { S.name = sv.name || ""; S.tick = sv.tick || {}; S.res = sv.res || {}; S.submitted = !!sv.submitted; S.i = sv.i || 0; } } catch (e) {}
+  try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv && typeof sv === "object") { S.name = sv.name || ""; S.tick = sv.tick || {}; S.res = sv.res || {}; S.submitted = !!sv.submitted; S.i = sv.i || 0; S.np = sv.np || null; } } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
   /* speech */
@@ -204,7 +209,13 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
 
   function solved(id) { var r = S.res[id]; return !!(r && r.done); }
   function sceneOk(s) {
-    if (s.k === "intro") return S.name.trim().length >= 2;
+    if (s.k === "intro") {
+      if (CFG.nameParts) {
+        var f = (S.np || []).filter(function (x) { return x && x.trim(); }).length;
+        return f >= 2 && S.name.trim().length >= 2;
+      }
+      return S.name.trim().length >= 2;
+    }
     if (s.k === "teach") return !!S.tick[s.id];
     if (s.k === "q") { var rr = S.res[s.id]; if (rr && rr.exp) return false; return solved(s.id); }
     return false;
@@ -229,7 +240,14 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
 
   function sceneIntro() {
     return '<div class="card"><span class="badge">' + CFG.kicker + '</span><h2>' + CFG.hello + '</h2>' + CFG.intro +
-      '<label for="nm"><b>Em tên là gì?</b></label><br><input class="name" id="nm" autocomplete="name" placeholder="Họ và tên" value="' + esc(S.name) + '"></div>';
+      (CFG.nameParts
+        ? (CFG.nameSay ? '<p class="vex">' + esc(CFG.nameSay) + '</p>'
+             + '<div class="row-actions"><button type="button" class="btn primary" id="nmSay">🔊 Nghe lại</button></div>' : "")
+          + '<div class="namerow">' + CFG.nameParts.map(function (lb, i) {
+              return '<label class="npart"><span>' + esc(lb) + '</span>'
+                + '<input class="name" id="np' + i + '" autocomplete="off" value="' + esc((S.np || [])[i] || "") + '"></label>';
+            }).join("") + "</div></div>"
+        : '<label for="nm"><b>Em tên là gì?</b></label><br><input class="name" id="nm" autocomplete="name" placeholder="Họ và tên" value="' + esc(S.name) + '"></div>');
   }
   function sceneTeach(s) {
     return '<div class="card">' + (s.badge ? '<span class="badge">' + s.badge + "</span>" : "") + "<h2>" + s.title + "</h2>" + s.html +
@@ -365,7 +383,22 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
     var s = SC[S.i], st = $("#stage");
     st.innerHTML = s.k === "intro" ? sceneIntro() : s.k === "teach" ? sceneTeach(s) : s.k === "q" ? qScene(s) : sceneEnd();
     bindSay(st);
-    if (s.k === "intro") $("#nm").oninput = function (e) { S.name = e.target.value; save(); upd(); };
+    if (s.k === "intro") {
+      if (CFG.nameParts) {
+        if (!S.np) S.np = [];
+        var sync = function () {
+          S.np = CFG.nameParts.map(function (lb, i) { var el = $("#np" + i); return el ? el.value.trim() : ""; });
+          S.name = S.np.filter(Boolean).join(" ");
+          save(); upd();
+        };
+        CFG.nameParts.forEach(function (lb, i) { var el = $("#np" + i); if (el) el.oninput = sync; });
+        var ns = $("#nmSay");
+        if (ns) ns.onclick = function () { say(CFG.nameSay); };
+        if (CFG.nameSay && !S.name) setTimeout(function () { say(CFG.nameSay); }, 300);
+      } else {
+        $("#nm").oninput = function (e) { S.name = e.target.value; save(); upd(); };
+      }
+    }
     if (s.k === "teach") $("#tk").onchange = function (e) { S.tick[s.id] = e.target.checked; save(); upd(); };
     if (s.k === "q") {
       var rr = S.res[s.id] || {};
@@ -407,7 +440,7 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
   /* Đặt sẵn con trỏ vào đúng chỗ: học sinh gõ được ngay, và phím Enter luôn làm đúng việc. */
   function setFocus(s) {
     var el = null;
-    if (s.k === "intro") el = $("#nm");
+    if (s.k === "intro") el = $("#np0") || $("#nm");
     else if (s.k === "teach") el = $("#tk");
     else if (s.k === "end") el = $("#subBtn");
     else if (s.k === "q") {
