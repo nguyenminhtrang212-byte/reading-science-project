@@ -558,7 +558,7 @@ section.panel h3 { font-family: var(--font-display); font-size: 22px; margin: 0 
       el.innerHTML = '<div class="s-kicker">Nói · Câu ' + (i + 1) + '/' + SPQ.length + '</div>' +
         '<div class="vtop"><button type="button" class="ico listen" id="qsay" aria-label="Nghe câu">' + SPK + '</button></div>' +
         '<div class="qbig" style="font-size:1.15em">' + esc(q.q) + '</div><p class="qvi">' + esc(q.vi) + '</p>' +
-        (free ? '<label for="sptext"><b>1. Gõ ý em sẽ nói</b></label><textarea class="field" id="sptext" rows="3" placeholder="Viết bằng tiếng Anh..."></textarea><p class="starter">' + esc(q.start) + '</p><p style="margin:14px 0 0"><b>2. Ghi âm: đọc to câu em vừa gõ</b></p>' : '<p style="margin:10px 0 0"><b>Ghi âm: đọc to 6 từ này, từng từ một</b></p>') +
+        (free ? '<label for="sptext"><b>1. Gõ ý em sẽ nói</b></label><textarea class="field" id="sptext" rows="3" placeholder="Viết bằng tiếng Anh..."></textarea><p class="starter">' + esc(q.start) + '</p><p style="margin:14px 0 0"><b>2. Ghi âm: đọc to câu em vừa gõ</b></p>' : '<p style="margin:10px 0 0"><b>Ghi âm: đọc to câu này</b></p>') +
         '<div class="recbox" id="rechost"></div>';
       sp.rec.mount($("#rechost"));
       $("#qsay").addEventListener("click", function () { sayText(q.q); });
