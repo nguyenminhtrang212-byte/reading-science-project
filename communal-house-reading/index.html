@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading: The Communal House and Social Media</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Guided lesson, orange theme. Reading on the left, questions on the right. Dock with timeline at the bottom. */
+:root {
+  --bg: #fbf4ee;
+  --surface: #ffffff;
+  --ink: #26190f;
+  --muted: #6a5646;
+  --line: #ecd9c8;
+  --accent: #b8520d;
+  --accent-ink: #ffffff;
+  --mark: #ffd9a8;
+  --mark-ink: #3b1d00;
+  --now: #fde3c8;
+  --bad: #b3261e;
+  --good: #11713b;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1c130b; --surface: #281b10; --ink: #f7ece1; --muted: #c7ad94; --line: #46301c;
+    --accent: #ffa24d; --accent-ink: #2b1300; --mark: #7a4a12; --mark-ink: #ffe9cc; --now: #4a2d12;
+    --bad: #ff8a80; --good: #6fe0a0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1c130b; --surface: #281b10; --ink: #f7ece1; --muted: #c7ad94; --line: #46301c;
+  --accent: #ffa24d; --accent-ink: #2b1300; --mark: #7a4a12; --mark-ink: #ffe9cc; --now: #4a2d12;
+  --bad: #ff8a80; --good: #6fe0a0; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.6; padding-bottom: 130px; }
+button, select, textarea, input { font: inherit; color: inherit; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+
+header.top { padding: 18px 0 8px; }
+.kicker { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: .02em; }
+h1 { font-family: var(--font-display); font-size: clamp(26px, 5vw, 38px); line-height: 1.1; margin: 6px 0 12px; text-wrap: balance; }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; font-size: 14px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; min-height: 36px; }
+.chip .n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--line); font-size: 12px; font-weight: 600; }
+.chip.cur { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.chip.cur .n { background: var(--accent); color: var(--accent-ink); }
+.chip.done .n { background: var(--good); color: #fff; }
+.chip.lock { opacity: .55; cursor: not-allowed; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); padding: 9px 16px; border-radius: 10px; cursor: pointer; font-size: 15px; font-weight: 500; min-height: 44px; color: var(--ink); }
+.btn:hover { border-color: var(--accent); }
+.btn:focus-visible, .c:focus-visible, .ico:focus-visible, .opt:focus-visible, select:focus-visible, input:focus-visible, .chip:focus-visible, .blank:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.ico { border: 1px solid var(--line); background: transparent; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; cursor: pointer; color: var(--muted); flex: none; }
+.ico:hover { color: var(--accent); border-color: var(--accent); }
+.ico svg { width: 18px; height: 18px; }
+
+.stage { max-width: 1180px; margin: 0 auto; padding: 8px 16px 0; }
+.scene { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; }
+.s-kicker { font-size: 12px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .07em; }
+.scene h2 { font-family: var(--font-display); font-size: clamp(22px, 3.6vw, 30px); line-height: 1.2; margin: 4px 0 8px; }
+.sub { color: var(--muted); margin: 0 0 10px; font-size: 15px; }
+.note { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 15px; }
+.note.ok { border-color: var(--good); }
+.note.err { border-color: var(--bad); }
+.field { width: 100%; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 10px 12px; line-height: 1.5; }
+
+/* side by side */
+.split { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 8px; }
+.readbox { position: sticky; top: 10px; max-height: calc(100vh - 190px); overflow: auto; border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; background: var(--bg); }
+.para { padding: 8px 0 10px; border-bottom: 1px dashed var(--line); }
+.para:last-child { border-bottom: 0; }
+.para-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tag { font-size: 12px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
+.text { font-size: 19px; line-height: 2; margin: 0; }
+.c { cursor: pointer; border-radius: 6px; padding: 2px 3px; border-bottom: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+.c:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.c.seen { background: var(--mark); color: var(--mark-ink); border-bottom-color: transparent; }
+.tgt { background: var(--mark); color: var(--mark-ink); border-radius: 6px; padding: 1px 5px; font-weight: 600; }
+.tgt sup { font-size: 11px; font-weight: 700; margin-left: 2px; }
+.blank { display: inline-block; min-width: 76px; text-align: center; border: 0; border-bottom: 2px solid var(--accent); background: transparent; color: var(--accent); font-weight: 700; cursor: pointer; padding: 0 6px; line-height: 1.4; }
+.blank.filled { background: var(--now); border-radius: 6px; }
+.blank.hot { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.qcard { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; background: var(--surface); scroll-margin-top: 12px; }
+.qcard.hot { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+.qhead { display: flex; align-items: center; gap: 8px; }
+.num { font-weight: 700; color: var(--accent); }
+.qtext { font-size: 17px; font-weight: 500; margin: 4px 0 8px; }
+.opts { display: grid; gap: 8px; }
+.opt { text-align: left; border: 2px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 14px; cursor: pointer; font-size: 16px; min-height: 46px; display: flex; gap: 10px; align-items: center; }
+.opt b { color: var(--accent); min-width: 18px; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+.opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
+.opt:disabled { cursor: default; }
+.fb { margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 15px; background: var(--bg); }
+.fb.ok { border-color: var(--good); }
+.fb.try { border-color: var(--bad); }
+.fb p { margin: 0 0 4px; }
+.fb p:last-child { margin: 0; }
+.vi { color: var(--muted); }
+
+/* vocab */
+.vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 8px; }
+.vcard { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--bg); }
+.vcard .en { font-family: var(--font-display); font-size: 21px; font-weight: 700; line-height: 1.25; }
+.vcard .mean { font-size: 16px; margin: 4px 0; }
+.vcard .ex { font-size: 14.5px; color: var(--muted); margin: 6px 0 0; }
+.vcard .top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.progress { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.fillrow { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: var(--surface); }
+.fillrow select { margin-top: 6px; width: 100%; max-width: 360px; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); padding: 8px 10px; min-height: 44px; }
+.fillrow select.right { border-color: var(--good); }
+.fillrow select.wrong { border-color: var(--bad); }
+.bank { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
+.pill { font-size: 14px; border-radius: 999px; padding: 3px 12px; background: var(--now); border: 1px solid var(--line); }
+
+/* submit */
+.sum { display: grid; gap: 10px; margin: 12px 0; }
+.sumrow { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.sumrow h4 { margin: 0 0 4px; font-size: 15px; color: var(--accent); }
+.sumrow p { margin: 2px 0; font-size: 15px; overflow-wrap: anywhere; }
+.row-actions { margin-top: 12px; }
+
+/* dock */
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line); padding: 10px 0 12px; }
+.dock .wrap { display: grid; gap: 10px; }
+.timeline { display: flex; gap: 3px; }
+.timeline i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.timeline i.done { background: var(--accent); cursor: pointer; }
+.timeline i.cur { background: var(--ink); }
+.dock-row { display: flex; align-items: center; gap: 10px; }
+.need { flex: 1; font-size: 14px; color: var(--bad); min-height: 20px; }
+.pos { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+/* word sheet */
+#sheet { position: fixed; left: 0; right: 0; bottom: 96px; z-index: 20; display: none; padding: 0 12px; pointer-events: none; }
+#sheet.show { display: block; }
+.sheet-in { pointer-events: auto; max-width: 560px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; box-shadow: 0 12px 40px rgba(40, 20, 5, .28); }
+.sheet-top { display: flex; align-items: center; gap: 10px; }
+.sheet-word { font-family: var(--font-display); font-size: 24px; font-weight: 700; line-height: 1.2; flex: 1; }
+.sheet-mean { font-size: 19px; margin: 8px 0 4px; }
+.sheet-acts { display: flex; gap: 8px; margin-top: 10px; }
+.nospeech .listen { display: none; }
+.toast { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 15px; z-index: 30; display: none; }
+@media (max-width: 860px) { .split { grid-template-columns: 1fr; } .readbox { position: static; max-height: none; } }
+@media (max-width: 520px) { .scene { padding: 16px 14px; } .text { font-size: 18px; } .pos { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker">Reading · Tiếng Anh 8 · Đọc hiểu và từ vựng</div>
+    <h1>The Communal House and Social Media</h1>
+    <nav class="steps" id="steps" aria-label="Các phần của bài học"></nav>
+  </header>
+</div>
+
+<main class="stage" id="stage"></main>
+
+<div class="dock">
+  <div class="wrap">
+    <div class="timeline" id="timeline" aria-hidden="true"></div>
+    <div class="dock-row">
+      <button class="btn" id="backBtn" type="button">Quay lại</button>
+      <div class="need" id="needMsg" role="status"></div>
+      <span class="pos" id="posLbl"></span>
+      <button class="btn primary" id="nextBtn" type="button">Tiếp tục</button>
+    </div>
+  </div>
+</div>
+
+<div id="sheet" role="dialog" aria-label="Nghĩa của từ"><div class="sheet-in" id="sheetIn"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnf8X3_Xfk9F_8HQtBwSFU_s28sRjxKb0aFaHCA4ybmMJvgaztBAbdvaFzITdbVXBt/exec";
+  var LESSON = "Reading - The Communal House and Social Media";
+  var SPK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  /* =====================================================================
+     DATA
+     ===================================================================== */
+  /* Vocabulary (taught after the reading). id, English, Vietnamese, example from the passage, blank sentence. */
+  var VOC = [
+    { id: "v1", en: "ethnic minority villages", vi: "các bản làng dân tộc thiểu số", ex: "In many ethnic minority villages, the communal house plays a vital role.", fill: "Some Hmong and Dao families live together in small ______ high in the mountains." },
+    { id: "v2", en: "the communal house", vi: "nhà cộng đồng (nhà rông, đình làng)", ex: "The communal house is a meeting point where villagers discuss important matters.", fill: "In the Central Highlands, ______ is the heart of the village." },
+    { id: "v3", en: "plays a vital role in", vi: "đóng vai trò quan trọng trong", ex: "The communal house plays a vital role in community life.", fill: "A good teacher ______ shaping students’ character." },
+    { id: "v4", en: "impressive", vi: "ấn tượng, đồ sộ", ex: "It is usually the largest and most impressive building in the village.", fill: "The new museum is large and ______, and visitors love its design." },
+    { id: "v5", en: "traditional ceremonies", vi: "các nghi lễ truyền thống", ex: "It is a place for traditional ceremonies and festivals.", fill: "The village holds ______ such as the rice-harvest festival every autumn." },
+    { id: "v6", en: "matters", vi: "các vấn đề, công việc (danh từ)", ex: "Villagers discuss important matters there.", fill: "Parents and teachers meet to discuss important ______ about students’ health." },
+    { id: "v7", en: "cultural roots", vi: "cội nguồn văn hóa", ex: "Visiting the communal house helps young people understand their cultural roots.", fill: "Learning folk songs helps children understand their ______." },
+    { id: "v8", en: "local authorities", vi: "chính quyền địa phương", ex: "Local authorities and residents want to preserve these buildings.", fill: "The ______ have built a new road to the village." },
+    { id: "v9", en: "making great efforts", vi: "đang nỗ lực rất nhiều", ex: "Residents are making great efforts to preserve these unique works.", fill: "Volunteers are ______ to clean the beach before the festival." }
+  ];
+  var VBYEN = {}; VOC.forEach(function (v) { VBYEN[v.en.toLowerCase()] = v; });
+
+  /* Reading 1: markers [[vocab phrase]] and {{blank number}} */
+  var P1 = [
+    { tag: "Đoạn 1", t: "In many [[ethnic minority villages]] in the northern highlands of Viet Nam, [[the communal house]]—often called the Rong house in the Central Highlands or Dinh in the North—[[plays a vital role in]] community life. It is usually the largest and most [[impressive]] building in the village, built {{21}} wood, bamboo, and leaves." },
+    { tag: "Đoạn 2", t: "The communal house is not only a place for [[traditional ceremonies]] and festivals {{22}} also a meeting point where villagers discuss important [[matters]]. During special occasions, people gather here to {{23}} traditional dances, play folk games, and enjoy local dishes. For the younger generation, visiting the communal house helps them understand and {{24}} their [[cultural roots]]. Today, despite modern changes in lifestyle, [[local authorities]] and residents are [[making great efforts]] to {{25}} these unique architectural works." }
+  ];
+  var Q1 = [
+    { n: 21, q: "Chọn từ điền vào chỗ trống (21): built ______ wood, bamboo, and leaves.", o: ["from", "of", "by", "in"], a: 1, hint: "Nhìn vào chất liệu làm nên ngôi nhà: wood, bamboo, leaves.", why: "be built of + chất liệu: ngôi nhà được xây bằng gỗ, tre và lá. “by” dùng cho người làm ra, “in” dùng cho nơi chốn." },
+    { n: 22, q: "Chọn từ điền vào chỗ trống (22): not only a place for ceremonies ______ also a meeting point.", o: ["and", "or", "but", "so"], a: 2, hint: "Nhìn chữ “also” ngay sau chỗ trống.", why: "Cấu trúc not only … but also …: không chỉ … mà còn …" },
+    { n: 23, q: "Chọn từ điền vào chỗ trống (23): people gather here to ______ traditional dances.", o: ["perform", "make", "do", "take"], a: 0, hint: "Hãy nghĩ đến cụm “… traditional dances” khi có người xem.", why: "perform traditional dances: biểu diễn các điệu múa truyền thống." },
+    { n: 24, q: "Chọn từ điền vào chỗ trống (24): helps them understand and ______ their cultural roots.", o: ["forget", "appreciate", "ignore", "change"], a: 1, hint: "Cần một từ có nghĩa tích cực, đi cùng “understand”.", why: "understand and appreciate: hiểu và trân trọng cội nguồn văn hóa của mình." },
+    { n: 25, q: "Chọn từ điền vào chỗ trống (25): making great efforts to ______ these unique architectural works.", o: ["destroy", "build", "preserve", "invent"], a: 2, hint: "Người dân nỗ lực để làm gì với những công trình độc đáo đã có?", why: "preserve: bảo tồn, giữ gìn. Nỗ lực lớn để giữ lại các công trình, không phải phá hủy hay xây mới." }
+  ];
+
+  /* Reading 2 */
+  var P2 = [
+    { tag: "Paragraph 1", t: "Nowadays, teenagers spend a significant amount of time on social media platforms such as TikTok, Instagram, and Facebook. While these platforms allow young people to connect with friends, share their hobbies, and learn new skills, excessive use can lead to several problems." },
+    { tag: "Paragraph 2", t: "First, spending too many hours scrolling through feeds often reduces the time teens spend on studying and physical activities. Many students stay up late to chat or watch short videos, which makes <<them|30>> feel tired and lose concentration in class the next day. Second, social media can create unrealistic expectations. Seeing peers post photos of expensive trips or perfect appearances may cause some teens to feel <<insecure|28>> or stressed." },
+    { tag: "Paragraph 3", t: "To maintain a balanced lifestyle, experts advise teenagers to set daily screen-time limits, turn off notifications during study hours, and spend more time engaging in face-to-face activities like playing sports or hanging out with family." }
+  ];
+  var Q2 = [
+    { n: 26, q: "What is the main idea of the passage?", o: ["The history of social media platforms", "Both benefits and drawbacks of social media for teens", "How to become famous on TikTok and Instagram", "Reasons why teenagers hate physical activities"], a: 1, hint: "Đoạn 1 nói cả mặt tốt (kết nối, học kỹ năng) lẫn mặt xấu (dùng quá mức).", why: "Đoạn 1 nêu lợi ích (kết nối, chia sẻ sở thích, học kỹ năng) rồi chuyển sang các vấn đề của việc dùng quá nhiều." },
+    { n: 27, q: "According to the passage, why do many students feel tired in class?", o: ["Because they do too much homework", "Because they play sports early in the morning", "Because they stay up late using social media", "Because they spend too much time with family"], a: 2, hint: "Tìm cụm “stay up late” trong Paragraph 2.", why: "“Many students stay up late to chat or watch short videos, which makes them feel tired.”" },
+    { n: 28, q: "The word “insecure” in paragraph 2 is closest in meaning to ______.", o: ["confident", "unconfident", "excited", "relaxed"], a: 1, hint: "“secure” là tự tin, an toàn; tiền tố in- tạo nghĩa phủ định.", why: "insecure = thiếu tự tin, bất an, gần nghĩa với unconfident. “confident” là trái nghĩa." },
+    { n: 29, q: "Which of the following is NOT mentioned as an expert’s advice?", o: ["Limiting daily screen time", "Turning off notifications when studying", "Deleting all social media accounts", "Joining face-to-face activities"], a: 2, hint: "Đọc Paragraph 3: có đúng 3 lời khuyên. Chọn cái không có.", why: "Đoạn 3 chỉ khuyên đặt giới hạn thời gian, tắt thông báo khi học và tham gia hoạt động trực tiếp. Không có lời khuyên xóa hết tài khoản." },
+    { n: 30, q: "What does the word “them” in paragraph 2 refer to?", o: ["students", "short videos", "feeds", "platforms"], a: 0, hint: "“… which makes them feel tired”: ai cảm thấy mệt?", why: "“them” thay cho “many students”: những học sinh thức khuya khiến chính các em mệt." }
+  ];
+
+  var LET = ["A", "B", "C", "D"];
+
+  /* =====================================================================
+     STATE
+     ===================================================================== */
+  var KEY = "communal-house-reading-v1";
+  var S = { name: "", idx: 0, max: 0, ans: {}, seen: {}, vm: {}, vf: {}, learned: {}, submitted: false };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") { for (var k in S) if (o[k] !== undefined) S[k] = o[k]; } } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function toast(msg) { var t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(function () { t.style.display = "none"; }, 2200); }
+
+  /* =====================================================================
+     SPEECH
+     ===================================================================== */
+  var synth = window.speechSynthesis || null, voice = null;
+  if (!synth) document.body.classList.add("nospeech");
+  function pickVoice() {
+    if (!synth) return;
+    var vs = synth.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+    voice = vs.filter(function (v) { return /^en[-_]US/i.test(v.lang) && /Google|Samantha|Microsoft|Aria|Jenny/i.test(v.name); })[0] || vs[0] || null;
+  }
+  if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
+  function say(text, rate) {
+    if (!synth) return;
+    synth.cancel();
+    var u = new SpeechSynthesisUtterance(String(text).replace(/—/g, ", "));
+    u.lang = "en-US"; u.rate = rate || 0.92; if (voice) u.voice = voice;
+    synth.speak(u);
+  }
+
+  /* =====================================================================
+     SHEET (meaning of a tapped phrase)
+     ===================================================================== */
+  var sheet = $("#sheet"), sheetIn = $("#sheetIn"), openEl = null;
+  function closeSheet() { sheet.classList.remove("show"); if (openEl) openEl.classList.remove("open"); openEl = null; }
+  function openSheet(el) {
+    var v = VBYEN[el.getAttribute("data-k")]; if (!v) return;
+    openEl = el;
+    S.seen[v.id] = (S.seen[v.id] || 0) + 1; save(); el.classList.add("seen");
+    sheetIn.innerHTML = '<div class="sheet-top"><div class="sheet-word">' + esc(v.en) + '</div><button type="button" class="ico listen" id="shSay" aria-label="Nghe">' + SPK + '</button></div>' +
+      '<div class="sheet-mean">' + esc(v.vi) + '</div><div class="sheet-acts"><button type="button" class="btn" id="shClose">Đóng</button></div>';
+    sheet.classList.add("show");
+    $("#shSay").addEventListener("click", function () { say(v.en, 0.85); });
+    $("#shClose").addEventListener("click", closeSheet);
+    say(v.en, 0.85);
+  }
+
+  /* =====================================================================
+     SCENES
+     ===================================================================== */
+  var STEPS = ["Bài đọc 1", "Bài đọc 2", "Từ vựng", "Nộp bài"];
+  var SC = [];
+  function add(o) { SC.push(o); }
+  function head(el, kicker, title, sub) {
+    el.insertAdjacentHTML("beforeend", '<div class="s-kicker">' + esc(kicker) + '</div><h2>' + esc(title) + '</h2>' + (sub ? '<p class="sub">' + sub + '</p>' : ""));
+  }
+  function wireAudio(btn, text) { btn.addEventListener("click", function () { say(text, 0.9); }); }
+
+  /* ---- reading builders ---- */
+  var blankRefs = {};
+  function buildPassage(host, paras, withBlanks) {
+    paras.forEach(function (p, pi) {
+      var box = document.createElement("div"); box.className = "para";
+      var plain = p.t.replace(/\[\[|\]\]/g, "").replace(/\{\{\d+\}\}/g, "").replace(/<<([^|]+)\|\d+>>/g, "$1");
+      box.innerHTML = '<div class="para-head"><span class="tag">' + esc(p.tag) + '</span><button type="button" class="ico listen" aria-label="Nghe ' + esc(p.tag) + '">' + SPK + '</button></div>';
+      var para = document.createElement("p"); para.className = "text";
+      p.t.split(/(\[\[[^\]]+\]\]|\{\{\d+\}\}|<<[^>]+>>)/).forEach(function (part) {
+        if (!part) return;
+        var m;
+        if ((m = part.match(/^\[\[(.+)\]\]$/))) {
+          var v = VBYEN[m[1].toLowerCase()];
+          var c = document.createElement("span"); c.className = "c" + (v && S.seen[v.id] ? " seen" : ""); c.tabIndex = 0; c.setAttribute("role", "button");
+          c.setAttribute("data-k", m[1].toLowerCase()); c.textContent = m[1]; para.appendChild(c);
+        } else if ((m = part.match(/^\{\{(\d+)\}\}$/))) {
+          var n = +m[1];
+          var b = document.createElement("button"); b.type = "button"; b.className = "blank"; b.setAttribute("data-n", n);
+          b.setAttribute("aria-label", "Câu " + n); blankRefs[n] = b; paintBlank(n); para.appendChild(b);
+          b.addEventListener("click", function () { var card = document.getElementById("q" + n); if (card) { card.scrollIntoView({ behavior: "smooth", block: "center" }); flash(card); } });
+        } else if ((m = part.match(/^<<([^|]+)\|(\d+)>>$/))) {
+          var t = document.createElement("span"); t.className = "tgt"; t.innerHTML = esc(m[1]) + "<sup>(" + m[2] + ")</sup>"; para.appendChild(t);
+        } else { para.appendChild(document.createTextNode(part)); }
+      });
+      box.appendChild(para); host.appendChild(box);
+      wireAudio($(".ico", box), plain);
+    });
+    host.addEventListener("click", function (ev) { var c = ev.target.closest && ev.target.closest(".c"); if (c) openSheet(c); });
+    host.addEventListener("keydown", function (ev) { if ((ev.key === "Enter" || ev.key === " ") && ev.target.classList && ev.target.classList.contains("c")) { ev.preventDefault(); openSheet(ev.target); } });
+  }
+  function flash(card) { card.classList.add("hot"); setTimeout(function () { card.classList.remove("hot"); }, 1200); }
+  function paintBlank(n) {
+    var b = blankRefs[n]; if (!b) return;
+    var q = Q1.filter(function (x) { return x.n === n; })[0], r = S.ans[n];
+    if (r && r.done) { b.textContent = "(" + n + ") " + q.o[q.a]; b.classList.add("filled"); }
+    else { b.textContent = "(" + n + ") ______"; b.classList.remove("filled"); }
+  }
+  function buildQuestions(host, list, onChange) {
+    list.forEach(function (q) {
+      var card = document.createElement("div"); card.className = "qcard"; card.id = "q" + q.n;
+      var r = S.ans[q.n] || (S.ans[q.n] = { tries: 0, first: false, done: false, wrong: [] });
+      card.innerHTML = '<div class="qhead"><span class="num">' + q.n + '.</span></div><p class="qtext">' + esc(q.q) + '</p><div class="opts"></div><div class="fbbox"></div>';
+      var opts = $(".opts", card), fb = $(".fbbox", card), btns = [];
+      q.o.forEach(function (txt, i) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.innerHTML = "<b>" + LET[i] + ".</b><span>" + esc(txt) + "</span>";
+        b.addEventListener("click", function () { choose(i); }); opts.appendChild(b); btns.push(b);
+      });
+      function paint() {
+        btns.forEach(function (b, i) {
+          b.classList.remove("right", "wrong");
+          if (r.wrong.indexOf(i) >= 0) { b.classList.add("wrong"); b.disabled = true; }
+          if (r.done) { b.disabled = true; if (i === q.a) b.classList.add("right"); }
+        });
+        if (r.done) fb.innerHTML = '<div class="fb ok"><p><b>Đúng rồi!</b> ' + (r.first ? "" : "(đúng sau " + r.tries + " lần thử) ") + 'Đáp án: ' + LET[q.a] + '.</p><p class="vi">' + esc(q.why) + '</p></div>';
+      }
+      function choose(i) {
+        if (r.done) return;
+        r.tries++;
+        if (i === q.a) { r.done = true; r.first = r.tries === 1; r.pick = LET[i]; }
+        else { r.wrong.push(i); r.firstPick = r.firstPick || LET[i]; fb.innerHTML = '<div class="fb try"><p><b>Chưa đúng.</b> Thử lại nhé.</p><p class="vi">Gợi ý: ' + esc(q.hint) + '</p></div>'; }
+        save(); paint(); if (blankRefs[q.n]) paintBlank(q.n); onChange();
+      }
+      paint(); host.appendChild(card);
+    });
+  }
+  function allDone(list) { return list.every(function (q) { return S.ans[q.n] && S.ans[q.n].done; }); }
+  function countDone(list) { return list.filter(function (q) { return S.ans[q.n] && S.ans[q.n].done; }).length; }
+
+  /* ---- scene 0: welcome ---- */
+  add({ step: 0, title: "Chào mừng", render: function (el) {
+    head(el, "Bắt đầu", "Chào em! Hôm nay em đọc hai bài và học từ vựng.");
+    el.insertAdjacentHTML("beforeend",
+      '<p>Bài học có 4 phần: <b>Bài đọc 1</b> (điền từ), <b>Bài đọc 2</b> (trả lời câu hỏi), <b>Từ vựng</b> (học và luyện các cụm từ trong bài), rồi <b>Nộp bài</b> cho cô.</p>' +
+      '<p class="vi">Bài đọc nằm bên trái, câu hỏi nằm bên phải. Chạm vào cụm từ có gạch chân màu cam để xem nghĩa. Em cần làm đúng mới sang phần tiếp theo.</p>' +
+      '<label for="nameIn" style="font-weight:600">Tên của em</label><input id="nameIn" class="field" type="text" autocomplete="name" placeholder="Ví dụ: Nguyễn Minh Anh, lớp 8A" style="margin-top:6px;max-width:420px">');
+    var inp = $("#nameIn"); inp.value = S.name;
+    inp.addEventListener("input", function () { S.name = inp.value; save(); sync(); });
+  }, need: function () { return S.name.trim().length < 2 ? "Hãy nhập tên của em để bắt đầu." : ""; } });
+
+  /* ---- scene 1: reading 1 ---- */
+  add({ step: 0, title: "Bài đọc 1", render: function (el) {
+    head(el, "Bài đọc 1 · Câu 21 đến 25", "The communal house", "Đọc bài, rồi chọn từ đúng cho mỗi chỗ trống. Từ em chọn sẽ hiện vào bài đọc.");
+    el.insertAdjacentHTML("beforeend", '<div class="split"><div class="readbox" id="rb1"></div><div id="qs1"></div></div>');
+    blankRefs = {};
+    buildPassage($("#rb1"), P1, true);
+    buildQuestions($("#qs1"), Q1, function () { sync(); });
+  }, need: function () { return allDone(Q1) ? "" : "Hãy hoàn thành cả 5 câu (đã đúng " + countDone(Q1) + "/5) để tiếp tục."; } });
+
+  /* ---- scene 2: reading 2 ---- */
+  add({ step: 1, title: "Bài đọc 2", render: function (el) {
+    head(el, "Bài đọc 2 · Câu 26 đến 30", "Teenagers and social media", "Đọc bài, rồi chọn đáp án A, B, C hoặc D. Hai từ được tô màu cam là từ của câu 28 và câu 30.");
+    el.insertAdjacentHTML("beforeend", '<div class="split"><div class="readbox" id="rb2"></div><div id="qs2"></div></div>');
+    buildPassage($("#rb2"), P2, false);
+    buildQuestions($("#qs2"), Q2, function () { sync(); });
+  }, need: function () { return allDone(Q2) ? "" : "Hãy hoàn thành cả 5 câu (đã đúng " + countDone(Q2) + "/5) để tiếp tục."; } });
+
+  /* ---- scene 3: vocab learn ---- */
+  add({ step: 2, title: "Học từ vựng", render: function (el) {
+    head(el, "Từ vựng · Phần 1", "9 cụm từ trong bài đọc 1", "Nghe từng cụm, đọc nghĩa và ví dụ. Bấm “Em đã học” ở mỗi thẻ.");
+    var g = document.createElement("div"); g.className = "vgrid"; el.appendChild(g);
+    var prog = document.createElement("p"); prog.className = "progress"; el.appendChild(prog);
+    function paintProg() { prog.textContent = "Đã học " + Object.keys(S.learned).length + "/" + VOC.length + " thẻ."; }
+    VOC.forEach(function (v) {
+      var c = document.createElement("div"); c.className = "vcard";
+      c.innerHTML = '<div class="top"><div class="en">' + esc(v.en) + '</div><button type="button" class="ico listen" aria-label="Nghe ' + esc(v.en) + '">' + SPK + '</button></div>' +
+        '<div class="mean">' + esc(v.vi) + '</div><p class="ex">' + esc(v.ex) + '</p><div style="margin-top:10px"><button type="button" class="btn learn"></button></div>';
+      var lb = $(".learn", c);
+      function pl() { lb.textContent = S.learned[v.id] ? "Đã học ✓" : "Em đã học"; lb.classList.toggle("primary", !S.learned[v.id]); }
+      pl(); wireAudio($(".ico", c), v.en);
+      lb.addEventListener("click", function () { S.learned[v.id] = 1; save(); pl(); paintProg(); sync(); });
+      g.appendChild(c);
+    });
+    paintProg();
+  }, need: function () { var n = Object.keys(S.learned).length; return n >= VOC.length ? "" : "Hãy bấm “Em đã học” ở cả 9 thẻ (đã học " + n + "/9)."; } });
+
+  /* ---- scene 4: choose the meaning ---- */
+  var MQ = VOC.map(function (v) {
+    var others = shuffle(VOC.filter(function (x) { return x.id !== v.id; })).slice(0, 2).map(function (x) { return x.vi; });
+    var opts = shuffle([v.vi].concat(others));
+    return { id: v.id, v: v, opts: opts };
+  });
+  add({ step: 2, title: "Chọn nghĩa", render: function (el) {
+    head(el, "Từ vựng · Phần 2", "Chọn nghĩa đúng", "Mỗi cụm tiếng Anh có 3 nghĩa tiếng Việt. Chọn nghĩa đúng.");
+    MQ.forEach(function (m, qi) {
+      var r = S.vm[m.id] || (S.vm[m.id] = { tries: 0, first: false, done: false, wrong: [] });
+      var card = document.createElement("div"); card.className = "qcard";
+      card.innerHTML = '<div class="qhead"><span class="num">' + (qi + 1) + '.</span><b style="font-family:var(--font-display);font-size:20px">' + esc(m.v.en) + '</b><button type="button" class="ico listen" aria-label="Nghe">' + SPK + '</button></div><div class="opts" style="margin-top:8px"></div>';
+      wireAudio($(".ico", card), m.v.en);
+      var box = $(".opts", card), btns = [];
+      m.opts.forEach(function (txt) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = txt;
+        b.addEventListener("click", function () {
+          if (r.done) return; r.tries++;
+          if (txt === m.v.vi) { r.done = true; r.first = r.tries === 1; r.ans = txt; }
+          else { r.wrong.push(txt); r.firstPick = r.firstPick || txt; }
+          save(); paint(); sync();
+        });
+        box.appendChild(b); btns.push(b);
+      });
+      function paint() { btns.forEach(function (b) { b.classList.remove("right", "wrong"); if (r.wrong.indexOf(b.textContent) >= 0) { b.classList.add("wrong"); b.disabled = true; } if (r.done) { b.disabled = true; if (b.textContent === m.v.vi) b.classList.add("right"); } }); }
+      paint(); el.appendChild(card);
+    });
+  }, need: function () { var n = MQ.filter(function (m) { return S.vm[m.id] && S.vm[m.id].done; }).length; return n === MQ.length ? "" : "Hãy chọn đúng nghĩa cho cả 9 cụm (đã đúng " + n + "/9)."; } });
+
+  /* ---- scene 5: fill the blank ---- */
+  var FQ = shuffle(VOC);
+  var BANK = shuffle(VOC);
+  add({ step: 2, title: "Điền từ", render: function (el) {
+    head(el, "Từ vựng · Phần 3", "Điền cụm từ vào câu", "Chọn cụm từ thích hợp cho mỗi câu. Mỗi cụm chỉ dùng một lần.");
+    var bank = document.createElement("div"); bank.className = "bank"; BANK.forEach(function (v) { var p = document.createElement("span"); p.className = "pill"; p.textContent = v.en; bank.appendChild(p); }); el.appendChild(bank);
+    FQ.forEach(function (v, i) {
+      var r = S.vf[v.id] || (S.vf[v.id] = { tries: 0, first: false, done: false });
+      var row = document.createElement("div"); row.className = "fillrow";
+      row.innerHTML = '<div><b>' + (i + 1) + '.</b> ' + esc(v.fill) + '</div><label class="sr-only" style="display:none"></label><select aria-label="Chọn cụm từ cho câu ' + (i + 1) + '"></select><div class="fbbox"></div>';
+      var sel = $("select", row), fb = $(".fbbox", row);
+      sel.innerHTML = '<option value="">Chọn cụm từ...</option>' + BANK.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(b.en) + '</option>'; }).join("");
+      function paint() {
+        if (r.done) { sel.value = v.id; sel.disabled = true; sel.className = "right"; fb.innerHTML = '<div class="fb ok"><p><b>Đúng rồi!</b> ' + esc(v.fill.replace("______", v.en)) + '</p></div>'; }
+      }
+      sel.addEventListener("change", function () {
+        if (!sel.value || r.done) return; r.tries++;
+        if (sel.value === v.id) { r.done = true; r.first = r.tries === 1; r.ans = v.en; }
+        else { r.firstPick = r.firstPick || (VOC.filter(function (x) { return x.id === sel.value; })[0] || {}).en; sel.className = "wrong"; fb.innerHTML = '<div class="fb try"><p><b>Chưa đúng.</b> Đọc lại câu và thử cụm khác nhé.</p></div>'; }
+        save(); paint(); sync();
+      });
+      paint(); el.appendChild(row);
+    });
+  }, need: function () { var n = FQ.filter(function (v) { return S.vf[v.id] && S.vf[v.id].done; }).length; return n === FQ.length ? "" : "Hãy điền đúng cả 9 câu (đã đúng " + n + "/9)."; } });
+
+  /* ---- scene 6: submit ---- */
+  function firstCount(list, map, key) { return list.filter(function (x) { var r = map[key ? x[key] : x.n]; return r && r.first; }).length; }
+  function seenList() { return VOC.filter(function (v) { return S.seen[v.id]; }).map(function (v) { return v.en + " (chạm " + S.seen[v.id] + " lần)"; }); }
+  add({ step: 3, title: "Nộp bài", render: function (el) {
+    head(el, "Nộp bài", "Em đã hoàn thành! Nộp bài cho cô nhé.");
+    var r1 = firstCount(Q1, S.ans), r2 = firstCount(Q2, S.ans), m = firstCount(VOC, S.vm, "id"), f = firstCount(VOC, S.vf, "id");
+    el.insertAdjacentHTML("beforeend",
+      '<div class="sum"><div class="sumrow"><h4>Học sinh</h4><p id="sumName"></p></div>' +
+      '<div class="sumrow"><h4>Bài đọc 1 · Điền từ</h4><p>Đúng ngay lần đầu: ' + r1 + '/5</p></div>' +
+      '<div class="sumrow"><h4>Bài đọc 2 · Câu hỏi</h4><p>Đúng ngay lần đầu: ' + r2 + '/5</p></div>' +
+      '<div class="sumrow"><h4>Từ vựng · Chọn nghĩa</h4><p>Đúng ngay lần đầu: ' + m + '/9</p></div>' +
+      '<div class="sumrow"><h4>Từ vựng · Điền từ</h4><p>Đúng ngay lần đầu: ' + f + '/9</p></div>' +
+      '<div class="sumrow"><h4>Cụm từ em chạm để xem nghĩa</h4><p id="sumSeen"></p></div></div>' +
+      '<div class="row-actions"><button type="button" class="btn primary" id="subBtn">Nộp bài cho cô</button></div><div id="subMsg" role="status"></div>');
+    $("#sumName").textContent = S.name;
+    $("#sumSeen").textContent = seenList().join("; ") || "(không có)";
+    $("#subBtn").addEventListener("click", submitAll);
+    if (S.submitted) markSubmitted();
+  }, need: function () { return ""; } });
+
+  /* =====================================================================
+     SUBMIT (same protocol as the other lessons)
+     ===================================================================== */
+  async function post(obj) {
+    var body = JSON.stringify(obj), headers = { "Content-Type": "text/plain;charset=utf-8" };
+    try {
+      var r = await fetch(SCRIPT_URL, { method: "POST", headers: headers, body: body, redirect: "follow" });
+      var j = await r.json(); return j && j.ok === true;
+    } catch (e) {
+      try { await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: headers, body: body }); return true; } catch (e2) { return false; }
+    }
+  }
+  function markSubmitted() {
+    var b = $("#subBtn"); if (b) { b.disabled = true; b.textContent = "Đã nộp"; }
+    var m = $("#subMsg"); if (m) m.innerHTML = '<div class="note ok">Đã nộp bài cho cô. Em làm tốt lắm! Em có thể đóng trang này.</div>';
+  }
+  function res(r) { return (r && r.first ? "✅ Đúng lần đầu" : "❌ Sai lần đầu") + (r && r.tries > 1 ? " (" + r.tries + " lần thử)" : ""); }
+  async function submitAll() {
+    var btn = $("#subBtn"), msg = $("#subMsg");
+    if (S.submitted) return;
+    btn.disabled = true; msg.innerHTML = '<div class="note">Đang gửi bài làm...</div>';
+    try {
+      var details = [];
+      Q1.forEach(function (q) { var r = S.ans[q.n] || {}; details.push({ part: "Reading 1 - Điền từ", question: q.n + ". " + q.q, answer: (r.firstPick || r.pick || ""), correct: LET[q.a] + ". " + q.o[q.a], result: res(r) }); });
+      Q2.forEach(function (q) { var r = S.ans[q.n] || {}; details.push({ part: "Reading 2 - Câu hỏi", question: q.n + ". " + q.q, answer: (r.firstPick || r.pick || ""), correct: LET[q.a] + ". " + q.o[q.a], result: res(r) }); });
+      VOC.forEach(function (v) { var r = S.vm[v.id] || {}; details.push({ part: "Từ vựng - nghĩa", question: "Nghĩa của: " + v.en, answer: r.firstPick || r.ans || "", correct: v.vi, result: res(r) }); });
+      VOC.forEach(function (v) { var r = S.vf[v.id] || {}; details.push({ part: "Từ vựng - điền từ", question: v.fill, answer: r.firstPick || r.ans || "", correct: v.en, result: res(r) }); });
+      var sl = seenList();
+      details.push({ part: "Cụm từ em chạm để xem nghĩa", question: "Danh sách (" + sl.length + " cụm)", answer: sl.join("; ") || "(không có)", correct: "", result: "" });
+      var good = firstCount(Q1, S.ans) + firstCount(Q2, S.ans) + firstCount(VOC, S.vm, "id") + firstCount(VOC, S.vf, "id");
+      var ok = await post({ type: "submit", name: S.name.trim(), lesson: LESSON, summary: { recordings: 0, avg: null, full: null, writes: "10 câu đọc, 18 câu từ vựng", quiz: good + "/28" }, details: details });
+      if (!ok) throw new Error("submit");
+      S.submitted = true; save(); markSubmitted();
+    } catch (e) {
+      btn.disabled = false;
+      msg.innerHTML = '<div class="note err">Chưa gửi được (mạng yếu hoặc cô chưa mở cổng nhận bài). Em kiểm tra mạng rồi bấm <b>Nộp bài cho cô</b> lại nhé. Bài làm của em vẫn còn đó.</div>';
+    }
+  }
+
+  /* =====================================================================
+     ENGINE
+     ===================================================================== */
+  var stage = $("#stage"), stepsEl = $("#steps"), tl = $("#timeline"), backBtn = $("#backBtn"), nextBtn = $("#nextBtn"), needMsg = $("#needMsg"), posLbl = $("#posLbl");
+  function firstSceneOf(step) { for (var i = 0; i < SC.length; i++) if (SC[i].step === step) return i; return 0; }
+  function paintChrome() {
+    var cur = SC[S.idx].step;
+    stepsEl.innerHTML = "";
+    STEPS.forEach(function (name, i) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "chip";
+      var first = firstSceneOf(i), locked = first > S.max;
+      var lastIdx = -1; SC.forEach(function (s, k) { if (s.step === i) lastIdx = k; });
+      if (i === cur) b.classList.add("cur"); else if (lastIdx < S.max) b.classList.add("done");
+      if (locked) b.classList.add("lock");
+      b.innerHTML = '<span class="n">' + (i + 1) + '</span>' + esc(name);
+      b.addEventListener("click", function () { if (!locked) go(first); });
+      stepsEl.appendChild(b);
+    });
+    tl.innerHTML = "";
+    SC.forEach(function (s, i) {
+      var t = document.createElement("i"); if (i < S.idx || i <= S.max && i !== S.idx) t.className = "done"; if (i === S.idx) t.className = "cur";
+      t.addEventListener("click", function () { if (i <= S.max) go(i); }); tl.appendChild(t);
+    });
+    posLbl.textContent = (S.idx + 1) + " / " + SC.length;
+    backBtn.disabled = S.idx === 0;
+    nextBtn.style.display = S.idx === SC.length - 1 ? "none" : "";
+  }
+  function sync() {
+    var msg = SC[S.idx].need();
+    needMsg.textContent = msg; nextBtn.disabled = !!msg;
+  }
+  function go(i) {
+    closeSheet(); if (synth) synth.cancel();
+    S.idx = Math.max(0, Math.min(SC.length - 1, i)); if (S.idx > S.max) S.max = S.idx; save();
+    stage.innerHTML = ""; var el = document.createElement("section"); el.className = "scene"; stage.appendChild(el);
+    SC[S.idx].render(el); paintChrome(); sync();
+    window.scrollTo({ top: 0 });
+  }
+  nextBtn.addEventListener("click", function () { if (!SC[S.idx].need()) go(S.idx + 1); });
+  backBtn.addEventListener("click", function () { go(S.idx - 1); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+
+  /* Reopen at the furthest scene whose earlier needs are met. */
+  (function start() {
+    var i = Math.min(S.idx, SC.length - 1);
+    for (var k = 0; k < i; k++) { if (SC[k].need()) { i = k; break; } }
+    S.max = Math.max(S.max, i);
+    go(i);
+  })();
+})();
+</script>
+</body>
+</html>
