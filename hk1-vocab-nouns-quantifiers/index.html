@@ -76,7 +76,11 @@ h1 { font-family: var(--font-display); font-size: clamp(24px, 5vw, 34px); line-h
 .meter { flex: 1; min-width: 90px; height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .meter i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .08s linear; }
 .rmsg { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
-.optspk { margin: -6px 0 10px 8px; }
+.optrow { display: flex; align-items: center; gap: 8px; }
+.swrap { display: inline-flex; align-items: center; gap: 4px; }
+.swspk { padding: 4px 7px; font-size: 15px; }
+.optrow .opt { flex: 1 1 auto; min-width: 0; }
+.optspk { margin: 0; flex: 0 0 auto; }
 .wchip { font: inherit; font-size: 17px; padding: 9px 14px; border-radius: 10px; cursor: pointer;
   border: 2px solid var(--line); background: var(--surface); color: var(--ink); }
 .wchip:hover { border-color: var(--accent); }
@@ -310,8 +314,10 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
       var rs = sortState(s);
       var left = it.items.filter(function (x) { return !rs.place[x.w]; });
       h += '<div class="ordpool">' + left.map(function (x) {
-        return '<button type="button" draggable="true" class="wchip' + (rs.sel === x.w ? " sel" : "") + '" data-sw="' + esc(x.w) + '">'
+        var ch = '<button type="button" draggable="true" class="wchip' + (rs.sel === x.w ? " sel" : "") + '" data-sw="' + esc(x.w) + '">'
           + esc(x.w) + (it.gloss && it.gloss[x.w] ? '<small>' + esc(it.gloss[x.w]) + "</small>" : "") + "</button>";
+        if (it.sayWords) ch = '<span class="swrap">' + ch + '<button type="button" class="spk swspk" data-say="' + esc(x.w) + '" aria-label="Nghe">🔊</button></span>';
+        return ch;
       }).join("") + (left.length ? "" : '<span class="muted">Em đã xếp hết rồi.</span>') + "</div>";
       h += '<div class="sortbox">' + it.groups.map(function (g) {
         var mine = it.items.filter(function (x) { return rs.place[x.w] === g.k; });
@@ -379,8 +385,9 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
       it.o.forEach(function (o, j) {
         var c = "opt"; if (r.wrong && r.wrong.indexOf(j) > -1) c += " wrong"; if (done && j === it.a) c += " right";
         var dis = done || (r.wrong && r.wrong.indexOf(j) > -1);
-        h += '<button class="' + c + '" data-o="' + j + '"' + (dis ? " disabled" : "") + "><span>" + o + "</span></button>";
-        if (it.sayOpts) h += '<button type="button" class="spk optspk" data-say="' + esc(strip(it.o[j])) + '" aria-label="Nghe">🔊</button>';
+        var ob = '<button class="' + c + '" data-o="' + j + '"' + (dis ? " disabled" : "") + "><span>" + o + "</span></button>";
+        if (it.sayOpts) ob = '<div class="optrow">' + ob + '<button type="button" class="spk optspk" data-say="' + esc(strip(it.o[j])) + '" aria-label="Nghe">🔊</button></div>';
+        h += ob;
       });
       h += "</div>";
     } else {
@@ -429,6 +436,13 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
       u.btn.disabled = !supported || (!R.enabled && !R.recording);
       u.msg.textContent = !supported ? "Trình duyệt này chưa hỗ trợ ghi âm. Hãy mở trang bằng Chrome hoặc Safari mới." : (R.msg || "");
       if (R.blob && !R.recording) { u.done.hidden = false; u.audio.src = R.url; u.time.textContent = fmt(R.dur) + " / " + fmt(R.MAX); } else { u.done.hidden = true; }
+
+      // ghi xong thì bỏ con trỏ khỏi nút ghi âm, để Enter đi tiếp chứ không ghi lại
+      if (R.blob && !R.recording && document.activeElement === u.btn) {
+        try { u.btn.blur(); } catch (e) {}
+        var nx = document.getElementById("next");
+        if (nx && !nx.disabled) { try { nx.focus(); } catch (e) {} }
+      }
     };
     R.mount = function (host) {
       host.innerHTML = '<div class="rec-top"><button type="button" class="btn primary rb"></button><span class="rec-time">00:00 / ' + fmt(R.MAX) + '</span><div class="meter" aria-hidden="true"><i></i></div></div><p class="sub rmsg" role="status"></p><div class="rdone" hidden><audio controls></audio></div>';

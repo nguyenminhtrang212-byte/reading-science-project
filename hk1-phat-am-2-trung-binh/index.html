@@ -77,6 +77,8 @@ h1 { font-family: var(--font-display); font-size: clamp(24px, 5vw, 34px); line-h
 .meter i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .08s linear; }
 .rmsg { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
 .optrow { display: flex; align-items: center; gap: 8px; }
+.swrap { display: inline-flex; align-items: center; gap: 4px; }
+.swspk { padding: 4px 7px; font-size: 15px; }
 .optrow .opt { flex: 1 1 auto; min-width: 0; }
 .optspk { margin: 0; flex: 0 0 auto; }
 .wchip { font: inherit; font-size: 17px; padding: 9px 14px; border-radius: 10px; cursor: pointer;
@@ -314,8 +316,10 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
       var rs = sortState(s);
       var left = it.items.filter(function (x) { return !rs.place[x.w]; });
       h += '<div class="ordpool">' + left.map(function (x) {
-        return '<button type="button" draggable="true" class="wchip' + (rs.sel === x.w ? " sel" : "") + '" data-sw="' + esc(x.w) + '">'
+        var ch = '<button type="button" draggable="true" class="wchip' + (rs.sel === x.w ? " sel" : "") + '" data-sw="' + esc(x.w) + '">'
           + esc(x.w) + (it.gloss && it.gloss[x.w] ? '<small>' + esc(it.gloss[x.w]) + "</small>" : "") + "</button>";
+        if (it.sayWords) ch = '<span class="swrap">' + ch + '<button type="button" class="spk swspk" data-say="' + esc(x.w) + '" aria-label="Nghe">🔊</button></span>';
+        return ch;
       }).join("") + (left.length ? "" : '<span class="muted">Em đã xếp hết rồi.</span>') + "</div>";
       h += '<div class="sortbox">' + it.groups.map(function (g) {
         var mine = it.items.filter(function (x) { return rs.place[x.w] === g.k; });
