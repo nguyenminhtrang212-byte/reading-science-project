@@ -76,7 +76,9 @@ h1 { font-family: var(--font-display); font-size: clamp(24px, 5vw, 34px); line-h
 .meter { flex: 1; min-width: 90px; height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .meter i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .08s linear; }
 .rmsg { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
-.optspk { margin: -6px 0 10px 8px; }
+.optrow { display: flex; align-items: center; gap: 8px; }
+.optrow .opt { flex: 1 1 auto; min-width: 0; }
+.optspk { margin: 0; flex: 0 0 auto; }
 .wchip { font: inherit; font-size: 17px; padding: 9px 14px; border-radius: 10px; cursor: pointer;
   border: 2px solid var(--line); background: var(--surface); color: var(--ink); }
 .wchip:hover { border-color: var(--accent); }
@@ -381,8 +383,9 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
       it.o.forEach(function (o, j) {
         var c = "opt"; if (r.wrong && r.wrong.indexOf(j) > -1) c += " wrong"; if (done && j === it.a) c += " right";
         var dis = done || (r.wrong && r.wrong.indexOf(j) > -1);
-        h += '<button class="' + c + '" data-o="' + j + '"' + (dis ? " disabled" : "") + "><span>" + o + "</span></button>";
-        if (it.sayOpts) h += '<button type="button" class="spk optspk" data-say="' + esc(strip(it.o[j])) + '" aria-label="Nghe">🔊</button>';
+        var ob = '<button class="' + c + '" data-o="' + j + '"' + (dis ? " disabled" : "") + "><span>" + o + "</span></button>";
+        if (it.sayOpts) ob = '<div class="optrow">' + ob + '<button type="button" class="spk optspk" data-say="' + esc(strip(it.o[j])) + '" aria-label="Nghe">🔊</button></div>';
+        h += ob;
       });
       h += "</div>";
     } else {
