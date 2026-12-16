@@ -431,6 +431,13 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
       u.btn.disabled = !supported || (!R.enabled && !R.recording);
       u.msg.textContent = !supported ? "Trình duyệt này chưa hỗ trợ ghi âm. Hãy mở trang bằng Chrome hoặc Safari mới." : (R.msg || "");
       if (R.blob && !R.recording) { u.done.hidden = false; u.audio.src = R.url; u.time.textContent = fmt(R.dur) + " / " + fmt(R.MAX); } else { u.done.hidden = true; }
+
+      // ghi xong thì bỏ con trỏ khỏi nút ghi âm, để Enter đi tiếp chứ không ghi lại
+      if (R.blob && !R.recording && document.activeElement === u.btn) {
+        try { u.btn.blur(); } catch (e) {}
+        var nx = document.getElementById("next");
+        if (nx && !nx.disabled) { try { nx.focus(); } catch (e) {} }
+      }
     };
     R.mount = function (host) {
       host.innerHTML = '<div class="rec-top"><button type="button" class="btn primary rb"></button><span class="rec-time">00:00 / ' + fmt(R.MAX) + '</span><div class="meter" aria-hidden="true"><i></i></div></div><p class="sub rmsg" role="status"></p><div class="rdone" hidden><audio controls></audio></div>';
