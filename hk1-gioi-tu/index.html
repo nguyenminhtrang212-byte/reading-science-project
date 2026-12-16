@@ -71,6 +71,20 @@ h1 { font-family: var(--font-display); font-size: clamp(24px, 5vw, 34px); line-h
   border: 2px solid var(--line); background: var(--surface); color: var(--ink); }
 .wchip:hover { border-color: var(--accent); }
 .wchip.put { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.wchip.sel { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 0 0 3px var(--soft); }
+.sortbox { display: grid; gap: 12px; margin-top: 16px; }
+.sortg { border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface); }
+.sortg.open { border-color: var(--accent); border-style: dashed; cursor: pointer; }
+.sgh { font-weight: 700; font-size: 14px; color: var(--accent); margin-bottom: 8px; }
+.sgi { display: flex; flex-wrap: wrap; gap: 8px; min-height: 36px; align-items: center; }
+.dropbtn { display: block; width: 100%; margin-top: 10px; font: inherit; font-size: 15px; cursor: pointer;
+  padding: 9px 12px; border-radius: 10px; border: 2px dashed var(--accent); background: var(--soft); color: var(--ink); }
+.dropbtn:hover { background: var(--accent); color: var(--accent-ink); }
+.passage { line-height: 2.5; font-size: 17px; margin-top: 14px; }
+.clz { font: inherit; font-size: 16px; padding: 4px 8px; border: 2px solid var(--line); border-radius: 8px;
+  background: var(--surface); color: var(--ink); width: 110px; }
+.clz:focus { outline: none; border-color: var(--accent); }
+.clz.ok { border-color: var(--accent); background: var(--soft); font-weight: 700; }
 .lbl .ent { display: block; font-size: 11px; opacity: .75; }
 .namerow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
 .npart { display: flex; flex-direction: column; gap: 5px; }
@@ -256,12 +270,49 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
   function qScene(s) {
     var it = s.it, r = S.res[s.id] || { tries: 0, wrong: [] }, done = !!r.done, h = "";
     if (r.exp) return expScene(s, r);
-    var tags = { mc: "Chọn đáp án", fill: "Điền từ", err: "Tìm lỗi sai", rw: "Viết lại câu", listen: "Nghe và chép lại", lmc: "Nghe và chọn nghĩa", free: "Em tự viết", order: "Sắp xếp thành câu" };
+    var tags = { mc: "Chọn đáp án", fill: "Điền từ", err: "Tìm lỗi sai", rw: "Viết lại câu", listen: "Nghe và chép lại", lmc: "Nghe và chọn nghĩa", free: "Em tự viết", order: "Sắp xếp thành câu", sort: "Xếp vào nhóm", cloze: "Điền vào bài đọc" };
     h += '<div class="card" data-q="' + s.id + '"><div class="muted">Câu ' + s.n + "/" + NQ + " · <b>" + s.stage + "</b> · " + (it.tag || tags[it.t]) + "</div>";
     if (s.lead) h += '<div class="teacher"><div class="av">Cô</div><div class="tx">' + s.lead + "</div></div>";
     h += '<div class="q">' + it.p + (it.say && !it.big ? ' <button class="spk" data-say="' + esc(it.say) + '" aria-label="Nghe">🔊</button>' : "") + "</div>";
     if (it.big) h += '<div class="bigsay"><button class="btn primary" id="bigPlay" type="button">🔊 Nghe lại</button>'
       + '<p class="muted">Em nghe kỹ, cần bao nhiêu lần cũng được.</p></div>';
+    if (isSort(it)) {
+      var rs = sortState(s);
+      var left = it.items.filter(function (x) { return !rs.place[x.w]; });
+      h += '<div class="ordpool">' + left.map(function (x) {
+        return '<button type="button" class="wchip' + (rs.sel === x.w ? " sel" : "") + '" data-sw="' + esc(x.w) + '">' + esc(x.w) + "</button>";
+      }).join("") + (left.length ? "" : '<span class="muted">Em đã xếp hết rồi.</span>') + "</div>";
+      h += '<div class="sortbox">' + it.groups.map(function (g) {
+        var mine = it.items.filter(function (x) { return rs.place[x.w] === g.k; });
+        return '<div class="sortg' + (rs.sel ? " open" : "") + '">'
+          + '<div class="sgh">' + esc(g.label) + "</div>"
+          + '<div class="sgi">' + (mine.length
+              ? mine.map(function (x) { return '<button type="button" class="wchip put" data-sw="' + esc(x.w) + '">' + esc(x.w) + "</button>"; }).join("")
+              : '<span class="muted">chưa có từ nào</span>') + "</div>"
+          + (rs.sel && !done ? '<button type="button" class="dropbtn" data-sg="' + esc(g.k) + '">⬇ Thả <b>' + esc(rs.sel) + "</b> vào đây</button>" : "")
+          + "</div>";
+      }).join("") + "</div>";
+      if (!done) h += '<div class="freerow"><span class="muted">Chạm một từ, rồi chạm vào nhóm. Chạm từ đã xếp để lấy ra.</span>'
+        + '<button class="btn primary" id="sortGo"' + (left.length ? " disabled" : "") + ">Kiểm tra</button></div>";
+      if (done) h += '<div class="fb ' + (rs.shown ? "info" : "ok") + '">'
+        + (rs.shown ? "<b>Đáp án đúng:</b> " + it.items.map(function (x) { return x.w + " → " + x.g; }).join(" · ") + ". " : "<b>Đúng hết!</b> ")
+        + it.x + "</div>";
+      return h + "</div>";
+    }
+    if (isCloze(it)) {
+      var rc = clozeState(s), n = 0;
+      var body = String(it.text).replace(/\{\{(\d+)\}\}/g, function (m, k) {
+        var i = +k - 1, v = rc.fill[i] || "", lk = rc.lock[i] || done;
+        return '<input class="clz' + (lk ? " ok" : "") + '" id="clz' + i + '" value="' + esc(done && !rc.lock[i] ? it.blanks[i].acc[0] : v) + '"'
+          + (lk ? " disabled" : "") + ' size="8">';
+      });
+      h += '<div class="passage">' + body + "</div>";
+      if (!done) h += '<div class="freerow"><span class="muted" id="clzN"></span>'
+        + '<button class="btn primary" id="clzGo">Kiểm tra</button></div>';
+      if (done) h += '<div class="fb ' + (rc.shown ? "info" : "ok") + '">'
+        + (rc.shown ? "<b>Cô đã điền giúp em những chỗ còn thiếu.</b> " : "<b>Em điền đúng hết!</b> ") + it.x + "</div>";
+      return h + "</div>";
+    }
     if (isOrd(it)) {
       var ro = ordState(s), bu = ro.built, po = ro.shuf.filter(function (k) { return bu.indexOf(k) < 0; });
       h += '<div class="ordline">' + (bu.length
@@ -301,13 +352,14 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
   /* Một trang giải thích riêng, hiện ngay khi học sinh trả lời sai. */
   function expScene(s, r) {
     var it = s.it, out = !!r.done;
-    var dap = isMC(it) ? strip(it.o[it.a]) : it.acc[0];
+    var dap = isMC(it) ? strip(it.o[it.a]) : (it.acc ? it.acc[0] : "");
     var h = '<div class="card" data-q="' + s.id + '"><div class="muted">Giải thích · Câu ' + s.n + "/" + NQ + "</div>";
     h += "<h2>" + (out ? "Em xem lại chỗ này nhé" : "Chưa đúng rồi") + "</h2>";
     if (!it.hide) h += '<div class="q">' + it.p + "</div>";
-    if (r.ans) h += '<p class="pick">Em trả lời: <b>' + esc(r.ans) + "</b></p>";
+    if (r.nbad) h += '<p class="pick">Em còn <b>' + r.nbad + "</b> chỗ chưa đúng. Những chỗ đã đúng cô giữ nguyên cho em.</p>";
+    else if (r.ans) h += '<p class="pick">Em trả lời: <b>' + esc(r.ans) + "</b></p>";
     h += '<div class="teacher"><div class="av">Cô</div><div class="tx">' + (it.hint || "Em đọc lại phần lý thuyết cô vừa giảng nhé.") + "</div></div>";
-    if (out) h += '<div class="fb info"><b>Đáp án đúng: ' + esc(dap) + "</b>. " + it.x + "</div>";
+    if (out) h += '<div class="fb info">' + (dap ? "<b>Đáp án đúng: " + esc(dap) + "</b>. " : "") + it.x + "</div>";
     else h += '<p class="muted">Em còn ' + (maxTries(it) - r.tries) + " lượt thử nữa.</p>";
     h += '<div style="margin-top:14px"><button class="btn primary" id="expGo">' + (out ? "Em đã hiểu, đi tiếp" : "Em đã hiểu, thử lại") + "</button></div>";
     return h + "</div>";
@@ -315,6 +367,66 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
   function isMC(it) { return it.t === "mc" || it.t === "lmc"; }
   function isFree(it) { return it.t === "free"; }
   function isOrd(it) { return it.t === "order"; }
+  function isSort(it) { return it.t === "sort"; }
+  function isCloze(it) { return it.t === "cloze"; }
+  function sortState(s) {
+    var r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
+    if (!r.place) r.place = {};
+    return r;
+  }
+  function sortTap(s, w) {
+    var r = sortState(s); if (r.done) return;
+    if (r.place[w]) { delete r.place[w]; r.sel = null; }
+    else r.sel = (r.sel === w ? null : w);
+    save(); render();
+  }
+  function sortDrop(s, g) {
+    var r = sortState(s); if (r.done || !r.sel) return;
+    r.place[r.sel] = g; r.sel = null; save(); render();
+  }
+  function answerSort(s) {
+    var it = s.it, r = sortState(s);
+    if (r.done || Object.keys(r.place).length < it.items.length) return;
+    var bad = it.items.filter(function (x) { return r.place[x.w] !== x.g; });
+    var ok = bad.length === 0;
+    r.tries++; if (r.first === null) r.first = ok;
+    r.ans = it.items.map(function (x) { return x.w + "=" + (r.place[x.w] || "?"); }).join(", ");
+    if (ok) r.done = true;
+    else {
+      r.wrong.push(bad.length + " từ sai");
+      bad.forEach(function (x) { delete r.place[x.w]; });
+      if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; }
+      r.exp = true; r.nbad = bad.length;
+    }
+    save(); render();
+  }
+  function clozeState(s) {
+    var r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
+    if (!r.fill) r.fill = [];
+    if (!r.lock) r.lock = [];
+    return r;
+  }
+  function answerCloze(s) {
+    var it = s.it, r = clozeState(s);
+    if (r.done) return;
+    it.blanks.forEach(function (b, i) {
+      var el = $("#clz" + i); if (el && !el.disabled) r.fill[i] = el.value.trim();
+    });
+    var bad = 0;
+    it.blanks.forEach(function (b, i) {
+      var good = b.acc.some(function (a) { return norm(a) === norm(r.fill[i] || ""); });
+      if (good) r.lock[i] = true; else bad++;
+    });
+    r.tries++; if (r.first === null) r.first = bad === 0;
+    r.ans = r.fill.join(" | ");
+    if (bad === 0) r.done = true;
+    else {
+      r.wrong.push(bad + " chỗ sai");
+      if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; }
+      r.exp = true; r.nbad = bad;
+    }
+    save(); render();
+  }
   function ordState(s) {
     var r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
     if (!r.shuf) {
@@ -407,6 +519,26 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
         if (eg) eg.onclick = function () { var q = S.res[s.id]; if (q) { q.exp = false; save(); render(); } };
       } else if (isMC(s.it)) {
         Array.prototype.forEach.call(st.querySelectorAll("[data-o]"), function (b) { b.onclick = function () { answerMC(s, +b.getAttribute("data-o")); }; });
+      } else if (isSort(s.it)) {
+        Array.prototype.forEach.call(st.querySelectorAll("[data-sw]"), function (b) {
+          b.onclick = function () { sortTap(s, b.getAttribute("data-sw")); }; });
+        Array.prototype.forEach.call(st.querySelectorAll("[data-sg]"), function (b) {
+          b.onclick = function () { sortDrop(s, b.getAttribute("data-sg")); }; });
+        var sg = $("#sortGo"); if (sg) sg.onclick = function () { answerSort(s); };
+      } else if (isCloze(s.it)) {
+        var cg = $("#clzGo"), cn = $("#clzN"), nb = s.it.blanks.length;
+        var upn = function () {
+          var f = 0;
+          for (var i = 0; i < nb; i++) { var e2 = $("#clz" + i); if (e2 && e2.value.trim()) f++; }
+          if (cn) cn.textContent = "Đã điền " + f + "/" + nb + " chỗ";
+        };
+        for (var i2 = 0; i2 < nb; i2++) {
+          var ce = $("#clz" + i2);
+          if (ce && !ce.disabled) { ce.addEventListener("input", upn); }
+        }
+        upn();
+        if (cg) cg.onclick = function () { answerCloze(s); };
+        for (var i3 = 0; i3 < nb; i3++) { var c3 = $("#clz" + i3); if (c3 && !c3.disabled) { try { c3.focus(); } catch (e) {} break; } }
       } else if (isOrd(s.it)) {
         Array.prototype.forEach.call(st.querySelectorAll("[data-w]"), function (b) {
           b.onclick = function () { ordPut(s, +b.getAttribute("data-w")); }; });
@@ -448,6 +580,7 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
       if (r.exp) el = $("#expGo");
       else if (isFree(s.it)) { el = solved(s.id) ? $("#next") : $("#freeIn"); }
       else if (isOrd(s.it)) { el = solved(s.id) ? $("#next") : ($("#ordGo") && !$("#ordGo").disabled ? $("#ordGo") : null); }
+      else if (isSort(s.it) || isCloze(s.it)) { el = solved(s.id) ? $("#next") : null; }
       else if (!isMC(s.it)) { var a = $("#ans"); el = (a && !a.disabled) ? a : $("#next"); }
       else if (solved(s.id)) el = $("#next");
     }
@@ -494,7 +627,7 @@ table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px
     var details = [], sc = scoreInfo();
     SC.forEach(function (s) {
       if (s.k !== "q") return;
-      var r = S.res[s.id] || {}, it = s.it, correct = isMC(it) ? strip(it.o[it.a]) : (it.acc ? it.acc[0] : "");
+      var r = S.res[s.id] || {}, it = s.it, correct = isMC(it) ? strip(it.o[it.a]) : (it.acc ? it.acc[0] : (it.blanks ? it.blanks.map(function (b) { return b.acc[0]; }).join(" | ") : ""));
       details.push({ part: s.stage, question: strip(it.p), answer: r.ans || "", correct: correct, result: (r.first && !r.shown ? "✅ Đúng lần đầu" : "❌ Sai lần đầu") + (r.tries > 1 ? " (" + r.tries + " lượt thử)" : "") + (r.shown ? ", đã xem đáp án" : "") });
     });
     var ok = await post({ type: "submit", name: S.name.trim(), lesson: LESSON, summary: { recordings: 0, avg: null, full: null, writes: "Grammar", quiz: sc.ok + "/" + sc.total }, details: details });

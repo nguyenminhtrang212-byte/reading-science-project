@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>to V hay V-ing sau động từ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fbf6f1; --surface: #ffffff; --ink: #14202e; --muted: #55667a; --line: #d9e1ea;
+  --accent: #b8520d; --accent-ink: #ffffff; --soft: #fbf1e8;
+  --bad: #b8400d; --good: #11713b; --badbg: #fbe9e1; --goodbg: #e2f4e8; --warm: #fff6dc; --warmline: #e8c96a;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1620; --surface: #162130; --ink: #e8eef6; --muted: #9db0c6; --line: #2a3a50;
+    --accent: #f2a35e; --accent-ink: #2a1403; --soft: #3a2412;
+    --bad: #ff9a66; --good: #6fe0a0; --badbg: #3a2418; --goodbg: #14301f; --warm: #33290f; --warmline: #6b5a14; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.65; padding-bottom: 130px; }
+button, select, input { font: inherit; color: inherit; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+header.top { padding: 18px 0 8px; }
+.kicker-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.kicker { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: .02em; }
+.voice { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.voice select { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 10px; min-height: 40px; max-width: 220px; font-size: 14px; }
+h1 { font-family: var(--font-display); font-size: clamp(24px, 5vw, 34px); line-height: 1.15; margin: 6px 0 12px; text-wrap: balance; }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; font-size: 13.5px; display: inline-flex; gap: 6px; align-items: center; min-height: 34px; cursor: pointer; }
+.chip .n { display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: var(--line); font-size: 11.5px; font-weight: 600; }
+.chip.cur { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.chip.cur .n { background: var(--accent); color: var(--accent-ink); }
+.chip.done .n { background: var(--good); color: #fff; }
+.chip.lock { opacity: .55; cursor: not-allowed; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 18px; min-height: 46px; font-weight: 500; cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; margin: 14px 0; }
+.card h2 { font-family: var(--font-display); font-size: 24px; line-height: 1.25; margin: 4px 0 8px; }
+.card h3 { font-size: 18px; margin: 18px 0 6px; color: var(--accent); }
+.muted { color: var(--muted); }
+.badge { display: inline-block; font-size: 12.5px; font-weight: 600; letter-spacing: .03em; padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--accent); border: 1px solid var(--line); }
+.teacher { display: flex; gap: 12px; align-items: flex-start; background: var(--warm); border: 1px solid var(--warmline); border-radius: 16px; padding: 12px 14px; margin: 12px 0; }
+.teacher .av { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+.teacher .tx { font-size: 16.5px; }
+.formula { background: var(--soft); border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; padding: 10px 14px; margin: 10px 0; font-weight: 600; font-size: 18px; }
+.ex { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.ex .t { font-size: 18px; }
+.pick { background: var(--soft); border-radius: 10px; padding: 8px 12px; margin: 10px 0; }
+.bigsay { text-align: center; margin: 18px 0 8px; }
+.bigsay .btn { font-size: 20px; padding: 14px 26px; }
+.bigsay .muted { margin-top: 8px; }
+.enterhint { text-align: center; font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.freebox { width: 100%; box-sizing: border-box; font: inherit; font-size: 17px; line-height: 1.6;
+  padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface);
+  color: var(--ink); resize: vertical; margin-top: 10px; }
+.freebox:focus { outline: none; border-color: var(--accent); }
+.freerow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.ordline { min-height: 58px; border: 2px dashed var(--line); border-radius: 12px; padding: 10px;
+  margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--soft); }
+.ordpool { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.wchip { font: inherit; font-size: 17px; padding: 9px 14px; border-radius: 10px; cursor: pointer;
+  border: 2px solid var(--line); background: var(--surface); color: var(--ink); }
+.wchip:hover { border-color: var(--accent); }
+.wchip.put { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.wchip.sel { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 0 0 3px var(--soft); }
+.sortbox { display: grid; gap: 12px; margin-top: 16px; }
+.sortg { border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface); }
+.sortg.open { border-color: var(--accent); border-style: dashed; cursor: pointer; }
+.sgh { font-weight: 700; font-size: 14px; color: var(--accent); margin-bottom: 8px; }
+.sgi { display: flex; flex-wrap: wrap; gap: 8px; min-height: 36px; align-items: center; }
+.dropbtn { display: block; width: 100%; margin-top: 10px; font: inherit; font-size: 15px; cursor: pointer;
+  padding: 9px 12px; border-radius: 10px; border: 2px dashed var(--accent); background: var(--soft); color: var(--ink); }
+.dropbtn:hover { background: var(--accent); color: var(--accent-ink); }
+.passage { line-height: 2.5; font-size: 17px; margin-top: 14px; }
+.clz { font: inherit; font-size: 16px; padding: 4px 8px; border: 2px solid var(--line); border-radius: 8px;
+  background: var(--surface); color: var(--ink); width: 110px; }
+.clz:focus { outline: none; border-color: var(--accent); }
+.clz.ok { border-color: var(--accent); background: var(--soft); font-weight: 700; }
+.lbl .ent { display: block; font-size: 11px; opacity: .75; }
+.namerow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.npart { display: flex; flex-direction: column; gap: 5px; }
+.npart span { font-size: 13px; font-weight: 700; color: var(--accent); }
+.npart .name { width: 100%; box-sizing: border-box; }
+@media (max-width: 430px) { .namerow { grid-template-columns: 1fr; } }
+.tbl { overflow-x: auto; }
+.wl { line-height: 1.9; }
+.ex b { color: var(--accent); }
+.spk { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font-size: 17px; cursor: pointer; flex: none; }
+.spk.big { width: 58px; height: 58px; font-size: 24px; background: var(--accent); color: var(--accent-ink); }
+table.t { width: 100%; border-collapse: collapse; font-size: 16px; margin: 8px 0; }
+table.t th, table.t td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+table.t th { background: var(--soft); }
+table.m td:nth-child(1) { color: var(--bad); }
+table.m td:nth-child(2) { color: var(--good); font-weight: 600; }
+.opts { display: grid; gap: 10px; margin-top: 14px; }
+.opts.two { grid-template-columns: 1fr 1fr; }
+@media (max-width: 520px) { .opts.two { grid-template-columns: 1fr; } }
+.opt { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 2px solid var(--line); background: var(--surface); border-radius: 14px; padding: 12px 16px; min-height: 54px; text-align: left; cursor: pointer; font-size: 18px; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt.right { border-color: var(--good); background: var(--goodbg); }
+.opt.wrong { border-color: var(--bad); background: var(--badbg); opacity: .8; }
+.opt:disabled { cursor: default; }
+.q { font-size: 20px; line-height: 1.55; margin: 6px 0 4px; }
+.q .sentence { font-size: 20px; }
+.fillrow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+input.ans { flex: 1; min-width: 200px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 50px; font-size: 18px; background: var(--surface); }
+input.ans:disabled { opacity: .8; }
+input.ans.right { border-color: var(--good); background: var(--goodbg); }
+.fb { margin-top: 14px; padding: 12px 16px; border-radius: 12px; font-size: 16.5px; }
+.fb.ok { background: var(--goodbg); border: 1px solid var(--good); }
+.fb.no { background: var(--badbg); border: 1px solid var(--bad); }
+.fb.info { background: var(--soft); border: 1px solid var(--line); }
+.tick { display: flex; gap: 10px; align-items: center; margin-top: 16px; font-size: 16px; cursor: pointer; }
+.tick input { width: 22px; height: 22px; accent-color: var(--accent); }
+input.name { width: 100%; max-width: 380px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 48px; background: var(--surface); }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding: 10px 0 14px; }
+.dock .wrap { display: grid; gap: 8px; }
+.bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+.dockrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dockrow .lbl { font-size: 14px; color: var(--muted); text-align: center; flex: 1; }
+.note { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: var(--soft); border: 1px solid var(--line); }
+.note.ok { background: var(--goodbg); border-color: var(--good); }
+.note.err { background: var(--badbg); border-color: var(--bad); }
+.stage { min-height: 300px; }
+table.res { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 10px; }
+table.res td, table.res th { border-top: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker-row">
+      <div class="kicker">Ngữ pháp · to V hay V-ing sau động từ</div>
+      <label class="voice">Giọng đọc <select id="voiceSel" aria-label="Chọn giọng đọc"></select></label>
+    </div>
+    <h1>to V hay V-ing sau động từ</h1>
+    <div class="steps" id="steps"></div>
+  </header>
+  <main class="stage" id="stage"></main>
+</div>
+<div class="dock">
+  <div class="wrap">
+    <div class="bar"><i id="barfill" style="width:0"></i></div>
+    <div class="dockrow">
+      <button class="btn" id="back">← Quay lại</button>
+      <div class="lbl" id="lbl"><span></span></div>
+      <button class="btn primary" id="next">Tiếp tục →</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnf8X3_Xfk9F_8HQtBwSFU_s28sRjxKb0aFaHCA4ybmMJvgaztBAbdvaFzITdbVXBt/exec";
+  var CFG = {"id": "toving", "lesson": "To V hay V-ing sau dong tu", "kicker": "Ngữ pháp · to V hay V-ing sau động từ", "hello": "Chào em, hôm nay mình học to V hay V-ing", "nameSay": "What is your full name?", "nameParts": ["Họ", "Tên đệm", "Tên"], "intro": "<p>Sau một động từ, động từ thứ hai phải đổi thành <b>to V</b> hoặc <b>V-ing</b>. Chọn cái nào là tuỳ vào động từ đứng trước.</p><p>Cô chia chúng làm <b>ba nhóm</b>: nhóm chỉ dùng V-ing, nhóm dùng được cả hai, và nhóm chỉ dùng to V. Học theo nhóm nhẹ hơn học từng từ rời rất nhiều.</p><p>Khoảng 20 phút. Cuối bài có một <b>bài đọc</b> để em dùng lại tất cả.</p>", "steps": ["Tên em", "Lý thuyết", "Bắt đầu", "Xếp nhóm", "Nghĩa nhóm B", "to hay V-ing", "Bài đọc", "Nộp bài"], "scenes": [{"k": "intro", "step": 0}, {"k": "teach", "step": 1, "title": "Ba nhóm động từ", "badge": "Lý thuyết", "tickText": "Em đã đọc ba nhóm", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Sau một động từ, động từ thứ hai không được để nguyên. Nó phải đổi thành <b>to V</b> hoặc <b>V-ing</b>. Chọn cái nào thì phụ thuộc vào <b>động từ thứ nhất</b>.</div></div><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Tiếng Anh chia các động từ đó làm <b>ba nhóm</b>. Em học theo nhóm sẽ nhẹ hơn học từng từ rời.</div></div><h3>Nhóm A · sau nó chỉ dùng <span style=\"color:var(--accent)\">V-ing</span></h3><p class=\"wl\">enjoy · avoid · finish · practise · mind · suggest · consider · imagine · admit · deny · keep · miss · risk · fancy · give up</p><div class=\"ex\"><span class=\"t\">I <b>enjoy reading</b> books before bed.</span> <button class=\"spk\" data-say=\"I enjoy reading books before bed.\" aria-label=\"Nghe\">🔊</button></div><div class=\"ex\"><span class=\"t\">She <b>avoided answering</b> my question.</span> <button class=\"spk\" data-say=\"She avoided answering my question.\" aria-label=\"Nghe\">🔊</button></div><h3>Nhóm B · dùng được <span style=\"color:var(--accent)\">cả hai</span></h3><p class=\"wl\"><b>Không đổi nghĩa:</b> like · love · hate · prefer · begin · start · continue</p><div class=\"ex\"><span class=\"t\">It <b>started raining</b> = It <b>started to rain</b>.</span> <button class=\"spk\" data-say=\"It started raining = It started to rain.\" aria-label=\"Nghe\">🔊</button></div><p class=\"wl\"><b>Đổi hẳn nghĩa:</b> stop · remember · forget · try · regret</p><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Nhóm đổi nghĩa này là phần quan trọng nhất của cả bài, cô cho hẳn một bảng ở dưới.</div></div><h3>Nhóm C · sau nó chỉ dùng <span style=\"color:var(--accent)\">to V</span></h3><p class=\"wl\">want · need · decide · hope · plan · promise · agree · refuse · expect · learn · offer · manage · afford · seem · pretend</p><div class=\"ex\"><span class=\"t\">They <b>decided to go</b> home early.</span> <button class=\"spk\" data-say=\"They decided to go home early.\" aria-label=\"Nghe\">🔊</button></div><div class=\"ex\"><span class=\"t\">He <b>promised to help</b> me.</span> <button class=\"spk\" data-say=\"He promised to help me.\" aria-label=\"Nghe\">🔊</button></div><h3>Mẹo phân biệt nhóm A và nhóm C</h3><table class=\"t m\"><tr><th>Nhóm</th><th>Nhìn về đâu</th><th>Vì sao</th></tr><tr><td><b>A</b> → V-ing</td><td>việc <b>đã hoặc đang</b> xảy ra</td><td>thích, tránh, làm xong, tập, giữ — đều nói về việc đã có thật</td></tr><tr><td><b>C</b> → to V</td><td>việc <b>chưa</b> xảy ra, hướng tới <b>tương lai</b></td><td>muốn, định, hứa, hy vọng, đồng ý — đều nói về việc sắp làm</td></tr></table><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Chữ <b>to</b> giống một mũi tên chỉ về phía trước. Động từ nào mang nghĩa <i>hướng tới, sắp làm</i> thì đi với <b>to</b>. Động từ nào nói về việc <i>đã có, đang diễn ra</i> thì đi với <b>V-ing</b>.</div></div>"}, {"k": "teach", "step": 1, "title": "Nhóm B đổi nghĩa — bảng cần thuộc", "badge": "", "tickText": "Em đã hiểu năm cặp này", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Năm động từ dưới đây dùng được cả hai dạng, nhưng <b>nghĩa khác hẳn nhau</b>. Đề thi rất thích hỏi đúng chỗ này.</div></div><div class=\"tbl\"><table class=\"t m\"><tr><th>Động từ</th><th>+ V-ing</th><th>+ to V</th></tr><tr><td><b>stop</b></td><td>dừng <b>hẳn</b> việc đó<br><i>He stopped smoking.</i><br>(bỏ thuốc)</td><td>dừng việc đang làm <b>để</b> làm việc khác<br><i>He stopped to smoke.</i><br>(dừng lại để hút thuốc)</td></tr><tr><td><b>remember</b></td><td>nhớ là <b>đã</b> làm<br><i>I remember locking the door.</i></td><td>nhớ <b>phải</b> làm<br><i>Remember to lock the door!</i></td></tr><tr><td><b>forget</b></td><td>quên là <b>đã</b> làm<br><i>I forget meeting him.</i></td><td>quên <b>phải</b> làm<br><i>Don't forget to call me.</i></td></tr><tr><td><b>try</b></td><td><b>thử</b> làm xem sao<br><i>Try turning it off and on.</i></td><td><b>cố gắng</b> làm<br><i>I tried to call you.</i></td></tr><tr><td><b>regret</b></td><td><b>hối hận</b> vì đã làm<br><i>I regret saying that.</i></td><td><b>lấy làm tiếc</b> phải báo<br><i>We regret to inform you…</i></td></tr></table></div><div class=\"formula\"><b>V-ing</b> nhìn về <b>quá khứ</b> — việc đã làm rồi<br><b>to V</b> nhìn về <b>tương lai</b> — việc sắp phải làm</div><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Quy luật này đúng với cả năm cặp. Em nhớ một câu đó là suy ra được hết, không cần học thuộc mười dòng.</div></div>"}, {"k": "teach", "step": 2, "title": "Bạn bắt đầu vào thực hiện nhé", "badge": "Bắt đầu", "tickText": "Em đã sẵn sàng", "html": "<div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Lý thuyết xong rồi. Giờ em bắt tay vào làm nhé.</div></div><div class=\"formula\">Bốn chặng phía trước</div><table class=\"t m\"><tr><th>Chặng</th><th>Em làm gì</th></tr><tr><td>1</td><td><b>Xếp 12 động từ</b> vào đúng nhóm A, B, C</td></tr><tr><td>2</td><td>Trả lời về <b>nghĩa</b> của nhóm B khi đi với to và khi đi với V-ing</td></tr><tr><td>3</td><td><b>10 câu</b> chọn to hay V-ing</td></tr><tr><td>4</td><td>Một <b>bài đọc</b> để em dùng lại tất cả, kèm điền giới từ</td></tr></table><div class=\"teacher\"><div class=\"av\">Cô</div><div class=\"tx\">Sai thì cô mở riêng một trang giải thích, rồi em thử lại. Em cứ đi chậm thôi.</div></div>"}, {"k": "q", "step": 3, "stage": "Xếp vào nhóm", "grp": null, "it": {"t": "sort", "tag": "Chạm để xếp", "p": "Chạm vào một động từ, rồi chạm vào nhóm mà em nghĩ nó thuộc về.", "groups": [{"k": "A", "label": "Nhóm A · chỉ V-ing"}, {"k": "B", "label": "Nhóm B · cả hai"}, {"k": "C", "label": "Nhóm C · chỉ to V"}], "items": [{"w": "enjoy", "g": "A"}, {"w": "avoid", "g": "A"}, {"w": "finish", "g": "A"}, {"w": "practise", "g": "A"}, {"w": "stop", "g": "B"}, {"w": "remember", "g": "B"}, {"w": "try", "g": "B"}, {"w": "forget", "g": "B"}, {"w": "want", "g": "C"}, {"w": "decide", "g": "C"}, {"w": "hope", "g": "C"}, {"w": "promise", "g": "C"}], "x": "Nhóm A nói về việc <b>đã hoặc đang</b> xảy ra nên dùng V-ing. Nhóm C nói về việc <b>sắp</b> xảy ra nên dùng to V. Nhóm B dùng được cả hai nhưng <b>đổi nghĩa</b>.", "hint": "Em thử dịch từng động từ ra tiếng Việt. Từ nào mang nghĩa <i>muốn, định, hứa, hy vọng</i> (việc chưa xảy ra) thì vào nhóm C. Từ nào mang nghĩa <i>thích, tránh, xong, tập</i> (việc đã có) thì vào nhóm A. Bốn từ còn lại là nhóm B."}, "lead": ""}, {"k": "q", "step": 4, "stage": "Nghĩa nhóm B", "grp": "p5", "it": {"t": "mc", "p": "<b>He stopped smoking.</b> nghĩa là gì?", "o": ["Anh ấy bỏ thuốc lá", "Anh ấy dừng lại để hút thuốc", "Anh ấy định hút thuốc"], "a": 0, "x": "<b>stop + V-ing</b> = dừng <b>hẳn</b> việc đó. Ở đây là bỏ hẳn thuốc lá.", "hint": "V-ing nhìn về việc <b>đã và đang</b> làm. Dừng việc đang làm đó lại nghĩa là gì?", "tag": "Chọn đáp án"}, "lead": ""}, {"k": "q", "step": 4, "stage": "Nghĩa nhóm B", "grp": "p5", "it": {"t": "mc", "p": "<b>He stopped to smoke.</b> nghĩa là gì?", "o": ["Anh ấy bỏ thuốc lá", "Anh ấy dừng việc đang làm để hút thuốc", "Anh ấy quên hút thuốc"], "a": 1, "x": "<b>stop + to V</b> = dừng việc đang làm <b>để</b> làm việc khác. Chữ <i>to</i> ở đây mang nghĩa <i>để</i>.", "hint": "Chữ <b>to</b> là mũi tên chỉ về phía trước — việc sắp làm. Vậy anh ấy dừng lại để làm gì?", "tag": "Chọn đáp án"}, "lead": ""}, {"k": "q", "step": 4, "stage": "Nghĩa nhóm B", "grp": "p5", "it": {"t": "mc", "p": "<b>Remember to lock the door!</b> nghĩa là gì?", "o": ["Nhớ là đã khoá cửa rồi", "Nhớ phải khoá cửa nhé", "Quên khoá cửa rồi"], "a": 1, "x": "<b>remember + to V</b> = nhớ <b>phải</b> làm (việc chưa làm). Còn <i>remember locking</i> mới là nhớ <b>đã</b> khoá.", "hint": "to V nhìn về tương lai — việc chưa làm. Vậy câu này là lời dặn hay lời kể lại?", "tag": "Chọn đáp án"}, "lead": ""}, {"k": "q", "step": 4, "stage": "Nghĩa nhóm B", "grp": "p5", "it": {"t": "mc", "p": "<b>I remember locking the door.</b> nghĩa là gì?", "o": ["Nhớ phải khoá cửa", "Nhớ là mình đã khoá cửa rồi", "Định khoá cửa"], "a": 1, "x": "<b>remember + V-ing</b> = nhớ là <b>đã</b> làm. V-ing nhìn về quá khứ.", "hint": "V-ing nhìn về quá khứ. Vậy cửa đã khoá chưa?", "tag": "Chọn đáp án"}, "lead": ""}, {"k": "q", "step": 4, "stage": "Nghĩa nhóm B", "grp": "p5", "it": {"t": "fill", "p": "Chia động từ: I tried ____ (call) you, but your phone was off.", "acc": ["to call"], "x": "<b>to call</b>. <i>try + to V</i> = <b>cố gắng</b> làm. Mình đã cố gọi nhưng không được.", "hint": "Mình <i>cố gắng</i> gọi, hay mình <i>thử</i> gọi xem sao? Vế sau cho biết việc đó không thành.", "tag": "Điền từ"}, "lead": ""}, {"k": "q", "step": 4, "stage": "Nghĩa nhóm B", "grp": "p5", "it": {"t": "fill", "p": "Chia động từ: The wifi is slow. Try ____ (turn) the router off and on.", "acc": ["turning"], "x": "<b>turning</b>. <i>try + V-ing</i> = <b>thử</b> làm xem có được không. Đây là một gợi ý để thử, không phải cố gắng.", "hint": "Đây là một lời gợi ý: <i>thử làm cách này xem sao</i>. Dạng nào mang nghĩa đó?", "tag": "Điền từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "to hay V-ing", "grp": "p6", "it": {"t": "fill", "p": "Chia động từ trong ngoặc:<br><b>I enjoy ____ (listen) to music in my free time.</b>", "acc": ["listening"], "x": "<b>listening</b>. <i>enjoy</i> thuộc nhóm A nên chỉ đi với V-ing.", "hint": "Em nhìn <b>động từ đứng trước</b> rồi hỏi: nó thuộc nhóm A, B hay C?", "tag": "Chia động từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "to hay V-ing", "grp": "p6", "it": {"t": "fill", "p": "Chia động từ trong ngoặc:<br><b>They decided ____ (visit) their grandparents last weekend.</b>", "acc": ["to visit"], "x": "<b>to visit</b>. <i>decide</i> thuộc nhóm C nên chỉ đi với to V.", "hint": "Em nhìn <b>động từ đứng trước</b> rồi hỏi: nó thuộc nhóm A, B hay C?", "tag": "Chia động từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "to hay V-ing", "grp": "p6", "it": {"t": "fill", "p": "Chia động từ trong ngoặc:<br><b>She avoided ____ (eat) too much fast food.</b>", "acc": ["eating"], "x": "<b>eating</b>. <i>avoid</i> thuộc nhóm A.", "hint": "Em nhìn <b>động từ đứng trước</b> rồi hỏi: nó thuộc nhóm A, B hay C?", "tag": "Chia động từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "to hay V-ing", "grp": "p6", "it": {"t": "fill", "p": "Chia động từ trong ngoặc:<br><b>We hope ____ (see) you again soon.</b>", "acc": ["to see"], "x": "<b>to see</b>. <i>hope</i> thuộc nhóm C.", "hint": "Em nhìn <b>động từ đứng trước</b> rồi hỏi: nó thuộc nhóm A, B hay C?", "tag": "Chia động từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "to hay V-ing", "grp": "p6", "it": {"t": "fill", "p": "Chia động từ trong ngoặc:<br><b>Have you finished ____ (do) your homework yet?</b>", "acc": ["doing"], "x": "<b>doing</b>. <i>finish</i> thuộc nhóm A.", "hint": "Em nhìn <b>động từ đứng trước</b> rồi hỏi: nó thuộc nhóm A, B hay C?", "tag": "Chia động từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "to hay V-ing", "grp": "p6", "it": {"t": "fill", "p": "Chia động từ trong ngoặc:<br><b>He promised ____ (help) me with my project.</b>", "acc": ["to help"], "x": "<b>to help</b>. <i>promise</i> thuộc nhóm C.", "hint": "Em nhìn <b>động từ đứng trước</b> rồi hỏi: nó thuộc nhóm A, B hay C?", "tag": "Chia động từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "to hay V-ing", "grp": "p6", "it": {"t": "fill", "p": "Chia động từ trong ngoặc:<br><b>My brother practises ____ (play) the guitar every evening.</b>", "acc": ["playing"], "x": "<b>playing</b>. <i>practise</i> thuộc nhóm A.", "hint": "Em nhìn <b>động từ đứng trước</b> rồi hỏi: nó thuộc nhóm A, B hay C?", "tag": "Chia động từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "to hay V-ing", "grp": "p6", "it": {"t": "fill", "p": "Chia động từ trong ngoặc:<br><b>Don't forget ____ (bring) your umbrella tomorrow.</b>", "acc": ["to bring"], "x": "<b>to bring</b>. <i>forget + to V</i> = quên <b>phải</b> làm. Mai chưa đến nên đây là việc sắp làm.", "hint": "Em nhìn <b>động từ đứng trước</b> rồi hỏi: nó thuộc nhóm A, B hay C?", "tag": "Chia động từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "to hay V-ing", "grp": "p6", "it": {"t": "fill", "p": "Chia động từ trong ngoặc:<br><b>I'll never forget ____ (meet) her for the first time.</b>", "acc": ["meeting"], "x": "<b>meeting</b>. <i>forget + V-ing</i> = quên là <b>đã</b> làm. Việc gặp đã xảy ra rồi.", "hint": "Em nhìn <b>động từ đứng trước</b> rồi hỏi: nó thuộc nhóm A, B hay C?", "tag": "Chia động từ"}, "lead": ""}, {"k": "q", "step": 5, "stage": "to hay V-ing", "grp": "p6", "it": {"t": "fill", "p": "Chia động từ trong ngoặc:<br><b>It started ____ (rain) when we were walking home.</b>", "acc": ["raining", "to rain"], "x": "<b>raining</b>. <i>start</i> thuộc nhóm B không đổi nghĩa, nên <i>to rain</i> cũng đúng. Ở đây cô lấy V-ing cho khớp với <i>were walking</i>.", "hint": "Em nhìn <b>động từ đứng trước</b> rồi hỏi: nó thuộc nhóm A, B hay C?", "tag": "Chia động từ"}, "lead": ""}, {"k": "q", "step": 6, "stage": "Bài đọc", "grp": null, "it": {"t": "cloze", "tag": "Điền 10 chỗ trống", "p": "Đọc cả bài một lượt trước, rồi điền vào mười chỗ trống. Có chỗ cần <b>to V</b> hoặc <b>V-ing</b>, có chỗ cần một <b>giới từ</b>.", "text": "<b>A weekend in the countryside</b><br><br>Last Saturday my family decided {{1}} to my grandparents' village. I was really excited {{2}} the trip because I am fond {{3}} the fresh air there. We arrived {{4}} nine o'clock in the morning.<br><br>My grandmother was busy in the kitchen. She suggested {{5}} some cakes together, so I practised {{6}} rice flour for the first time. It was harder than I expected! In the afternoon, my cousin and I went {{7}} the river and tried {{8}} fish. We caught nothing, but we enjoyed {{9}} by the water.<br><br>Before we left, my grandfather reminded us {{10}} back soon. I will never forget that peaceful weekend.", "blanks": [{"acc": ["to go", "to travel", "to drive"], "x": "<i>decide</i> thuộc nhóm C nên đi với <b>to V</b>."}, {"acc": ["about"], "x": "<b>be excited about</b> — giới từ cố định."}, {"acc": ["of"], "x": "<b>be fond of</b> — giới từ cố định, và sau nó là danh từ hoặc V-ing."}, {"acc": ["at"], "x": "<b>at</b> + giờ cụ thể: <i>at nine o'clock</i>."}, {"acc": ["making", "baking"], "x": "<i>suggest</i> thuộc nhóm A nên đi với <b>V-ing</b>."}, {"acc": ["mixing", "making", "using"], "x": "<i>practise</i> thuộc nhóm A nên đi với <b>V-ing</b>."}, {"acc": ["to"], "x": "<b>go to</b> + nơi chốn."}, {"acc": ["to catch"], "x": "<i>try + to V</i> = <b>cố gắng</b> làm. Câu sau cho biết hai bạn không bắt được con nào."}, {"acc": ["sitting", "being", "playing", "swimming"], "x": "<i>enjoy</i> thuộc nhóm A nên đi với <b>V-ing</b>."}, {"acc": ["to come", "to go", "to visit"], "x": "<b>remind somebody to do something</b> — luôn dùng to V."}], "x": "Bài này trộn hai thứ em vừa học: <b>động từ theo nhóm A/B/C</b> và <b>giới từ cố định</b>. Đây đúng là cách đề thi hỏi — không tách riêng từng phần.", "hint": "Em nhìn <b>từ ngay trước chỗ trống</b>. Nếu đó là một động từ thì hỏi nó thuộc nhóm nào. Nếu chỗ trống đứng sau <i>excited, fond, arrived, went</i> thì đó là chỗ của giới từ."}, "lead": ""}, {"k": "end", "step": 7}]};
+  var LESSON = CFG.lesson, KEY = "gram-" + CFG.id;
+  var $ = function (s) { return document.querySelector(s); };
+  function strip(h) { var d = document.createElement("div"); d.innerHTML = h; return d.textContent; }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function norm(s) { return String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9'\s-]/g, " ").replace(/\s+/g, " ").trim(); }
+
+  var S = { i: 0, name: "", tick: {}, res: {}, submitted: false };
+  try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv && typeof sv === "object") { S.name = sv.name || ""; S.tick = sv.tick || {}; S.res = sv.res || {}; S.submitted = !!sv.submitted; S.i = sv.i || 0; S.np = sv.np || null; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  /* speech */
+  var synth = window.speechSynthesis || null, voices = [], voiceName = "";
+  function loadVoices() {
+    if (!synth) return;
+    voices = synth.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+    var sel = $("#voiceSel"); sel.innerHTML = "";
+    if (!voices.length) { sel.innerHTML = "<option>Máy chưa có giọng đọc</option>"; return; }
+    voices.sort(function (a, b) { return (/en-GB/i.test(b.lang) ? 1 : 0) - (/en-GB/i.test(a.lang) ? 1 : 0); });
+    voices.forEach(function (v) { var o = document.createElement("option"); o.value = v.name; o.textContent = v.name + " (" + v.lang + ")"; sel.appendChild(o); });
+    if (!voiceName) voiceName = voices[0].name;
+    sel.value = voiceName;
+  }
+  if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+  $("#voiceSel").addEventListener("change", function (e) { voiceName = e.target.value; });
+  function say(t) {
+    if (!synth) { alert("Trình duyệt này chưa hỗ trợ đọc mẫu. Em thử mở bằng Chrome hoặc Safari."); return; }
+    synth.cancel();
+    var u = new SpeechSynthesisUtterance(t); u.lang = "en-GB"; u.rate = 0.9;
+    var v = voices.filter(function (x) { return x.name === voiceName; })[0]; if (v) { u.voice = v; u.lang = v.lang; }
+    synth.speak(u);
+  }
+  function bindSay(root) { Array.prototype.forEach.call(root.querySelectorAll("[data-say]"), function (b) { b.onclick = function (ev) { ev.stopPropagation(); say(b.getAttribute("data-say")); }; }); }
+
+  /* scenes */
+  var SC = CFG.scenes.map(function (s, n) { s.id = "s" + n; return s; });
+  /* Trộn ngẫu nhiên các câu hỏi trong cùng một nhóm. Thứ tự được lưu lại
+     để lần sau mở trang học sinh vẫn thấy đúng thứ tự cũ. */
+  (function () {
+    var groups = {}, any = false;
+    SC.forEach(function (s, i) { if (s.k === "q" && s.grp) { (groups[s.grp] = groups[s.grp] || []).push(i); any = true; } });
+    if (!any) return;
+    var order = S.ord;
+    if (!order || order.length !== SC.length) {
+      order = SC.map(function (s, i) { return i; });
+      Object.keys(groups).forEach(function (g) {
+        var pos = groups[g], pick = pos.slice();
+        for (var i = pick.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = pick[i]; pick[i] = pick[j]; pick[j] = t; }
+        pos.forEach(function (p, k) { order[p] = pick[k]; });
+      });
+      S.ord = order; save();
+    }
+    var base = SC.slice();
+    SC = order.map(function (i) { return base[i]; });
+  })();
+  var NQ = SC.filter(function (s) { return s.k === "q"; }).length;
+  var qn = 0; SC.forEach(function (s) { if (s.k === "q") s.n = ++qn; });
+  if (S.i >= SC.length || S.i < 0) S.i = 0;
+
+  function solved(id) { var r = S.res[id]; return !!(r && r.done); }
+  function sceneOk(s) {
+    if (s.k === "intro") {
+      if (CFG.nameParts) {
+        var f = (S.np || []).filter(function (x) { return x && x.trim(); }).length;
+        return f >= 2 && S.name.trim().length >= 2;
+      }
+      return S.name.trim().length >= 2;
+    }
+    if (s.k === "teach") return !!S.tick[s.id];
+    if (s.k === "q") { var rr = S.res[s.id]; if (rr && rr.exp) return false; return solved(s.id); }
+    return false;
+  }
+  function maxOpen() { var m = 0; for (var j = 0; j < SC.length; j++) { m = j; if (!sceneOk(SC[j])) break; } return m; }
+  function stepReach(st) { for (var j = 0; j < SC.length; j++) if (SC[j].step === st) return j <= maxOpen(); return false; }
+  function renderSteps() {
+    var cur = SC[S.i].step, h = "";
+    CFG.steps.forEach(function (nm, st) {
+      var cls = "chip" + (st === cur ? " cur" : "") + (st < cur ? " done" : "") + (stepReach(st) ? "" : " lock");
+      h += '<button class="' + cls + '" data-st="' + st + '"><span class="n">' + (st < cur ? "✓" : st + 1) + "</span>" + nm + "</button>";
+    });
+    $("#steps").innerHTML = h;
+    Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (b) {
+      b.onclick = function () {
+        var st = +b.getAttribute("data-st"); if (!stepReach(st)) return;
+        for (var j = 0; j < SC.length; j++) if (SC[j].step === st) { S.i = j; break; }
+        save(); render();
+      };
+    });
+  }
+
+  function sceneIntro() {
+    return '<div class="card"><span class="badge">' + CFG.kicker + '</span><h2>' + CFG.hello + '</h2>' + CFG.intro +
+      (CFG.nameParts
+        ? (CFG.nameSay ? '<p class="vex">' + esc(CFG.nameSay) + '</p>'
+             + '<div class="row-actions"><button type="button" class="btn primary" id="nmSay">🔊 Nghe lại</button></div>' : "")
+          + '<div class="namerow">' + CFG.nameParts.map(function (lb, i) {
+              return '<label class="npart"><span>' + esc(lb) + '</span>'
+                + '<input class="name" id="np' + i + '" autocomplete="off" value="' + esc((S.np || [])[i] || "") + '"></label>';
+            }).join("") + "</div></div>"
+        : '<label for="nm"><b>Em tên là gì?</b></label><br><input class="name" id="nm" autocomplete="name" placeholder="Họ và tên" value="' + esc(S.name) + '"></div>');
+  }
+  function sceneTeach(s) {
+    return '<div class="card">' + (s.badge ? '<span class="badge">' + s.badge + "</span>" : "") + "<h2>" + s.title + "</h2>" + s.html +
+      '<label class="tick"><input type="checkbox" id="tk"' + (S.tick[s.id] ? " checked" : "") + "> " + (s.tickText || "Em đã đọc và hiểu") + "</label></div>";
+  }
+  function qScene(s) {
+    var it = s.it, r = S.res[s.id] || { tries: 0, wrong: [] }, done = !!r.done, h = "";
+    if (r.exp) return expScene(s, r);
+    var tags = { mc: "Chọn đáp án", fill: "Điền từ", err: "Tìm lỗi sai", rw: "Viết lại câu", listen: "Nghe và chép lại", lmc: "Nghe và chọn nghĩa", free: "Em tự viết", order: "Sắp xếp thành câu", sort: "Xếp vào nhóm", cloze: "Điền vào bài đọc" };
+    h += '<div class="card" data-q="' + s.id + '"><div class="muted">Câu ' + s.n + "/" + NQ + " · <b>" + s.stage + "</b> · " + (it.tag || tags[it.t]) + "</div>";
+    if (s.lead) h += '<div class="teacher"><div class="av">Cô</div><div class="tx">' + s.lead + "</div></div>";
+    h += '<div class="q">' + it.p + (it.say && !it.big ? ' <button class="spk" data-say="' + esc(it.say) + '" aria-label="Nghe">🔊</button>' : "") + "</div>";
+    if (it.big) h += '<div class="bigsay"><button class="btn primary" id="bigPlay" type="button">🔊 Nghe lại</button>'
+      + '<p class="muted">Em nghe kỹ, cần bao nhiêu lần cũng được.</p></div>';
+    if (isSort(it)) {
+      var rs = sortState(s);
+      var left = it.items.filter(function (x) { return !rs.place[x.w]; });
+      h += '<div class="ordpool">' + left.map(function (x) {
+        return '<button type="button" class="wchip' + (rs.sel === x.w ? " sel" : "") + '" data-sw="' + esc(x.w) + '">' + esc(x.w) + "</button>";
+      }).join("") + (left.length ? "" : '<span class="muted">Em đã xếp hết rồi.</span>') + "</div>";
+      h += '<div class="sortbox">' + it.groups.map(function (g) {
+        var mine = it.items.filter(function (x) { return rs.place[x.w] === g.k; });
+        return '<div class="sortg' + (rs.sel ? " open" : "") + '">'
+          + '<div class="sgh">' + esc(g.label) + "</div>"
+          + '<div class="sgi">' + (mine.length
+              ? mine.map(function (x) { return '<button type="button" class="wchip put" data-sw="' + esc(x.w) + '">' + esc(x.w) + "</button>"; }).join("")
+              : '<span class="muted">chưa có từ nào</span>') + "</div>"
+          + (rs.sel && !done ? '<button type="button" class="dropbtn" data-sg="' + esc(g.k) + '">⬇ Thả <b>' + esc(rs.sel) + "</b> vào đây</button>" : "")
+          + "</div>";
+      }).join("") + "</div>";
+      if (!done) h += '<div class="freerow"><span class="muted">Chạm một từ, rồi chạm vào nhóm. Chạm từ đã xếp để lấy ra.</span>'
+        + '<button class="btn primary" id="sortGo"' + (left.length ? " disabled" : "") + ">Kiểm tra</button></div>";
+      if (done) h += '<div class="fb ' + (rs.shown ? "info" : "ok") + '">'
+        + (rs.shown ? "<b>Đáp án đúng:</b> " + it.items.map(function (x) { return x.w + " → " + x.g; }).join(" · ") + ". " : "<b>Đúng hết!</b> ")
+        + it.x + "</div>";
+      return h + "</div>";
+    }
+    if (isCloze(it)) {
+      var rc = clozeState(s), n = 0;
+      var body = String(it.text).replace(/\{\{(\d+)\}\}/g, function (m, k) {
+        var i = +k - 1, v = rc.fill[i] || "", lk = rc.lock[i] || done;
+        return '<input class="clz' + (lk ? " ok" : "") + '" id="clz' + i + '" value="' + esc(done && !rc.lock[i] ? it.blanks[i].acc[0] : v) + '"'
+          + (lk ? " disabled" : "") + ' size="8">';
+      });
+      h += '<div class="passage">' + body + "</div>";
+      if (!done) h += '<div class="freerow"><span class="muted" id="clzN"></span>'
+        + '<button class="btn primary" id="clzGo">Kiểm tra</button></div>';
+      if (done) h += '<div class="fb ' + (rc.shown ? "info" : "ok") + '">'
+        + (rc.shown ? "<b>Cô đã điền giúp em những chỗ còn thiếu.</b> " : "<b>Em điền đúng hết!</b> ") + it.x + "</div>";
+      return h + "</div>";
+    }
+    if (isOrd(it)) {
+      var ro = ordState(s), bu = ro.built, po = ro.shuf.filter(function (k) { return bu.indexOf(k) < 0; });
+      h += '<div class="ordline">' + (bu.length
+        ? bu.map(function (k, i) { return '<button type="button" class="wchip put" data-pos="' + i + '">' + esc(it.words[k]) + "</button>"; }).join("")
+        : '<span class="muted">Em chạm vào các chữ bên dưới để xếp thành câu…</span>') + "</div>";
+      if (!done) {
+        h += '<div class="ordpool">' + po.map(function (k) { return '<button type="button" class="wchip" data-w="' + k + '">' + esc(it.words[k]) + "</button>"; }).join("") + "</div>";
+        h += '<div class="freerow"><span class="muted">Chạm vào chữ đã xếp để bỏ nó ra.</span>'
+          + '<button class="btn primary" id="ordGo"' + (bu.length < it.words.length ? " disabled" : "") + ">Kiểm tra</button></div>";
+      }
+      if (done) h += '<div class="fb ' + (ro.shown ? "info" : "ok") + '">' + (ro.shown ? "<b>Đáp án: " + esc(it.acc[0]) + "</b>. " : "<b>Đúng rồi!</b> ") + it.x + "</div>";
+      return h + "</div>";
+    }
+    if (isFree(it)) {
+      var fv = (S.res[s.id] || {}).ans || "";
+      h += '<textarea class="freebox" id="freeIn" rows="6" placeholder="' + esc(it.ph || "Em viết vào đây...") + '">' + esc(fv) + '</textarea>';
+      h += '<div class="freerow"><span class="muted" id="freeCount"></span>'
+        + '<button class="btn primary" id="freeGo">Xong rồi</button></div>';
+      if (done) h += '<div class="fb ok"><b>Cô nhận được rồi!</b> ' + it.x + "</div>";
+      return h + "</div>";
+    }
+    if (isMC(it)) {
+      h += '<div class="opts' + (it.o.length === 2 ? " two" : "") + '">';
+      it.o.forEach(function (o, j) {
+        var c = "opt"; if (r.wrong && r.wrong.indexOf(j) > -1) c += " wrong"; if (done && j === it.a) c += " right";
+        var dis = done || (r.wrong && r.wrong.indexOf(j) > -1);
+        h += '<button class="' + c + '" data-o="' + j + '"' + (dis ? " disabled" : "") + "><span>" + o + "</span></button>";
+      });
+      h += "</div>";
+    } else {
+      var val = done ? (r.shown ? "" : r.ans) : "";
+      h += '<div class="fillrow"><input class="ans' + (done && !r.shown ? " right" : "") + '" id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ đáp án của em" value="' + esc(val) + '"' + (done ? " disabled" : "") + '><button class="btn primary" id="chk"' + (done ? " disabled" : "") + ">Kiểm tra</button></div>";
+    }
+    if (done) h += '<div class="fb ' + (r.shown ? "info" : "ok") + '">' + (r.shown ? "<b>Đáp án:</b> " + (isMC(it) ? "" : "<b>" + it.acc[0] + "</b>. ") : "<b>Đúng rồi!</b> ") + it.x + "</div>";
+    return h + "</div>";
+  }
+  /* Một trang giải thích riêng, hiện ngay khi học sinh trả lời sai. */
+  function expScene(s, r) {
+    var it = s.it, out = !!r.done;
+    var dap = isMC(it) ? strip(it.o[it.a]) : (it.acc ? it.acc[0] : "");
+    var h = '<div class="card" data-q="' + s.id + '"><div class="muted">Giải thích · Câu ' + s.n + "/" + NQ + "</div>";
+    h += "<h2>" + (out ? "Em xem lại chỗ này nhé" : "Chưa đúng rồi") + "</h2>";
+    if (!it.hide) h += '<div class="q">' + it.p + "</div>";
+    if (r.nbad) h += '<p class="pick">Em còn <b>' + r.nbad + "</b> chỗ chưa đúng. Những chỗ đã đúng cô giữ nguyên cho em.</p>";
+    else if (r.ans) h += '<p class="pick">Em trả lời: <b>' + esc(r.ans) + "</b></p>";
+    h += '<div class="teacher"><div class="av">Cô</div><div class="tx">' + (it.hint || "Em đọc lại phần lý thuyết cô vừa giảng nhé.") + "</div></div>";
+    if (out) h += '<div class="fb info">' + (dap ? "<b>Đáp án đúng: " + esc(dap) + "</b>. " : "") + it.x + "</div>";
+    else h += '<p class="muted">Em còn ' + (maxTries(it) - r.tries) + " lượt thử nữa.</p>";
+    h += '<div style="margin-top:14px"><button class="btn primary" id="expGo">' + (out ? "Em đã hiểu, đi tiếp" : "Em đã hiểu, thử lại") + "</button></div>";
+    return h + "</div>";
+  }
+  function isMC(it) { return it.t === "mc" || it.t === "lmc"; }
+  function isFree(it) { return it.t === "free"; }
+  function isOrd(it) { return it.t === "order"; }
+  function isSort(it) { return it.t === "sort"; }
+  function isCloze(it) { return it.t === "cloze"; }
+  function sortState(s) {
+    var r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
+    if (!r.place) r.place = {};
+    return r;
+  }
+  function sortTap(s, w) {
+    var r = sortState(s); if (r.done) return;
+    if (r.place[w]) { delete r.place[w]; r.sel = null; }
+    else r.sel = (r.sel === w ? null : w);
+    save(); render();
+  }
+  function sortDrop(s, g) {
+    var r = sortState(s); if (r.done || !r.sel) return;
+    r.place[r.sel] = g; r.sel = null; save(); render();
+  }
+  function answerSort(s) {
+    var it = s.it, r = sortState(s);
+    if (r.done || Object.keys(r.place).length < it.items.length) return;
+    var bad = it.items.filter(function (x) { return r.place[x.w] !== x.g; });
+    var ok = bad.length === 0;
+    r.tries++; if (r.first === null) r.first = ok;
+    r.ans = it.items.map(function (x) { return x.w + "=" + (r.place[x.w] || "?"); }).join(", ");
+    if (ok) r.done = true;
+    else {
+      r.wrong.push(bad.length + " từ sai");
+      bad.forEach(function (x) { delete r.place[x.w]; });
+      if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; }
+      r.exp = true; r.nbad = bad.length;
+    }
+    save(); render();
+  }
+  function clozeState(s) {
+    var r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
+    if (!r.fill) r.fill = [];
+    if (!r.lock) r.lock = [];
+    return r;
+  }
+  function answerCloze(s) {
+    var it = s.it, r = clozeState(s);
+    if (r.done) return;
+    it.blanks.forEach(function (b, i) {
+      var el = $("#clz" + i); if (el && !el.disabled) r.fill[i] = el.value.trim();
+    });
+    var bad = 0;
+    it.blanks.forEach(function (b, i) {
+      var good = b.acc.some(function (a) { return norm(a) === norm(r.fill[i] || ""); });
+      if (good) r.lock[i] = true; else bad++;
+    });
+    r.tries++; if (r.first === null) r.first = bad === 0;
+    r.ans = r.fill.join(" | ");
+    if (bad === 0) r.done = true;
+    else {
+      r.wrong.push(bad + " chỗ sai");
+      if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; }
+      r.exp = true; r.nbad = bad;
+    }
+    save(); render();
+  }
+  function ordState(s) {
+    var r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
+    if (!r.shuf) {
+      var a = s.it.words.map(function (w, i) { return i; });
+      for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+      r.shuf = a; r.built = [];
+    }
+    if (!r.built) r.built = [];
+    return r;
+  }
+  function ordPut(s, k) { var r = ordState(s); if (r.done) return; if (r.built.indexOf(k) < 0) r.built.push(k); save(); render(); }
+  function ordTake(s, pos) { var r = ordState(s); if (r.done) return; r.built.splice(pos, 1); save(); render(); }
+  function answerOrder(s) {
+    var it = s.it, r = ordState(s);
+    if (r.done || r.built.length < it.words.length) return;
+    var text = r.built.map(function (k) { return it.words[k]; }).join(" ");
+    var ok = it.acc.some(function (a) { return norm(a) === norm(text); });
+    r.tries++; if (r.first === null) r.first = ok; r.ans = text;
+    if (ok) r.done = true; else { r.wrong.push(text); if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; } r.exp = true; r.built = []; }
+    save(); render();
+  }
+  function words(t) { return String(t).trim().split(/\s+/).filter(Boolean).length; }
+  function answerFree(s, text) {
+    var it = s.it, r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
+    if (words(text) < (it.min || 5)) return;
+    r.ans = text.trim(); r.tries = 1; r.first = true; r.done = true;
+    save(); render();
+  }
+  function maxTries(it) { return isMC(it) ? 2 : 3; }
+  function answerMC(s, val) {
+    var it = s.it, r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
+    if (r.done) return;
+    var ok = (val === it.a); r.tries++; if (r.first === null) r.first = ok;
+    r.ans = strip(it.o[val]);
+    if (ok) r.done = true; else { r.wrong.push(val); if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; } r.exp = true; }
+    save(); render();
+  }
+  function answerFill(s, text) {
+    var it = s.it, r = S.res[s.id] || (S.res[s.id] = { tries: 0, first: null, done: false, shown: false, wrong: [], ans: "" });
+    if (r.done || !text.trim()) return;
+    var ok = it.acc.some(function (a) { return norm(a) === norm(text); });
+    r.tries++; if (r.first === null) r.first = ok; r.ans = text.trim();
+    if (ok) r.done = true; else { r.wrong.push(text); if (r.tries >= maxTries(it)) { r.done = true; r.shown = true; } r.exp = true; }
+    save(); render();
+  }
+  function stageStats() {
+    var by = {}, order = [];
+    SC.forEach(function (s) { if (s.k !== "q") return; if (!by[s.stage]) { by[s.stage] = { ok: 0, total: 0 }; order.push(s.stage); } by[s.stage].total++; var r = S.res[s.id]; if (r && r.first && !r.shown) by[s.stage].ok++; });
+    return { by: by, order: order };
+  }
+  function scoreInfo() { var st = stageStats(), ok = 0, t = 0; st.order.forEach(function (k) { ok += st.by[k].ok; t += st.by[k].total; }); return { ok: ok, total: t }; }
+  function sceneEnd() {
+    var st = stageStats(), sc = scoreInfo(), h = '<div class="card"><h2>Bạn đã hoàn thành, chúc mừng bạn!</h2>';
+    h += "<p>Em làm đúng ngay lần đầu <b>" + sc.ok + "/" + sc.total + "</b> câu.</p><table class=\"res\"><tr><th>Phần</th><th>Đúng lần đầu</th></tr>";
+    st.order.forEach(function (k) { h += "<tr><td>" + k + "</td><td>" + st.by[k].ok + "/" + st.by[k].total + "</td></tr>"; });
+    h += "</table>";
+    var pct = sc.total ? sc.ok / sc.total : 0;
+    h += '<div class="teacher"><div class="av">Cô</div><div class="tx">' + (pct >= 0.85 ? "Em làm rất tốt! Kiến thức của em đã vững. Cô tự hào về em." : pct >= 0.6 ? "Em đã nắm được phần lớn rồi. Em xem lại những câu bên dưới, hôm sau làm lại một lần nữa là chắc hẳn nhé." : "Không sao đâu em, sai là cách học nhanh nhất. Em đọc lại phần Bài mới và Bẫy cần tránh, rồi làm lại, cô tin em sẽ tiến bộ.") + "</div></div>";
+    var miss = SC.filter(function (s) { if (s.k !== "q") return false; var r = S.res[s.id]; return !(r && r.first); });
+    if (miss.length) { h += "<b>Những câu cần ôn lại:</b><table class=\"res\">"; miss.forEach(function (s) { h += "<tr><td>Câu " + s.n + "</td><td>" + strip(s.it.p).slice(0, 90) + "<br>" + s.it.x + "</td></tr>"; }); h += "</table>"; }
+    h += '<div style="margin-top:16px"><button class="btn primary" id="subBtn"' + (S.submitted ? " disabled" : "") + ">" + (S.submitted ? "Đã nộp" : "Nộp bài cho cô") + '</button></div><div id="subMsg">' + (S.submitted ? '<div class="note ok">Đã nộp bài cho cô. Em có thể đóng trang này.</div>' : "") + "</div></div>";
+    return h;
+  }
+
+  function render() {
+    var s = SC[S.i], st = $("#stage");
+    st.innerHTML = s.k === "intro" ? sceneIntro() : s.k === "teach" ? sceneTeach(s) : s.k === "q" ? qScene(s) : sceneEnd();
+    bindSay(st);
+    if (s.k === "intro") {
+      if (CFG.nameParts) {
+        if (!S.np) S.np = [];
+        var sync = function () {
+          S.np = CFG.nameParts.map(function (lb, i) { var el = $("#np" + i); return el ? el.value.trim() : ""; });
+          S.name = S.np.filter(Boolean).join(" ");
+          save(); upd();
+        };
+        CFG.nameParts.forEach(function (lb, i) { var el = $("#np" + i); if (el) el.oninput = sync; });
+        var ns = $("#nmSay");
+        if (ns) ns.onclick = function () { say(CFG.nameSay); };
+        if (CFG.nameSay && !S.name) setTimeout(function () { say(CFG.nameSay); }, 300);
+      } else {
+        $("#nm").oninput = function (e) { S.name = e.target.value; save(); upd(); };
+      }
+    }
+    if (s.k === "teach") $("#tk").onchange = function (e) { S.tick[s.id] = e.target.checked; save(); upd(); };
+    if (s.k === "q") {
+      var rr = S.res[s.id] || {};
+      if (rr.exp) {
+        var eg = $("#expGo");
+        if (eg) eg.onclick = function () { var q = S.res[s.id]; if (q) { q.exp = false; save(); render(); } };
+      } else if (isMC(s.it)) {
+        Array.prototype.forEach.call(st.querySelectorAll("[data-o]"), function (b) { b.onclick = function () { answerMC(s, +b.getAttribute("data-o")); }; });
+      } else if (isSort(s.it)) {
+        Array.prototype.forEach.call(st.querySelectorAll("[data-sw]"), function (b) {
+          b.onclick = function () { sortTap(s, b.getAttribute("data-sw")); }; });
+        Array.prototype.forEach.call(st.querySelectorAll("[data-sg]"), function (b) {
+          b.onclick = function () { sortDrop(s, b.getAttribute("data-sg")); }; });
+        var sg = $("#sortGo"); if (sg) sg.onclick = function () { answerSort(s); };
+      } else if (isCloze(s.it)) {
+        var cg = $("#clzGo"), cn = $("#clzN"), nb = s.it.blanks.length;
+        var upn = function () {
+          var f = 0;
+          for (var i = 0; i < nb; i++) { var e2 = $("#clz" + i); if (e2 && e2.value.trim()) f++; }
+          if (cn) cn.textContent = "Đã điền " + f + "/" + nb + " chỗ";
+        };
+        for (var i2 = 0; i2 < nb; i2++) {
+          var ce = $("#clz" + i2);
+          if (ce && !ce.disabled) { ce.addEventListener("input", upn); }
+        }
+        upn();
+        if (cg) cg.onclick = function () { answerCloze(s); };
+        for (var i3 = 0; i3 < nb; i3++) { var c3 = $("#clz" + i3); if (c3 && !c3.disabled) { try { c3.focus(); } catch (e) {} break; } }
+      } else if (isOrd(s.it)) {
+        Array.prototype.forEach.call(st.querySelectorAll("[data-w]"), function (b) {
+          b.onclick = function () { ordPut(s, +b.getAttribute("data-w")); }; });
+        Array.prototype.forEach.call(st.querySelectorAll("[data-pos]"), function (b) {
+          b.onclick = function () { ordTake(s, +b.getAttribute("data-pos")); }; });
+        var og = $("#ordGo"); if (og) og.onclick = function () { answerOrder(s); };
+      } else if (isFree(s.it)) {
+        var ta = $("#freeIn"), fg = $("#freeGo"), fc = $("#freeCount"), mn = s.it.min || 5;
+        var upc = function () {
+          var w = words(ta.value);
+          fc.textContent = w + " từ" + (w < mn ? " · cần ít nhất " + mn + " từ" : " · đủ rồi");
+          fg.disabled = w < mn;
+        };
+        ta.addEventListener("input", upc); upc();
+        fg.onclick = function () { answerFree(s, ta.value); };
+        if (!solved(s.id)) try { ta.focus(); } catch (e) {}
+      } else {
+        var a = $("#ans"), c = $("#chk");
+        c.onclick = function () { answerFill(s, a.value); };
+        a.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); answerFill(s, a.value); } };
+      }
+      if (s.it.big && !rr.exp) {
+        var bp = $("#bigPlay");
+        if (bp) bp.onclick = function () { say(s.it.say); };
+        if (!solved(s.id)) setTimeout(function () { say(s.it.say); }, 260);
+      }
+    }
+    if (s.k === "end") { var b = $("#subBtn"); if (b) b.onclick = submitAll; }
+    renderSteps(); upd(); window.scrollTo(0, 0); setFocus(s);
+  }
+  /* Đặt sẵn con trỏ vào đúng chỗ: học sinh gõ được ngay, và phím Enter luôn làm đúng việc. */
+  function setFocus(s) {
+    var el = null;
+    if (s.k === "intro") el = $("#np0") || $("#nm");
+    else if (s.k === "teach") el = $("#tk");
+    else if (s.k === "end") el = $("#subBtn");
+    else if (s.k === "q") {
+      var r = S.res[s.id] || {};
+      if (r.exp) el = $("#expGo");
+      else if (isFree(s.it)) { el = solved(s.id) ? $("#next") : $("#freeIn"); }
+      else if (isOrd(s.it)) { el = solved(s.id) ? $("#next") : ($("#ordGo") && !$("#ordGo").disabled ? $("#ordGo") : null); }
+      else if (isSort(s.it) || isCloze(s.it)) { el = solved(s.id) ? $("#next") : null; }
+      else if (!isMC(s.it)) { var a = $("#ans"); el = (a && !a.disabled) ? a : $("#next"); }
+      else if (solved(s.id)) el = $("#next");
+    }
+    if (el && !el.disabled) { try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} } }
+    else if (document.activeElement && document.activeElement.blur) { try { document.activeElement.blur(); } catch (e) {} }
+  }
+  function upd() {
+    var s = SC[S.i];
+    $("#barfill").style.width = Math.round((S.i / (SC.length - 1)) * 100) + "%";
+    $("#lbl").innerHTML = (S.i + 1) + " / " + SC.length + '<span class="ent">Enter để đi tiếp</span>';
+    $("#back").disabled = S.i === 0;
+    var nx = $("#next"); nx.style.visibility = s.k === "end" ? "hidden" : "visible"; nx.disabled = !sceneOk(s);
+    renderSteps();
+  }
+  /* Ấn Enter để đi tiếp. Ở trang lý thuyết, Enter lần đầu tick ô "đã đọc". */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target || {}, tag = t.tagName;
+    if (tag === "TEXTAREA" || tag === "SELECT") return;
+    if (tag === "BUTTON" && !t.disabled) return;
+    if (tag === "INPUT" && t.id === "ans" && !t.disabled) return;
+    e.preventDefault();
+    var eg = document.getElementById("expGo");
+    if (eg) { eg.click(); return; }
+    var s = SC[S.i];
+    if (s && s.k === "teach") {
+      var tk = document.getElementById("tk");
+      if (tk && !tk.checked) { tk.checked = true; S.tick[s.id] = true; save(); upd(); return; }
+    }
+    var nx = document.getElementById("next");
+    if (nx && !nx.disabled && nx.style.visibility !== "hidden") nx.click();
+  });
+  $("#back").onclick = function () { if (S.i > 0) { S.i--; save(); render(); } };
+  $("#next").onclick = function () { if (sceneOk(SC[S.i]) && S.i < SC.length - 1) { S.i++; save(); render(); } };
+
+  async function post(obj) {
+    var body = JSON.stringify(obj), headers = { "Content-Type": "text/plain;charset=utf-8" };
+    try { var r = await fetch(SCRIPT_URL, { method: "POST", headers: headers, body: body, redirect: "follow" }); var j = await r.json(); return j && j.ok === true; }
+    catch (e) { try { await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: headers, body: body }); return true; } catch (e2) { return false; } }
+  }
+  async function submitAll() {
+    var btn = $("#subBtn"), msg = $("#subMsg"); if (S.submitted) return;
+    btn.disabled = true; msg.innerHTML = '<div class="note">Đang gửi bài. Em đừng đóng trang nhé.</div>';
+    var details = [], sc = scoreInfo();
+    SC.forEach(function (s) {
+      if (s.k !== "q") return;
+      var r = S.res[s.id] || {}, it = s.it, correct = isMC(it) ? strip(it.o[it.a]) : (it.acc ? it.acc[0] : (it.blanks ? it.blanks.map(function (b) { return b.acc[0]; }).join(" | ") : ""));
+      details.push({ part: s.stage, question: strip(it.p), answer: r.ans || "", correct: correct, result: (r.first && !r.shown ? "✅ Đúng lần đầu" : "❌ Sai lần đầu") + (r.tries > 1 ? " (" + r.tries + " lượt thử)" : "") + (r.shown ? ", đã xem đáp án" : "") });
+    });
+    var ok = await post({ type: "submit", name: S.name.trim(), lesson: LESSON, summary: { recordings: 0, avg: null, full: null, writes: "Grammar", quiz: sc.ok + "/" + sc.total }, details: details });
+    if (!ok) { msg.innerHTML = '<div class="note err">Chưa gửi được. Em kiểm tra mạng rồi bấm lại nhé.</div>'; btn.disabled = false; return; }
+    S.submitted = true; save(); btn.textContent = "Đã nộp";
+    msg.innerHTML = '<div class="note ok">Đã nộp bài cho cô. Em làm tốt lắm! Em có thể đóng trang này.</div>';
+  }
+  render();
+})();
+</script>
+</body>
+</html>
