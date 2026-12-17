@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đề thi thử cuối HK1 – Tiếng Anh 8 (Global Success)</title>
+<meta name="claude:search" content="Đề thi thử cuối học kì 1 môn Tiếng Anh lớp 8 (Global Success) làm trên trang: phát âm, trọng âm, trắc nghiệm ngữ pháp, điền từ, đọc hiểu, tìm lỗi sai, viết lại câu. Có tab từng phần, chấm điểm tự động và xem lại đáp án có giải thích.">
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#14263d;--mut:#5a6b80;--line:#d6dee9;--acc:#1f5fbf;--accs:#e3edfb;--good:#0f7a4a;--goods:#dff3e8;--bad:#b4232c;--bads:#fbe4e5;--warn:#9a5b00;--warns:#fff3d6}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1824;--card:#16273a;--ink:#e6edf6;--mut:#9fb0c4;--line:#2b4058;--acc:#7fb0f5;--accs:#1d3555;--good:#5fd6a0;--goods:#12382a;--bad:#ff8c93;--bads:#401b1f;--warn:#ffc765;--warns:#40300f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 0 80px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{max-width:760px;margin:0 auto;padding:22px 16px 8px}
+h1{font-size:clamp(1.35rem,4.5vw,1.85rem);line-height:1.2;margin:0 0 6px}
+.mut{color:var(--mut)}
+.namerow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.namerow input{flex:1;min-width:200px;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.chip{background:var(--accs);color:var(--acc);border-radius:999px;padding:3px 12px;font-weight:600;font-size:.85rem}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs div{max-width:760px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px 16px;scrollbar-width:thin}
+.tab{flex:0 0 auto;font:inherit;font-size:.9rem;font-weight:600;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){.tab[aria-selected=true]{color:#0e1824}}
+.tab small{font-weight:500;opacity:.85;margin-left:4px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.panel[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:1.15rem;margin:0 0 4px}
+.inst{color:var(--mut);margin:0 0 12px;font-size:.95rem}
+.q{padding:14px 0;border-top:1px dashed var(--line)}
+.q:first-of-type{border-top:0;padding-top:4px}
+.qt{font-weight:600;margin-bottom:8px}
+.qt .n{display:inline-block;min-width:2.1em;color:var(--acc)}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.opt{font:inherit;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.sel{border-color:var(--acc);background:var(--accs)}
+.opt.ok{border-color:var(--good);background:var(--goods);color:var(--good);font-weight:600}
+.opt.no{border-color:var(--bad);background:var(--bads);color:var(--bad)}
+.opt:disabled{cursor:default}
+.opt:focus-visible,.btn:focus-visible,.tab:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sent{line-height:2.1}
+.seg{font:inherit;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:1px 8px;cursor:pointer;margin:0 1px}
+.seg b{color:var(--acc);font-size:.8em;margin-right:3px}
+.seg.sel{border-color:var(--acc);background:var(--accs)}
+.seg.ok{border-color:var(--good);background:var(--goods)}
+.seg.no{border-color:var(--bad);background:var(--bads)}
+.rw{display:flex;flex-direction:column;gap:6px}
+.rw .stem{font-weight:600}
+.rw input{font:inherit;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.fb{margin-top:10px;border-radius:8px;padding:10px 12px;font-size:.93rem}
+.fb.ok{background:var(--goods);color:var(--ink);border-left:4px solid var(--good)}
+.fb.no{background:var(--bads);border-left:4px solid var(--bad)}
+.fb.rv{background:var(--warns);border-left:4px solid var(--warn)}
+.fb b{display:inline-block}
+.passage{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:6px}
+.passage p{margin:0 0 10px}.passage p:last-child{margin:0}
+.btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:11px 20px;cursor:pointer;background:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){.btn{color:#0e1824}}
+.btn.ghost{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+.score{font-size:2.4rem;font-weight:700;line-height:1}
+.bar{display:grid;grid-template-columns:minmax(120px,36%) 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:.92rem}
+.track{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.fill{height:100%;background:var(--acc)}.fill.low{background:var(--warn)}
+@media (max-width:480px){.bar{grid-template-columns:1fr auto}.track{grid-column:1/-1;order:3}}
+textarea{width:100%;min-height:150px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.warn{background:var(--warns);border-left:4px solid var(--warn);padding:10px 12px;border-radius:8px;font-size:.92rem}
+</style></head><body>
+<header>
+  <h1>Đề thi thử cuối học kì 1 – Tiếng Anh 8</h1>
+  <div class="mut">Global Success · Làm từng phần ở các tab, xong bấm “Nộp bài” để xem chấm điểm và giải thích.</div>
+  <div class="namerow"><input id="name" placeholder="Họ và tên của em" autocomplete="name" aria-label="Họ và tên"><span class="chip" id="prog">Đã làm 0/28</span></div>
+</header>
+<div class="tabs"><div id="tabs" role="tablist"></div></div>
+<main id="main"></main>
+
+<script>
+/* ===== DỮ LIỆU ĐỀ (mỗi câu 0,25 điểm; tổng 28 câu = 7,0 điểm) ===== */
+const PTS=0.25;
+const L=['A','B','C','D'];
+const PARTS=[
+ {id:'p1',tab:'I–II. Âm & trọng âm',title:'I–II. Phát âm và trọng âm (1,0 pt)',items:[
+  {g:'I. Choose the word whose underlined part is pronounced differently from the others.'},
+  {n:9,t:'mc',o:['cr<u>a</u>ft','p<u>a</u>ddy','f<u>a</u>ncy','h<u>a</u>rvest'],k:3,e:'harvest /ˈhɑːvɪst/ có “a” đọc /ɑː/; paddy /ˈpædi/ và fancy /ˈfænsi/ có “a” đọc /æ/.'},
+  {n:10,t:'mc',o:['<u>ch</u>emistry','<u>ch</u>arity','<u>ch</u>oice','<u>ch</u>ildren'],k:0,e:'chemistry /ˈkemɪstri/: “ch” đọc /k/. Ba từ còn lại “ch” đọc /tʃ/.'},
+  {g:'II. Choose the word that has a different stress pattern from the others.'},
+  {n:11,t:'mc',o:['minority','tradition','nomadic','festival'],k:3,e:'festival /ˈfestɪvl/ nhấn âm 1. minority /maɪˈnɒrəti/, tradition /trəˈdɪʃn/, nomadic /nəʊˈmædɪk/ đều nhấn âm 2.'},
+  {n:12,t:'mc',o:['lifestyle','custom','terraced','preserve'],k:3,e:'preserve /prɪˈzɜːv/ (động từ 2 âm tiết) nhấn âm 2. lifestyle, custom, terraced nhấn âm 1.'}]},
+ {id:'p2',tab:'III. Trắc nghiệm',title:'III. Choose the best answer (2,0 pts)',items:[
+  {n:13,t:'mc',q:'Mai detests ________ up early on cold winter mornings.',o:['get','getting','to get','gets'],k:1,e:'detest + V-ing (giống like, love, hate, enjoy…): detests getting.'},
+  {n:14,t:'mc',q:'Farmers in my village work ________ during the harvest season than at other times of the year.',o:['harder','more hard','hardest','hardlier'],k:0,e:'“hard” vừa là tính từ vừa là trạng từ, so sánh hơn là harder (có “than”). Không có more hard / hardlier.'},
+  {n:15,t:'mc',q:'Teenagers often feel stressed because they have too much schoolwork; ________, they still try to join school clubs.',o:['therefore','however','otherwise','so'],k:1,e:'Hai vế đối lập (áp lực nhưng vẫn tham gia) nên dùng “however”. Therefore/so chỉ kết quả, otherwise nghĩa “nếu không thì”.'},
+  {n:16,t:'mc',q:'The Tay is the second largest ________ group in Viet Nam after the Kinh.',o:['ethnic','cultural','social','traditional'],k:0,e:'ethnic group = nhóm dân tộc.'},
+  {n:17,t:'mc',q:'________ you break a mirror on the first day of Tet, it is believed to bring bad luck.',o:['Unless','Although','If','Because'],k:2,e:'Câu điều kiện loại 1: If you break a mirror… (nếu đập vỡ gương thì…). Unless = if…not nên sai nghĩa.'},
+  {n:18,t:'mc',q:'Look at those ________ fields on the mountain slopes! They look like giant staircases.',o:['communal','terraced','wooden','crowded'],k:1,e:'terraced fields = ruộng bậc thang, giống “cầu thang khổng lồ”.'},
+  {n:19,t:'mc',q:'How ________ water do you drink every day to stay healthy?',o:['many','few','much','little'],k:2,e:'water là danh từ không đếm được, hỏi số lượng: How much water…?'},
+  {n:20,t:'mc',q:'In Viet Nam, people have a custom ________ worshipping their ancestors.',o:['of','on','in','with'],k:0,e:'a custom of + V-ing: phong tục (làm gì).'}]},
+ {id:'p3',tab:'IV. Điền từ',title:'IV. Cloze: choose the correct word for each blank (1,25 pts)',pass:[
+  'In many ethnic minority villages in the northern highlands of Viet Nam, the communal house—often called the Rong house in the Central Highlands or Dinh in the North—plays a vital role in community life. It is usually the largest and most impressive building in the village, built <b>(21)</b> ________ wood, bamboo, and leaves.',
+  'The communal house is not only a place for traditional ceremonies and festivals <b>(22)</b> ________ also a meeting point where villagers discuss important matters. During special occasions, people gather here to <b>(23)</b> ________ traditional dances, play folk games, and enjoy local dishes. For the younger generation, visiting the communal house helps them understand and <b>(24)</b> ________ their cultural roots. Today, despite modern changes in lifestyle, local authorities and residents are making great efforts to <b>(25)</b> ________ these unique architectural works.'],items:[
+  {n:21,t:'mc',q:'Blank (21)',o:['from','of','by','in'],k:[0,1],e:'built from / built of + vật liệu đều đúng, nên đề nhận cả A và B.'},
+  {n:22,t:'mc',q:'Blank (22)',o:['and','or','but','so'],k:2,e:'Cấu trúc not only … but also … (không những … mà còn …).'},
+  {n:23,t:'mc',q:'Blank (23)',o:['perform','make','do','take'],k:0,e:'perform traditional dances = biểu diễn các điệu múa truyền thống.'},
+  {n:24,t:'mc',q:'Blank (24)',o:['forget','appreciate','ignore','change'],k:1,e:'understand and appreciate their cultural roots = hiểu và trân trọng cội nguồn văn hoá.'},
+  {n:25,t:'mc',q:'Blank (25)',o:['destroy','build','preserve','invent'],k:2,e:'preserve = bảo tồn; hợp với “great efforts … unique architectural works”.'}]},
+ {id:'p4',tab:'V. Đọc hiểu',title:'V. Reading comprehension (1,25 pts)',pass:[
+  'Nowadays, teenagers spend a significant amount of time on social media platforms such as TikTok, Instagram, and Facebook. While these platforms allow young people to connect with friends, share their hobbies, and learn new skills, excessive use can lead to several problems.',
+  'First, spending too many hours scrolling through feeds often reduces the time teens spend on studying and physical activities. Many students stay up late to chat or watch short videos, which makes them feel tired and lose concentration in class the next day. Second, social media can create unrealistic expectations. Seeing peers post photos of expensive trips or perfect appearances may cause some teens to feel insecure or stressed.',
+  'To maintain a balanced lifestyle, experts advise teenagers to set daily screen-time limits, turn off notifications during study hours, and spend more time engaging in face-to-face activities like playing sports or hanging out with family.'],items:[
+  {n:26,t:'mc',q:'What is the main idea of the passage?',o:['The history of social media platforms','Both benefits and drawbacks of social media for teens','How to become famous on TikTok and Instagram','Reasons why teenagers hate physical activities'],k:1,e:'Bài nêu lợi ích (kết nối, chia sẻ, học kĩ năng) rồi chủ yếu bàn các vấn đề khi dùng quá mức.'},
+  {n:27,t:'mc',q:'According to the passage, why do many students feel tired in class?',o:['Because they do too much homework','Because they play sports early in the morning','Because they stay up late using social media','Because they spend too much time with family'],k:2,e:'“Many students stay up late to chat or watch short videos, which makes them feel tired…”'},
+  {n:28,t:'mc',q:'The word “insecure” in paragraph 2 is closest in meaning to ________.',o:['confident','unconfident','excited','relaxed'],k:1,e:'insecure = thiếu tự tin ≈ unconfident. “confident” là trái nghĩa.'},
+  {n:29,t:'mc',q:'Which of the following is NOT mentioned as an expert’s advice?',o:['Limiting daily screen time','Turning off notifications when studying','Deleting all social media accounts','Joining face-to-face activities'],k:2,e:'Đoạn cuối chỉ khuyên đặt giới hạn thời gian, tắt thông báo, tham gia hoạt động trực tiếp. Không nói xoá tài khoản.'},
+  {n:30,t:'mc',q:'What does the word “them” in paragraph 2 refer to?',o:['students','short videos','feeds','platforms'],k:0,e:'“Many students stay up late … which makes them feel tired” → them = students.'}]},
+ {id:'p5',tab:'VI. Tìm lỗi sai',title:'VI. Find the underlined part that needs correction (0,5 pt)',items:[
+  {n:31,t:'err',segs:['She enjoys','to hang','out','with','her best friends','at','the shopping mall','on','weekends.'],pos:[1,3,5,7],k:0,e:'enjoy + V-ing: “to hang” sai, sửa thành “hanging out”.'},
+  {n:32,t:'err',segs:['','Unless','we','don’t','protect our traditional crafts, they','will','disappear','in','the future.'],pos:[1,3,5,7],k:1,e:'Unless = if … not, đã mang nghĩa phủ định nên không dùng thêm “don’t”. Sửa: Unless we protect… (hoặc If we don’t protect…).'}]},
+ {id:'p6',tab:'VII. Viết lại câu',title:'VII. Rewrite the sentences (1,0 pt)',note:'Chỉ gõ phần còn thiếu sau chỗ trống, không cần chép lại phần đã cho.',items:[
+  {n:33,t:'rw',q:'Nam drives more carefully than his brother does.',stem:'Nam’s brother drives',acc:['less carefully than nam does','less carefully than nam'],model:'less carefully than Nam does.',e:'more carefully ↔ less carefully, đổi chủ ngữ so sánh: Nam’s brother drives less carefully than Nam does.'},
+  {n:34,t:'rw',q:'Hurry up, or you will miss the first bus to the village.',stem:'If you',acc:['do not hurry up you will miss the first bus to the village','do not hurry you will miss the first bus to the village','dont hurry up you will miss the first bus to the village','dont hurry you will miss the first bus to the village'],model:'don’t hurry up, you will miss the first bus to the village.',e:'“Hurry up, or…” = If you don’t hurry up, you will miss… (điều kiện loại 1).'},
+  {n:35,t:'rw',q:'My sister likes making origami in her free time.',stem:'My sister is keen',acc:['on making origami in her free time'],model:'on making origami in her free time.',e:'be keen on + V-ing = thích làm gì.'},
+  {n:36,t:'rw',q:'Although the weather was bad, the villagers still held the boat race.',stem:'The weather was bad;',acc:['however the villagers still held the boat race','nevertheless the villagers still held the boat race','however the villagers held the boat race still'],model:'however, the villagers still held the boat race. (hoặc nevertheless)',e:'Although + mệnh đề → ; however, + mệnh đề (dấu chấm phẩy trước, dấu phẩy sau however).'}]}
+];
+const ALL=[];PARTS.forEach(p=>p.items.forEach(i=>{if(i.n){i.part=p;ALL.push(i)}}));
+const ans={};let submitted=false;
+
+/* ===== DỰNG TRANG ===== */
+const $=id=>document.getElementById(id);
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+const tabsEl=$('tabs'),main=$('main');
+function showTab(id){document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.id===id));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.dataset.id!==id);window.scrollTo({top:0})}
+function mkTab(id,label,small){const b=el('button','tab',label+(small?'<small>'+small+'</small>':''));b.type='button';b.dataset.id=id;b.setAttribute('role','tab');b.onclick=()=>showTab(id);tabsEl.append(b);return b}
+
+function build(){
+  PARTS.forEach((p,pi)=>{
+    mkTab(p.id,p.tab,'<span id="c_'+p.id+'"></span>');
+    const pan=el('section','panel');pan.dataset.id=p.id;
+    const card=el('div','card');card.append(el('h2',null,p.title));
+    if(p.note)card.append(el('p','inst',p.note));
+    if(p.pass){const ps=el('div','passage');p.pass.forEach(t=>ps.append(el('p',null,t)));card.append(ps)}
+    p.items.forEach(it=>{
+      if(it.g){card.append(el('p','inst',it.g));return}
+      const q=el('div','q');q.id='q'+it.n;
+      if(it.t==='mc'){
+        q.append(el('div','qt','<span class="n">'+it.n+'.</span>'+(it.q||'')));
+        const o=el('div','opts');
+        it.o.forEach((txt,i)=>{const b=el('button','opt','<b>'+L[i]+'.</b> '+txt);b.type='button';b.onclick=()=>{if(submitted)return;ans[it.n]=i;[...o.children].forEach((c,j)=>c.classList.toggle('sel',j===i));upd()};o.append(b)});
+        q.append(o);
+      }else if(it.t==='err'){
+        q.append(el('div','qt','<span class="n">'+it.n+'.</span>Chọn phần cần sửa (A, B, C hoặc D):'));
+        const s=el('div','sent');let li=0;
+        it.segs.forEach((sg,i)=>{
+          const idx=it.pos.indexOf(i);
+          if(idx<0){if(sg)s.append(document.createTextNode(sg+' '));return}
+          const b=el('button','seg','<b>'+L[idx]+'</b><u>'+sg+'</u>');b.type='button';b.dataset.i=idx;
+          b.onclick=()=>{if(submitted)return;ans[it.n]=idx;[...s.querySelectorAll('.seg')].forEach(c=>c.classList.toggle('sel',+c.dataset.i===idx));upd()};
+          s.append(b,document.createTextNode(' '));
+        });
+        q.append(s);
+      }else{
+        q.append(el('div','qt','<span class="n">'+it.n+'.</span>'+it.q));
+        const w=el('div','rw');w.append(el('div','stem','→ '+it.stem));
+        const inp=el('input');inp.type='text';inp.id='rw'+it.n;inp.autocomplete='off';inp.autocapitalize='off';inp.setAttribute('aria-label','Câu '+it.n);
+        inp.oninput=()=>{ans[it.n]=inp.value;upd()};w.append(inp);q.append(w);
+      }
+      q.append(el('div','fbx'));card.append(q);
+    });
+    pan.append(card);
+    const nav=el('div','nav');
+    const prev=el('button','btn ghost','← Phần trước');prev.type='button';prev.disabled=pi===0;prev.onclick=()=>showTab(pi?PARTS[pi-1].id:p.id);
+    const nx=el('button','btn',pi===PARTS.length-1?'Nộp bài':'Phần tiếp →');nx.type='button';
+    nx.onclick=()=>pi===PARTS.length-1?submit():showTab(PARTS[pi+1].id);
+    nav.append(prev,nx);pan.append(nav);main.append(pan);
+  });
+  mkTab('res','Kết quả');
+  const rp=el('section','panel');rp.dataset.id='res';rp.id='resPanel';main.append(rp);
+  showTab(PARTS[0].id);upd();renderRes();
+}
+
+function filled(n){const v=ans[n];return typeof v==='string'?v.trim()!=='':v!==undefined}
+function upd(){
+  let c=0;ALL.forEach(i=>{if(filled(i.n))c++});
+  $('prog').textContent='Đã làm '+c+'/'+ALL.length;
+  PARTS.forEach(p=>{const its=p.items.filter(i=>i.n);const d=its.filter(i=>filled(i.n)).length;$('c_'+p.id).textContent=d+'/'+its.length});
+  renderRes();
+}
+const norm=s=>s.toLowerCase().replace(/[’‘`]/g,"'").replace(/don't/g,'do not').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+const normLoose=s=>s.toLowerCase().replace(/[’‘`]/g,"'").replace(/'/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+function correct(it){
+  const a=ans[it.n];
+  if(it.t==='mc'){return Array.isArray(it.k)?it.k.includes(a):a===it.k}
+  if(it.t==='err')return a===it.k;
+  if(typeof a!=='string')return false;
+  const x=norm(a),y=normLoose(a);
+  return it.acc.some(k=>k===x||k===y);
+}
+function strip(h){return h.replace(/<[^>]+>/g,'')}
+function myAns(it){
+  const a=ans[it.n];if(!filled(it.n))return '(bỏ trống)';
+  if(it.t==='mc')return L[a]+'. '+strip(it.o[a]);
+  if(it.t==='err')return L[a]+'. '+it.segs[it.pos[a]];
+  return a;
+}
+function rightAns(it){
+  if(it.t==='mc'){const ks=Array.isArray(it.k)?it.k:[it.k];return ks.map(k=>L[k]+'. '+strip(it.o[k])).join('  hoặc  ')}
+  if(it.t==='err')return L[it.k]+'. '+it.segs[it.pos[it.k]];
+  return it.stem+' '+it.model;
+}
+
+function submit(){
+  if(submitted){showTab('res');return}
+  const left=ALL.filter(i=>!filled(i.n)).length;
+  if(left&&!window._okSubmit){
+    showTab('res');window._need=true;renderRes();return}
+  doSubmit();
+}
+function doSubmit(){
+  submitted=true;
+  document.querySelectorAll('.opt,.seg').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.rw input').forEach(i=>i.readOnly=true);
+  ALL.forEach(it=>{
+    const ok=correct(it),q=$('q'+it.n),fb=q.querySelector('.fbx');
+    if(it.t==='mc'){
+      const o=q.querySelectorAll('.opt'),ks=Array.isArray(it.k)?it.k:[it.k];
+      o.forEach((b,i)=>{b.classList.remove('sel');if(ks.includes(i))b.classList.add('ok');else if(ans[it.n]===i)b.classList.add('no')});
+    }else if(it.t==='err'){
+      q.querySelectorAll('.seg').forEach(b=>{const i=+b.dataset.i;b.classList.remove('sel');if(i===it.k)b.classList.add('ok');else if(ans[it.n]===i)b.classList.add('no')});
+    }
+    let h='';
+    if(ok)h='<b>Đúng. +0,25</b> · '+it.e;
+    else if(it.t==='rw'&&filled(it.n))h='<b>Chưa khớp đáp án mẫu.</b> Em viết: “'+esc(myAns(it))+'”<br><b>Đáp án mẫu:</b> '+esc(rightAns(it))+'<br>'+it.e+'<br><i>Nếu câu của em đúng nghĩa và đúng ngữ pháp, cô sẽ xem lại và cộng điểm.</i>';
+    else h='<b>Chưa đúng.</b> Em chọn: '+esc(myAns(it))+'<br><b>Đáp án đúng:</b> '+esc(rightAns(it))+'<br>'+it.e;
+    fb.className='fb '+(ok?'ok':(it.t==='rw'&&filled(it.n)?'rv':'no'));fb.innerHTML=h;
+  });
+  window._need=false;renderRes();showTab('res');
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function summaryText(){
+  const nm=$('name').value.trim()||'(chưa ghi tên)';
+  let tot=0;const lines=[];
+  PARTS.forEach(p=>{const its=p.items.filter(i=>i.n);const ok=its.filter(correct).length;tot+=ok;lines.push(p.tab+': '+ok+'/'+its.length)});
+  const wrong=ALL.filter(i=>!correct(i)).map(i=>'Câu '+i.n+': '+myAns(i)+' (đúng: '+rightAns(i)+')');
+  return 'Họ tên: '+nm+'\nBài: Đề thi thử cuối HK1 – Tiếng Anh 8\nĐiểm: '+(tot*PTS).toFixed(2).replace('.',',')+'/7,0 ('+tot+'/28 câu đúng)\n'+lines.join('\n')+'\nCâu sai:\n'+(wrong.join('\n')||'(không có)');
+}
+function renderRes(){
+  const r=$('resPanel');if(!r)return;r.innerHTML='';
+  const card=el('div','card');
+  if(!submitted){
+    const c=ALL.filter(i=>filled(i.n)).length;
+    card.append(el('h2',null,'Nộp bài'),el('p','inst','Em đã làm '+c+'/'+ALL.length+' câu. Sau khi nộp sẽ không sửa được đáp án.'));
+    if(window._need)card.append(el('div','warn','Em còn '+(ALL.length-c)+' câu chưa làm. Bấm “Nộp bài” lần nữa nếu muốn nộp luôn.'));
+    const b=el('button','btn','Nộp bài và xem điểm');b.type='button';b.style.marginTop='12px';
+    b.onclick=()=>{if(ALL.some(i=>!filled(i.n))&&!window._need){window._need=true;renderRes();return}window._okSubmit=true;doSubmit()};
+    card.append(b);r.append(card);return;
+  }
+  let tot=0;const rows=[];
+  PARTS.forEach(p=>{const its=p.items.filter(i=>i.n);const ok=its.filter(correct).length;tot+=ok;rows.push([p.tab,ok,its.length])});
+  card.append(el('h2',null,'Kết quả'));
+  card.append(el('div','score',(tot*PTS).toFixed(2).replace('.',',')+' <span class="mut" style="font-size:1rem;font-weight:500">/ 7,0 điểm · '+tot+'/28 câu</span>'));
+  card.append(el('p','inst','Điểm trên chỉ gồm các phần có trong đề này (9–36). Phần viết lại câu chấm tự động theo đáp án mẫu; câu nào hiện màu vàng cô sẽ xem lại.'));
+  rows.forEach(([n,ok,t])=>{const d=el('div','bar','<span>'+n+'</span><div class="track"><div class="fill'+(ok/t<.6?' low':'')+'" style="width:'+(100*ok/t)+'%"></div></div><span>'+ok+'/'+t+'</span>');card.append(d)});
+  r.append(card);
+  const sc=el('div','card');sc.append(el('h2',null,'Gửi kết quả cho cô'));
+  sc.append(el('p','inst','Bấm “Sao chép”, rồi dán vào tin nhắn gửi cô. Xem lại từng câu ở các tab bên trên (đúng xanh, sai đỏ kèm giải thích).'));
+  const ta=el('textarea');ta.readOnly=true;ta.value=summaryText();ta.setAttribute('aria-label','Nội dung gửi cô');
+  const cp=el('button','btn','Sao chép');cp.type='button';cp.style.marginTop='10px';
+  cp.onclick=async()=>{ta.value=summaryText();try{await navigator.clipboard.writeText(ta.value);cp.textContent='Đã sao chép'}catch(e){ta.focus();ta.select();cp.textContent='Hãy chọn và sao chép thủ công'}};
+  sc.append(ta,cp);r.append(sc);
+}
+build();
+$('name').addEventListener('input',()=>{if(submitted)renderRes()});
+</script>
+</body></html>
