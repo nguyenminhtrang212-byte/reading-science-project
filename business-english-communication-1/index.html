@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business English Communication · Trang 1-3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Guided lesson: one card at a time. Teal (actions, progress) + warm orange (Vietnamese, highlights). */
+:root {
+  --bg: #f2f5f9;
+  --surface: #ffffff;
+  --ink: #14233a;
+  --muted: #56667c;
+  --line: #d6e0ee;
+  --accent: #0e7a70;
+  --accent-ink: #ffffff;
+  --accent-soft: #dff1ee;
+  --orange: #f08a24;
+  --orange-ink: #2b1400;
+  --orange-text: #a84a0a;
+  --orange-soft: #fff0e2;
+  --orange-line: #f2c9a3;
+  --good: #11713b;
+  --bad: #b3261e;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1a1c; --surface: #162628; --ink: #e8f1f0; --muted: #a2bab8; --line: #2b4244;
+    --accent: #4fd1c0; --accent-ink: #00201c; --accent-soft: #1a3a3a;
+    --orange: #ffa45c; --orange-ink: #3a1a00; --orange-text: #ffb982; --orange-soft: #3a2412; --orange-line: #6b4421;
+    --good: #6fe0a0; --bad: #ff8a80; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.6; padding-bottom: 140px; }
+button, input, select { font: inherit; color: inherit; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
+.band { height: 8px; background: linear-gradient(90deg, var(--orange), var(--accent)); }
+
+header.top { padding: 16px 0 8px; }
+.kicker-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.kicker { font-size: 13px; font-weight: 600; color: var(--orange-text); background: var(--orange-soft); border: 1px solid var(--orange-line); border-radius: 999px; padding: 2px 12px; }
+.voice { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.voice select { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 10px; min-height: 40px; max-width: 230px; font-size: 14px; }
+h1 { font-family: var(--font-display); font-size: clamp(26px, 5vw, 38px); line-height: 1.1; margin: 8px 0 12px; text-wrap: balance; }
+h1 span { color: var(--accent); }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; font-size: 14px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; min-height: 38px; }
+.chip .n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--line); font-size: 12px; font-weight: 600; }
+.chip.cur { border-color: var(--accent); color: var(--accent); font-weight: 600; background: var(--accent-soft); }
+.chip.cur .n { background: var(--accent); color: var(--accent-ink); }
+.chip.done .n { background: var(--orange); color: var(--orange-ink); }
+.chip:disabled { opacity: .5; cursor: not-allowed; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); padding: 9px 16px; border-radius: 10px; cursor: pointer; font-size: 15px; font-weight: 500; min-height: 44px; }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:focus-visible, .ico:focus-visible, .opt:focus-visible, select:focus-visible, input:focus-visible, .chip:focus-visible, .tile:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.orange { background: var(--orange); color: var(--orange-ink); border-color: var(--orange); font-weight: 600; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn svg, .ico svg { width: 20px; height: 20px; flex: none; }
+.ico { border: 1px solid var(--orange-line); background: var(--orange-soft); color: var(--orange-text); width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; flex: none; }
+.ico:hover { background: var(--orange); color: var(--orange-ink); border-color: var(--orange); }
+.ico.big { width: 56px; height: 56px; border-radius: 16px; }
+.ico.big svg { width: 26px; height: 26px; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+
+.stage { max-width: 760px; margin: 12px auto 0; padding: 0 16px; }
+.scene { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 26px 24px 22px; overflow: hidden; animation: rise .25s ease both; }
+.scene::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, var(--orange), var(--accent)); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.s-kicker { font-size: 12px; font-weight: 600; color: var(--orange-text); text-transform: uppercase; letter-spacing: .07em; }
+.scene h2 { font-family: var(--font-display); font-size: clamp(24px, 4.5vw, 32px); line-height: 1.15; margin: 4px 0 10px; text-wrap: balance; }
+.lead { font-size: 19px; margin: 0 0 8px; }
+.vi { color: var(--muted); font-size: 16px; margin: 0 0 12px; }
+.sub { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+.note { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 15px; }
+.note.ok { border-color: var(--good); }
+.note.err { border-color: var(--bad); }
+.field { width: 100%; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 10px 12px; line-height: 1.5; }
+.field:disabled { opacity: .55; }
+
+.road { display: grid; gap: 8px; margin: 16px 0 0; }
+.road div { display: grid; grid-template-columns: 104px 1fr; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 15px; }
+.road b { color: var(--accent); }
+.road div:nth-child(even) b { color: var(--orange-text); }
+
+.names { display: grid; gap: 14px; margin: 14px 0 6px; }
+.names label { display: block; font-weight: 600; margin-bottom: 2px; }
+.names label small { font-weight: 400; color: var(--muted); font-size: 14px; }
+.chk { display: flex; align-items: center; gap: 10px; font-size: 16px; min-height: 44px; cursor: pointer; }
+.chk input { width: 22px; height: 22px; accent-color: var(--accent); }
+.eg { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--orange-soft); border: 1px solid var(--orange-line); font-size: 15px; }
+.eg table { border-collapse: collapse; margin-top: 6px; width: 100%; }
+.eg th, .eg td { text-align: left; padding: 4px 8px; border-bottom: 1px dashed var(--orange-line); font-size: 15px; font-weight: 400; }
+.eg th { font-weight: 600; color: var(--orange-text); }
+.prev { margin-top: 14px; padding: 12px 14px; border: 2px dashed var(--accent); border-radius: 14px; background: var(--accent-soft); min-height: 64px; }
+.prev b { color: var(--accent); }
+
+.dots { display: flex; gap: 4px; margin: 6px 0 12px; flex-wrap: wrap; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.dots i.cur { background: var(--accent); outline: 2px solid var(--accent-soft); }
+.dots i.ok { background: var(--good); }
+.dots i.no { background: var(--bad); }
+.part { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 10px; background: var(--accent-soft); color: var(--accent); margin-left: 6px; text-transform: none; letter-spacing: 0; }
+.instr { font-weight: 500; margin: 0 0 4px; }
+
+.bigen { font-family: var(--font-display); font-size: clamp(26px, 6vw, 38px); font-weight: 700; line-height: 1.2; margin: 4px 0 2px; color: var(--accent); }
+.bigvi { font-family: var(--font-display); font-size: clamp(24px, 5.5vw, 34px); font-weight: 700; line-height: 1.25; margin: 4px 0 2px; color: var(--orange-text); }
+.wordline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0 12px; }
+
+.opts { display: grid; gap: 8px; margin: 12px 0; }
+.orow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; }
+.orow.nospk { grid-template-columns: 1fr; }
+.opt { text-align: left; border: 2px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 14px; cursor: pointer; font-size: 18px; min-height: 52px; display: block; width: 100%; }
+.opt .let { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; margin-right: 10px; vertical-align: middle; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+.opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.orow .ico { height: auto; min-height: 52px; }
+
+.abox { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; min-height: 74px; padding: 12px; border: 2px dashed var(--accent); border-radius: 14px; background: var(--accent-soft); margin: 10px 0 12px; }
+.abox .ph { color: var(--muted); font-size: 15px; align-self: center; }
+.tiles { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; min-height: 52px; }
+.tile { border: 2px solid var(--line); background: var(--surface); border-radius: 10px; padding: 8px 14px; font-size: 19px; cursor: pointer; min-height: 46px; }
+.tile:hover:not(:disabled) { border-color: var(--accent); }
+.tile.in { border-color: var(--accent); background: var(--surface); }
+.tile:disabled { cursor: default; }
+.abox.right .tile { border-color: var(--good); }
+.abox.wrong .tile { border-color: var(--bad); }
+
+.fb { margin-top: 10px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); font-size: 16px; }
+.fb p { margin: 0 0 4px; }
+.fb p:last-child { margin: 0; }
+.fb.ok { border-color: var(--good); }
+.fb.no { border-color: var(--bad); }
+.fb.try { border-color: var(--orange); background: var(--orange-soft); }
+.fbmsg { font-weight: 600; }
+.fb.ok .fbmsg { color: var(--good); }
+.fb.no .fbmsg { color: var(--bad); }
+.fbline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.fbline .ico { width: 40px; height: 40px; }
+
+.score { font-family: var(--font-display); font-size: 52px; font-weight: 700; line-height: 1; margin: 4px 0 8px; color: var(--accent); }
+.score small { font-size: 22px; color: var(--muted); }
+.secs { display: grid; gap: 8px; margin: 12px 0; }
+.sec { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; align-items: center; }
+.sec b { color: var(--accent); }
+.sec:nth-child(even) b { color: var(--orange-text); }
+.bar { grid-column: 1 / -1; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--orange), var(--accent)); }
+.review { display: grid; gap: 6px; margin-top: 8px; }
+.ritem { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.ritem .rvi { color: var(--orange-text); font-size: 15px; }
+.ritem .ico { width: 40px; height: 40px; }
+
+.learn { margin: 12px 0 0; display: grid; gap: 4px; }
+.learn h3 { margin: 14px 0 4px; font-family: var(--font-display); font-size: 19px; color: var(--accent); }
+.lrow { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.lrow .len { font-weight: 500; font-size: 17px; }
+.lrow .lvi { color: var(--orange-text); font-size: 16px; }
+.lrow .ico { width: 40px; height: 40px; }
+.learn.hidevi .lvi { visibility: hidden; }
+.learn.hidevi .lrow:hover .lvi, .learn.hidevi .lrow:focus-within .lvi { visibility: visible; }
+@media (max-width: 520px) { .lrow { grid-template-columns: 1fr auto; } .lrow .lvi { grid-column: 1 / 2; } .lrow .ico { grid-row: 1 / span 2; grid-column: 2; } }
+
+.hint-enter { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+.hint-enter kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 0 6px; background: var(--surface); font-size: 13px; }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line); padding: 10px 0 12px; }
+.dock .wrap { display: grid; gap: 10px; }
+.timeline { display: flex; gap: 4px; }
+.timeline i { flex: 1; height: 7px; border-radius: 4px; background: var(--line); }
+.timeline i.done { background: var(--orange); cursor: pointer; }
+.timeline i.cur { background: var(--accent); }
+.dock-row { display: flex; align-items: center; gap: 10px; }
+.dock-row .msg { flex: 1; color: var(--muted); font-size: 14px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 520px) { .scene { padding: 22px 16px 18px; } .opt { font-size: 17px; } .road div { grid-template-columns: 1fr; gap: 2px; } }
+@media (prefers-reduced-motion: reduce) { .scene { animation: none; } }
+</style>
+</head>
+<body>
+<div class="band"></div>
+<header class="top"><div class="wrap">
+  <div class="kicker-row">
+    <span class="kicker">Business English Communication</span>
+    <label class="voice">Giọng đọc <select id="voiceSel" aria-label="Chọn giọng đọc tiếng Anh"></select></label>
+  </div>
+  <h1>Meeting <span>people</span> in English</h1>
+  <nav class="steps" id="steps" aria-label="Các bước của bài"></nav>
+</div></header>
+
+<main class="stage" id="stage" aria-live="polite"></main>
+
+<div class="dock"><div class="wrap">
+  <div class="timeline" id="timeline" aria-hidden="true"></div>
+  <div class="dock-row">
+    <button type="button" class="btn" id="back">← Quay lại</button>
+    <span class="msg" id="msg"></span>
+    <button type="button" class="btn primary" id="next">Tiếp tục →</button>
+  </div>
+</div></div>
+
+<noscript><p style="padding:16px">Trang này cần bật JavaScript để học.</p></noscript>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Data: [English, Vietnamese]. group heading is optional ---------- */
+  var TOPICS = [
+    { key: "t1", label: "Nghề & quê", title: "Mục 1 · Job and where you’re from", sub: "Hỏi và nói về nghề nghiệp, quê quán, nơi ở",
+      groups: [{ h: "", items: [
+        ["What do you do?", "Bạn làm nghề gì?"],
+        ["What is your job?", "Công việc của bạn là gì?"],
+        ["I’m an English teacher.", "Tôi là giáo viên tiếng Anh."],
+        ["I work as an accountant.", "Tôi làm kế toán."],
+        ["I work for a foreign company.", "Tôi làm việc cho một công ty nước ngoài."],
+        ["Where are you from?", "Bạn đến từ đâu?"],
+        ["Where do you come from?", "Bạn đến từ đâu?"],
+        ["I’m from Vietnam.", "Tôi đến từ Việt Nam."],
+        ["I come from Dak Lak.", "Tôi đến từ Đắk Lắk."],
+        ["I was born and raised in Vietnam.", "Tôi sinh ra và lớn lên ở Việt Nam."],
+        ["Where do you live?", "Bạn sống ở đâu?"],
+        ["I live in Ho Chi Minh City.", "Tôi sống ở TP. Hồ Chí Minh."]
+      ] }] },
+    { key: "t2", label: "Thông tin cá nhân", title: "Mục 2 · Ask about personal information", sub: "Hỏi thông tin cá nhân",
+      groups: [{ h: "", items: [
+        ["What’s your full name?", "Họ tên đầy đủ của bạn là gì?"],
+        ["What’s your first name?", "Tên của bạn là gì?"],
+        ["What’s your last name?", "Họ của bạn là gì?"],
+        ["How old are you?", "Bạn bao nhiêu tuổi?"],
+        ["When is your birthday?", "Sinh nhật bạn khi nào?"],
+        ["Are you married?", "Bạn đã kết hôn chưa?"],
+        ["Are you single?", "Bạn còn độc thân không?"],
+        ["Do you have any children?", "Bạn có con chưa?"],
+        ["How many people are there in your family?", "Gia đình bạn có bao nhiêu người?"],
+        ["What are your hobbies?", "Sở thích của bạn là gì?"],
+        ["What do you do in your free time?", "Bạn làm gì vào thời gian rảnh?"],
+        ["What’s your phone number?", "Số điện thoại của bạn là gì?"]
+      ] }] },
+    { key: "t3", label: "Đánh vần", title: "Mục 3 · Spell", sub: "Đánh vần tên và từ",
+      groups: [{ h: "", items: [
+        ["How do you spell your name?", "Bạn đánh vần tên mình như thế nào?"],
+        ["Could you spell that, please?", "Bạn có thể đánh vần từ đó không?"],
+        ["Can you spell it for me?", "Bạn có thể đánh vần cho tôi không?"],
+        ["How do you spell your last name?", "Bạn đánh vần họ của mình thế nào?"],
+        ["Could you say that again?", "Bạn có thể nói lại được không?"],
+        ["Could you speak more slowly?", "Bạn có thể nói chậm hơn không?"],
+        ["Let me spell it for you.", "Để tôi đánh vần cho bạn nhé."],
+        ["It’s B-O-N-G.", "Đó là B-O-N-G."],
+        ["Did you get that?", "Bạn nghe rõ chưa?"]
+      ] }] },
+    { key: "t4", label: "Chào hỏi", title: "Mục 4 · Say hello and goodbye", sub: "Chào hỏi và tạm biệt",
+      groups: [
+        { h: "A. Greetings · Chào hỏi", items: [
+          ["Hello! / Hi!", "Xin chào!"],
+          ["Good morning!", "Chào buổi sáng!"],
+          ["Good afternoon!", "Chào buổi chiều!"],
+          ["Good evening!", "Chào buổi tối!"],
+          ["How are you?", "Bạn khỏe không?"],
+          ["How’s it going?", "Dạo này thế nào?"],
+          ["How have you been?", "Dạo này bạn thế nào?"],
+          ["Nice to meet you.", "Rất vui được gặp bạn."],
+          ["Pleased to meet you.", "Hân hạnh được gặp bạn."],
+          ["Long time no see!", "Lâu rồi không gặp!"]
+        ] },
+        { h: "B. Responses · Cách trả lời", items: [
+          ["I’m fine, thank you.", "Tôi khỏe, cảm ơn."],
+          ["I’m doing well.", "Tôi vẫn khỏe."],
+          ["Pretty good, thanks.", "Khá tốt, cảm ơn."],
+          ["Not bad.", "Cũng không tệ."],
+          ["I’m doing great!", "Tôi rất ổn!"],
+          ["How about you?", "Còn bạn thì sao?"],
+          ["And you?", "Còn bạn?"]
+        ] },
+        { h: "C. Introduce yourself and others · Giới thiệu bản thân và người khác", items: [
+          ["Let me introduce myself.", "Để tôi tự giới thiệu."],
+          ["My name is...", "Tên tôi là..."],
+          ["I’d like to introduce myself.", "Tôi muốn tự giới thiệu."],
+          ["This is my friend, Anna.", "Đây là bạn tôi, Anna."],
+          ["I’d like you to meet my colleague.", "Tôi muốn giới thiệu bạn với đồng nghiệp của tôi."],
+          ["Have you met John?", "Bạn đã gặp John chưa?"],
+          ["This is my husband.", "Đây là chồng tôi."],
+          ["We work together.", "Chúng tôi làm việc cùng nhau."],
+          ["It’s nice to meet you, too.", "Tôi cũng rất vui được gặp bạn."]
+        ] },
+        { h: "D. Saying goodbye · Tạm biệt", items: [
+          ["Goodbye!", "Tạm biệt!"],
+          ["Bye! / Bye-bye!", "Chào nhé!"],
+          ["See you later!", "Hẹn gặp lại!"],
+          ["See you soon!", "Sớm gặp lại nhé!"],
+          ["See you tomorrow!", "Hẹn gặp ngày mai!"],
+          ["Have a nice day!", "Chúc bạn một ngày tốt lành!"],
+          ["Take care!", "Giữ gìn sức khỏe nhé!"],
+          ["It was nice meeting you.", "Rất vui vì đã được gặp bạn."],
+          ["Talk to you later!", "Nói chuyện sau nhé!"]
+        ] }
+      ] }
+  ];
+  TOPICS.forEach(function (t) {
+    t.items = [];
+    t.groups.forEach(function (g) { g.items.forEach(function (p) { t.items.push({ en: p[0], vi: p[1] }); }); });
+  });
+
+  /* ---------- Helpers ---------- */
+  var SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  var LET = ["A", "B", "C", "D"];
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function norm(s) { return String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9' -]/g, " ").replace(/\s+/g, " ").trim(); }
+  function spk(en) { return en.replace(/\s*\/\s*/g, ". ").replace(/\.\.\./g, " ..."); }
+  function topicBy(k) { for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i].key === k) return TOPICS[i]; return null; }
+
+  /* ---------- Speech ---------- */
+  var synth = window.speechSynthesis || null, voices = [], voiceURI = "";
+  var VKEY = "bec1-voice", NKEY = "bec1-name";
+  try { voiceURI = localStorage.getItem(VKEY) || ""; } catch (e) {}
+  function loadVoices() {
+    voices = ((synth && synth.getVoices()) || []).filter(function (v) { return /^en/i.test(v.lang); });
+    var sel = $("#voiceSel"); if (!sel) return;
+    if (!voices.length) { sel.innerHTML = '<option>Giọng mặc định</option>'; return; }
+    if (!voiceURI || !voices.some(function (v) { return v.voiceURI === voiceURI; })) {
+      var pref = voices.filter(function (v) { return /en-GB/i.test(v.lang); })[0] || voices.filter(function (v) { return /en-US/i.test(v.lang); })[0] || voices[0];
+      voiceURI = pref.voiceURI;
+    }
+    sel.innerHTML = voices.map(function (v) { return '<option value="' + esc(v.voiceURI) + '"' + (v.voiceURI === voiceURI ? " selected" : "") + '>' + esc(v.name + " (" + v.lang + ")") + '</option>'; }).join("");
+  }
+  function curVoice() { for (var i = 0; i < voices.length; i++) if (voices[i].voiceURI === voiceURI) return voices[i]; return null; }
+  function say(text, rate) {
+    if (!synth) return;
+    try { synth.cancel(); } catch (e) {}
+    var u = new SpeechSynthesisUtterance(spk(text)), v = curVoice();
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
+    u.rate = rate || 0.9; synth.speak(u);
+  }
+  if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+  else { var vs = $("#voiceSel"); if (vs) { vs.innerHTML = "<option>Máy không hỗ trợ đọc</option>"; vs.disabled = true; } }
+  $("#voiceSel").addEventListener("change", function (e) {
+    voiceURI = e.target.value; try { localStorage.setItem(VKEY, voiceURI); } catch (er) {}
+    say("Hello, nice to meet you.");
+  });
+  function spkBtn(text, label, big) {
+    return '<button type="button" class="ico' + (big ? " big" : "") + '" data-act="speak" data-t="' + esc(text) + '" aria-label="' + esc(label || ("Nghe: " + text)) + '">' + SPK + '</button>';
+  }
+
+  /* ---------- State ---------- */
+  var SC = [{ key: "intro", label: "Mở đầu" }, { key: "name", label: "Họ tên" }]
+    .concat(TOPICS.map(function (t) { return { key: t.key, label: t.label }; }))
+    .concat([{ key: "end", label: "Nộp bài" }]);
+  var S = { step: 0, max: 0, f: "", m: "", l: "", noMid: false, submitted: false };
+  try { var sv = JSON.parse(localStorage.getItem(NKEY) || "null"); if (sv) { S.f = sv.f || ""; S.m = sv.m || ""; S.l = sv.l || ""; S.noMid = !!sv.noMid; } } catch (e) {}
+  var Q = {}, P = {};
+
+  function saveName() { try { localStorage.setItem(NKEY, JSON.stringify({ f: S.f, m: S.m, l: S.l, noMid: S.noMid })); } catch (e) {} }
+  function nameOk() { return S.f.trim().length > 0 && S.l.trim().length > 0 && (S.noMid || S.m.trim().length > 0); }
+  function fullVi() { return [S.l, S.noMid ? "" : S.m, S.f].map(function (x) { return x.trim(); }).filter(Boolean).join(" "); }
+  function fullEn() { return [S.f, S.noMid ? "" : S.m, S.l].map(function (x) { return x.trim(); }).filter(Boolean).join(" "); }
+
+  function tileOk(it) { return !/\/|\.\.\./.test(it.en) && it.en.split(" ").length >= 3 && it.en.split(" ").length <= 10; }
+  function sameVi(a, b) { return norm(a.vi) === norm(b.vi); }
+  function distract(items, it, key, n) {
+    var seen = {}, out = [];
+    shuffle(items).forEach(function (x) {
+      if (out.length >= n || sameVi(x, it)) return;
+      var k = norm(x[key]); if (seen[k]) return; seen[k] = 1; out.push(x);
+    });
+    return out;
+  }
+  function build() {
+    TOPICS.forEach(function (t) {
+      var items = t.items, n = items.length;
+      var nA = n <= 12 ? Math.floor(n / 3) : 6, nB = nA, nC = Math.min(n <= 12 ? n - 2 * nA : 4, items.filter(tileOk).length);
+      var C = shuffle(items.filter(tileOk)).slice(0, nC);
+      var rest = shuffle(items.filter(function (x) { return C.indexOf(x) < 0; }));
+      var pool = rest.concat(shuffle(C));
+      var A = pool.slice(0, nA), B = pool.slice(nA, nA + nB);
+      while (B.length < nB) B.push(pool[B.length % pool.length]);
+      var qs = [];
+      A.forEach(function (it) {
+        var opts = [{ text: it.vi, ok: true }].concat(distract(items, it, "vi", 3).map(function (x) { return { text: x.vi, ok: false }; }));
+        qs.push({ type: "en2vi", part: "A", item: it, opts: shuffle(opts), rev: { en: it.en, vi: it.vi } });
+      });
+      B.forEach(function (it) {
+        var opts = [{ text: it.en, ok: true, say: it.en }].concat(distract(items, it, "en", 3).map(function (x) { return { text: x.en, ok: false, say: x.en }; }));
+        qs.push({ type: "vi2en", part: "B", item: it, opts: shuffle(opts), rev: { en: it.en, vi: it.vi } });
+      });
+      C.forEach(function (it) {
+        var acc = items.filter(function (x) { return sameVi(x, it) && tileOk(x); }).map(function (x) { return norm(x.en); });
+        qs.push({ type: "build", part: "C", item: it, tokens: it.en.split(" "), accepts: acc, rev: { en: it.en, vi: it.vi } });
+      });
+      Q[t.key] = qs;
+      P[t.key] = { i: 0, ans: null, tries: 0, res: [], done: false, view: "learn", started: false, hideVi: false, msg: "", last: "", tq: -1, order: [], placed: [] };
+    });
+    S.submitted = false;
+  }
+  build();
+
+  function sceneDone(i) {
+    var k = SC[i].key;
+    if (k === "intro" || k === "end") return true;
+    if (k === "name") return nameOk();
+    return P[k].done;
+  }
+  function recomputeMax() {
+    var m = 0;
+    while (m < SC.length - 1 && sceneDone(m)) m++;
+    S.max = m;
+  }
+
+  /* ---------- Upload (same protocol as the other lessons) ---------- */
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnf8X3_Xfk9F_8HQtBwSFU_s28sRjxKb0aFaHCA4ybmMJvgaztBAbdvaFzITdbVXBt/exec";
+  var LESSON = "Business English Communication - Trang 1-3 (Check your vocabulary)";
+  var SUB_OK = '<div class="note ok">Đã nộp bài cho cô. Em làm tốt lắm! Em có thể đóng trang này.</div>';
+  async function post(obj) {
+    var body = JSON.stringify(obj), headers = { "Content-Type": "text/plain;charset=utf-8" };
+    try {
+      var r = await fetch(SCRIPT_URL, { method: "POST", headers: headers, body: body, redirect: "follow" });
+      var j = await r.json(); return j && j.ok === true;
+    } catch (e) {
+      try { await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: headers, body: body }); return true; } catch (e2) { return false; }
+    }
+  }
+  async function submitAll() {
+    var btn = $("#subBtn"), msg = $("#subMsg");
+    if (S.submitted || !btn) return;
+    btn.disabled = true;
+    msg.innerHTML = '<div class="note">Đang gửi bài làm... Em đừng đóng trang nhé.</div>';
+    try {
+      var details = [{ part: "Họ tên", question: "First / Middle / Last name", answer: "First: " + S.f.trim() + " · Middle: " + (S.noMid ? "(không có)" : S.m.trim()) + " · Last: " + S.l.trim(), correct: "", result: "—" }];
+      var good = 0, total = 0;
+      TOPICS.forEach(function (t) {
+        P[t.key].res.forEach(function (r) {
+          total++; if (r.ok) good++;
+          details.push({ part: t.title + " - Phần " + r.part, question: r.q, answer: r.ans, correct: r.cor,
+            result: r.ok ? (r.first ? "✅ Đúng lần đầu" : "✅ Đúng sau " + (r.tries + 1) + " lần thử") : "❌ Sai (đã xem đáp án)" });
+        });
+      });
+      var okSub = await post({ type: "submit", name: fullVi(), lesson: LESSON, summary: { recordings: 0, avg: null, full: null, writes: total + " câu dịch Anh-Việt / Việt-Anh", quiz: good + "/" + total }, details: details });
+      if (!okSub) throw new Error("submit");
+      S.submitted = true; btn.textContent = "Đã nộp"; msg.innerHTML = SUB_OK;
+    } catch (e) {
+      btn.disabled = false;
+      msg.innerHTML = '<div class="note err">Chưa gửi được (mạng yếu hoặc cô chưa mở cổng nhận bài). Em kiểm tra mạng rồi bấm <b>Nộp bài cho cô</b> lại nhé. Bài làm của em vẫn còn đó.</div>';
+    }
+  }
+
+  /* ---------- Keyboard ---------- */
+  document.addEventListener("keydown", function (e) {
+    if (e.defaultPrevented || e.isComposing) return;
+    var tg = e.target, tag = tg && tg.tagName, k = SC[S.step].key;
+    if (e.key === "Enter") {
+      if (tg && (tg.id === "firstIn" || tg.id === "midIn" || tg.id === "lastIn")) {
+        e.preventDefault();
+        if (tg.id === "firstIn") { var mi = $("#midIn"); if (mi && !mi.disabled) mi.focus(); else $("#lastIn").focus(); }
+        else if (tg.id === "midIn") $("#lastIn").focus();
+        else if (sceneDone(1)) go(2);
+        return;
+      }
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON" || tag === "A" || e.repeat) return;
+      var st = P[k]; if (!st || st.view === "learn") return;
+      if (st.view === "sum") { if (sceneDone(S.step)) { e.preventDefault(); go(S.step + 1); } return; }
+      if (st.ans) { e.preventDefault(); doNext(k); return; }
+      var qq = Q[k][st.i]; if (qq && qq.type === "build") { e.preventDefault(); checkBuild(k); }
+      return;
+    }
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
+    var s2 = P[k]; if (!s2 || s2.view !== "q" || s2.ans) return;
+    var q = Q[k][s2.i]; if (!q || !q.opts) return;
+    var idx = "1234".indexOf(e.key); if (idx < 0) idx = "abcd".indexOf(String(e.key).toLowerCase());
+    if (idx >= 0 && idx < q.opts.length) { e.preventDefault(); answerMC(k, idx); }
+  });
+
+  /* ---------- Rendering ---------- */
+  var stage = $("#stage");
+  function dotsHtml(k) {
+    var st = P[k], h = '<div class="dots" aria-label="Tiến độ">';
+    Q[k].forEach(function (q, i) {
+      var r = st.res[i]; h += '<i class="' + (r ? (r.ok ? "ok" : "no") : (i === st.i ? "cur" : "")) + '"></i>';
+    });
+    return h + "</div>";
+  }
+  function optRows(q, st) {
+    var h = '<div class="opts" role="group" aria-label="Các đáp án">';
+    q.opts.forEach(function (o, i) {
+      var cls = "opt";
+      if (st.ans) { if (o.ok) cls += " right"; else if (st.ans.sel === i) cls += " wrong"; }
+      var hasSay = !!o.say;
+      h += '<div class="orow' + (hasSay ? "" : " nospk") + '"><button type="button" class="' + cls + '" data-act="opt" data-i="' + i + '"' + (st.ans ? " disabled" : "") + '>' +
+        '<span class="let">' + LET[i] + '</span>' + esc(o.text) + '</button>' +
+        (hasSay ? spkBtn(o.say, "Nghe đáp án " + LET[i] + ": " + o.say) : "") + '</div>';
+    });
+    return h + "</div>";
+  }
+  function feedback(q, st) {
+    if (!st.ans) return "";
+    var ok = st.ans.ok;
+    return '<div class="fb ' + (ok ? "ok" : "no") + '"><p class="fbmsg">' + (ok ? "Đúng rồi!" : "Chưa đúng.") + '</p>' +
+      '<div class="fbline"><div><b>' + esc(q.item.en) + '</b><div style="color:var(--orange-text)">' + esc(q.item.vi) + '</div></div>' + spkBtn(q.item.en, "Nghe: " + q.item.en) + '</div></div>';
+  }
+  function nextBtn(k) {
+    var st = P[k], last = st.res.length === Q[k].length;
+    return '<div class="row-actions"><button type="button" class="btn primary" data-act="next">' + (last ? "Xem kết quả mục này" : "Câu tiếp theo →") + '</button><span class="hint-enter" style="margin:0">hoặc bấm <kbd>Enter</kbd></span></div>';
+  }
+  var HEADS = {
+    A: "Phần A · Dịch Anh → Việt: chọn nghĩa tiếng Việt đúng",
+    B: "Phần B · Dịch Việt → Anh: chọn câu tiếng Anh đúng",
+    C: "Phần C · Dịch Việt → Anh: sắp xếp các từ thành câu hoàn chỉnh"
+  };
+  function ensureTiles(st, q) {
+    if (st.tq === st.i) return;
+    st.tq = st.i; st.placed = [];
+    var idx = q.tokens.map(function (_, i) { return i; }), ord = shuffle(idx), tries = 0;
+    while (q.tokens.length > 1 && tries++ < 10 && ord.join() === idx.join()) ord = shuffle(idx);
+    st.order = ord;
+  }
+  function placedText(q, st) { return st.placed.map(function (id) { return q.tokens[id]; }).join(" "); }
+
+  function rLearn(k) {
+    var t = topicBy(k), st = P[k];
+    var h = '<section class="scene"><div class="s-kicker">Trang 3 · Check your vocabulary</div><h2>' + esc(t.title) + '</h2><p class="vi">' + esc(t.sub) + '. Bấm loa để nghe từng câu. Đọc to theo, rồi bấm nút ở cuối để làm bài.</p>' +
+      '<label class="chk"><input type="checkbox" data-act="hidevi"' + (st.hideVi ? " checked" : "") + '> Che nghĩa tiếng Việt để tự kiểm tra (rê chuột hoặc chạm vào dòng để xem)</label>' +
+      '<div class="learn' + (st.hideVi ? " hidevi" : "") + '">';
+    t.groups.forEach(function (g) {
+      if (g.h) h += '<h3>' + esc(g.h) + '</h3>';
+      g.items.forEach(function (p) {
+        h += '<div class="lrow" tabindex="0"><span class="len">' + esc(p[0]) + '</span><span class="lvi">' + esc(p[1]) + '</span>' + spkBtn(p[0], "Nghe: " + p[0]) + '</div>';
+      });
+    });
+    h += '</div><div class="row-actions"><button type="button" class="btn primary" data-act="start">' + (st.started ? "Quay lại làm bài →" : "Em đã nghe và đọc xong, bắt đầu làm bài →") + '</button></div></section>';
+    return h;
+  }
+  function rBuild(k, q, st) {
+    ensureTiles(st, q);
+    var h = '<div class="bigvi">' + esc(q.item.vi) + '</div><p class="vi">Dịch sang tiếng Anh. Bấm các từ bên dưới theo đúng thứ tự. Bấm lại một từ trong khung để bỏ nó ra.</p>';
+    h += '<div class="abox' + (st.ans ? (st.ans.ok ? " right" : " wrong") : "") + '" aria-label="Câu của em">' +
+      (st.placed.length ? st.placed.map(function (id) { return '<button type="button" class="tile in" data-act="unplace" data-id="' + id + '"' + (st.ans ? " disabled" : "") + '>' + esc(q.tokens[id]) + '</button>'; }).join("") : '<span class="ph">Bấm các từ bên dưới để ghép câu...</span>') + '</div>';
+    if (!st.ans) {
+      h += '<div class="tiles" aria-label="Các từ">' + st.order.filter(function (id) { return st.placed.indexOf(id) < 0; }).map(function (id) {
+        return '<button type="button" class="tile" data-act="place" data-id="' + id + '">' + esc(q.tokens[id]) + '</button>';
+      }).join("") + '</div>' +
+        '<div class="row-actions"><button type="button" class="btn primary" data-act="check"' + (st.placed.length ? "" : " disabled") + '>Kiểm tra</button>' +
+        '<button type="button" class="btn" data-act="clear"' + (st.placed.length ? "" : " disabled") + '>Xóa hết</button></div>' +
+        '<p class="hint-enter">Ghép xong bấm <kbd>Enter</kbd> để kiểm tra.</p>';
+      if (st.msg) h += '<div class="fb try"><p class="fbmsg">' + esc(st.msg) + '</p></div>';
+    } else h += feedback(q, st);
+    return h;
+  }
+  function rQuiz(k) {
+    var st = P[k];
+    if (st.view === "learn") return rLearn(k);
+    if (st.view === "sum") return rSum(k);
+    var t = topicBy(k), q = Q[k][st.i], n = Q[k].length;
+    var head = '<div class="s-kicker">' + esc(t.title) + '<span class="part">Câu ' + (st.i + 1) + '/' + n + '</span></div>' + dotsHtml(k) +
+      '<p class="instr">' + esc(HEADS[q.part]) + '</p>';
+    var body = "";
+    if (q.type === "en2vi") {
+      body = '<div class="wordline"><div class="bigen">' + esc(q.item.en) + '</div>' + spkBtn(q.item.en, "Nghe: " + q.item.en, true) + '</div>' +
+        '<p class="vi">Câu này nghĩa tiếng Việt là gì?</p>' + optRows(q, st) + feedback(q, st);
+    } else if (q.type === "vi2en") {
+      body = '<div class="bigvi">' + esc(q.item.vi) + '</div><p class="vi">Chọn câu tiếng Anh đúng. Bấm loa để nghe từng đáp án.</p>' + optRows(q, st) + feedback(q, st);
+    } else body = rBuild(k, q, st);
+    var rev = '<div class="row-actions" style="margin-top:6px"><button type="button" class="btn" data-act="review" style="min-height:36px;font-size:14px">📖 Xem lại danh sách từ</button></div>';
+    return '<section class="scene">' + head + body + (st.ans ? nextBtn(k) : rev) + '</section>';
+  }
+  function reviewItem(r) {
+    return '<div class="ritem"><div><b>' + esc(r.rev.en) + '</b><div class="rvi">' + esc(r.rev.vi) + '</div></div>' + spkBtn(r.rev.en, "Nghe: " + r.rev.en) + '</div>';
+  }
+  function rSum(k) {
+    var t = topicBy(k), st = P[k], tot = Q[k].length, ok = st.res.filter(function (r) { return r.ok; }).length;
+    var h = '<section class="scene"><div class="s-kicker">' + esc(t.title) + '</div><h2>Xong rồi!</h2><div class="score">' + ok + '<small> / ' + tot + '</small></div>';
+    var by = { A: [0, 0], B: [0, 0], C: [0, 0] };
+    st.res.forEach(function (r) { by[r.part][1]++; if (r.ok) by[r.part][0]++; });
+    h += '<p class="sub">A (Anh → Việt): ' + by.A[0] + '/' + by.A[1] + ' · B (Việt → Anh, chọn): ' + by.B[0] + '/' + by.B[1] + ' · C (Việt → Anh, ghép câu): ' + by.C[0] + '/' + by.C[1] + '</p>';
+    var wrong = st.res.filter(function (r) { return !r.ok; });
+    if (wrong.length) h += '<p class="sub">Những câu cần ôn lại (bấm loa để nghe):</p><div class="review">' + wrong.map(reviewItem).join("") + '</div>';
+    else h += '<p class="lead">Tuyệt vời, không sai câu nào!</p>';
+    return h + '<p class="note">Bấm <b>Tiếp tục</b> ở góc dưới bên phải để sang bước tiếp theo.</p></section>';
+  }
+
+  function rIntro() {
+    var en = "Welcome to Business English Communication. Today you will learn how to ask and answer questions about yourself, spell your name, and say hello and goodbye.";
+    var h = '<section class="scene"><div class="s-kicker">Business English Communication · Trang 1</div><h2>Welcome!</h2>' +
+      '<p class="lead">Today you will learn how to <b>introduce yourself</b>, ask about other people, spell your name, and say hello and goodbye in English.</p>' +
+      '<p class="vi">Chào mừng các em đến với môn Business English Communication. Hôm nay các em sẽ học cách giới thiệu bản thân, hỏi thông tin về người khác, đánh vần tên và chào hỏi, tạm biệt bằng tiếng Anh.</p>' +
+      '<div class="row-actions" style="margin-top:0">' + spkBtn(en, "Nghe lời chào", true) + '</div>' +
+      '<div class="road"><div><b>Trang 2</b><span>Em điền họ tên: First name, Middle name, Last name.</span></div>' +
+      '<div><b>Trang 3</b><span>Check your vocabulary: nghe và đọc các mẫu câu, rồi dịch hai chiều Anh → Việt và Việt → Anh.</span></div>' +
+      '<div><b>Mục 1 đến 4</b><span>Nghề nghiệp và quê quán · Thông tin cá nhân · Đánh vần · Chào hỏi và tạm biệt.</span></div></div>' +
+      '<p class="note">Bài này đi từng bước: làm xong bước nào thì nút <b>Tiếp tục</b> mới mở bước sau. Máy sẽ lưu tiến độ trên trình duyệt này.</p></section>';
+    return h;
+  }
+  function previewHtml() {
+    if (!nameOk()) return '<span style="color:var(--muted)">Điền đủ các ô để xem tên của em bằng tiếng Anh.</span>';
+    var en = "My first name is " + S.f.trim() + ". My last name is " + S.l.trim() + ".";
+    return '<div>Họ tên đầy đủ (thứ tự tiếng Việt): <b>' + esc(fullVi()) + '</b></div><div>Full name (English order): <b>' + esc(fullEn()) + '</b></div>' +
+      '<div class="row-actions" style="margin-top:8px"><span>' + esc(en) + '</span>' + spkBtn(en, "Nghe câu giới thiệu tên") + '</div>';
+  }
+  function rName() {
+    return '<section class="scene"><div class="s-kicker">Trang 2</div><h2>What’s your name?</h2>' +
+      '<p class="lead">Please write your name in three parts.</p><p class="vi">Em hãy điền họ tên của mình vào 3 ô: First name, Middle name, Last name.</p>' +
+      '<div class="eg"><b>Lưu ý với tên người Việt:</b> thứ tự trong tiếng Anh ngược lại với tiếng Việt.' +
+      '<table><tr><th>Tiếng Anh</th><th>Tiếng Việt</th><th>Ví dụ: Nguyễn Thị Lan</th></tr>' +
+      '<tr><td>First name</td><td>Tên</td><td>Lan</td></tr><tr><td>Middle name</td><td>Tên đệm</td><td>Thị</td></tr><tr><td>Last name</td><td>Họ</td><td>Nguyễn</td></tr></table></div>' +
+      '<div class="names">' +
+      '<div><label for="firstIn">First name <small>(Tên)</small></label><input class="field" id="firstIn" type="text" maxlength="30" autocomplete="given-name" value="' + esc(S.f) + '"></div>' +
+      '<div><label for="midIn">Middle name <small>(Tên đệm)</small></label><input class="field" id="midIn" type="text" maxlength="30" autocomplete="additional-name" value="' + esc(S.noMid ? "" : S.m) + '"' + (S.noMid ? " disabled" : "") + '>' +
+      '<label class="chk"><input type="checkbox" id="noMid"' + (S.noMid ? " checked" : "") + '> Em không có tên đệm</label></div>' +
+      '<div><label for="lastIn">Last name <small>(Họ)</small></label><input class="field" id="lastIn" type="text" maxlength="30" autocomplete="family-name" value="' + esc(S.l) + '"></div></div>' +
+      '<div class="prev" id="prev" aria-live="polite">' + previewHtml() + '</div></section>';
+  }
+  function rEnd() {
+    var ok = 0, tot = 0, wrong = [];
+    var rows = TOPICS.map(function (t) {
+      var rs = P[t.key].res, o = rs.filter(function (r) { return r.ok; }).length, tt = Q[t.key].length;
+      ok += o; tot += tt; rs.forEach(function (r) { if (!r.ok) wrong.push(r); });
+      return '<div class="sec"><b>' + esc(t.title) + '</b><span>' + o + '/' + tt + '</span><div class="bar"><i style="width:' + Math.round(100 * o / tt) + '%"></i></div></div>';
+    }).join("");
+    var pct = Math.round(100 * ok / tot);
+    var msg = pct >= 90 ? "Excellent! Giỏi lắm!" : pct >= 70 ? "Great job! Làm tốt lắm!" : "Good try! Ôn lại các câu bên dưới rồi làm lại nhé.";
+    var h = '<section class="scene"><div class="s-kicker">Kết quả Trang 1-3</div><h2>' + esc(S.f.trim() ? "Well done, " + S.f.trim() + "!" : "Well done!") + '</h2>' +
+      '<div class="score">' + ok + '<small> / ' + tot + '</small></div><p class="lead">' + msg + '</p><div class="secs">' + rows + '</div>' +
+      '<div class="row-actions"><button type="button" class="btn primary" id="subBtn" data-act="submit"' + (S.submitted ? " disabled" : "") + '>' + (S.submitted ? "Đã nộp" : "Nộp bài cho cô") + '</button></div>' +
+      '<div id="subMsg" aria-live="polite">' + (S.submitted ? SUB_OK : "") + '</div>';
+    if (wrong.length) h += '<p class="sub" style="margin-top:14px">Những câu cần ôn lại (bấm loa để nghe):</p><div class="review">' + wrong.map(reviewItem).join("") + '</div>';
+    else h += '<p class="lead" style="margin-top:14px">Không sai câu nào, tuyệt vời!</p>';
+    h += '<div class="row-actions"><button type="button" class="btn orange" data-act="again">Làm lại từ đầu</button></div>' +
+      '<p class="note">Chờ cô gửi trang tiếp theo nhé!</p></section>';
+    return h;
+  }
+
+  function renderHead() {
+    $("#steps").innerHTML = SC.map(function (s, i) {
+      var cls = "chip" + (i === S.step ? " cur" : "") + (i < S.step && sceneDone(i) ? " done" : "");
+      return '<button type="button" class="' + cls + '" data-go="' + i + '"' + (i > S.max ? " disabled" : "") + '><span class="n">' + (i + 1) + '</span>' + esc(s.label) + '</button>';
+    }).join("");
+  }
+  function renderDock() {
+    recomputeMax();
+    $("#timeline").innerHTML = SC.map(function (s, i) {
+      return '<i class="' + (i === S.step ? "cur" : (i < S.step && sceneDone(i) ? "done" : "")) + '" data-go="' + (i <= S.max ? i : "") + '"></i>';
+    }).join("");
+    $("#back").disabled = S.step === 0;
+    var nx = $("#next"), last = S.step === SC.length - 1;
+    nx.style.display = last ? "none" : "";
+    nx.disabled = !sceneDone(S.step);
+    var m = "", k = SC[S.step].key;
+    if (!sceneDone(S.step)) {
+      if (k === "name") m = "Điền First name, Last name và Middle name (hoặc chọn không có tên đệm).";
+      else m = P[k].view === "learn" ? "Nghe và đọc danh sách, rồi bấm nút bắt đầu làm bài." : "Làm hết các câu trong mục này để tiếp tục.";
+    }
+    $("#msg").textContent = m;
+    renderHead();
+  }
+  function render(focusSel) {
+    var k = SC[S.step].key;
+    stage.innerHTML = k === "intro" ? rIntro() : k === "name" ? rName() : k === "end" ? rEnd() : rQuiz(k);
+    renderDock();
+    if (focusSel) { var f = $(focusSel); if (f) { try { f.focus({ preventScroll: false }); } catch (e) { f.focus(); } } }
+  }
+  function go(i) {
+    if (i < 0 || i >= SC.length || i > S.max) return;
+    S.step = i; render(i === 1 ? "#firstIn" : null); window.scrollTo(0, 0); autoSay(SC[i].key);
+  }
+
+  /* ---------- Actions ---------- */
+  function qText(q) {
+    if (q.type === "en2vi") return "Dịch sang tiếng Việt: " + q.item.en;
+    if (q.type === "vi2en") return "Chọn câu tiếng Anh cho: " + q.item.vi;
+    return "Ghép câu tiếng Anh cho: " + q.item.vi;
+  }
+  function record(k, q, ok, sel, ansText) {
+    var st = P[k], ans, cor;
+    if (q.opts) { ans = q.opts[sel].text; cor = q.opts.filter(function (x) { return x.ok; })[0].text; }
+    else { ans = ansText; cor = q.item.en; }
+    st.ans = { ok: ok, sel: sel };
+    st.res.push({ ok: ok, part: q.part, rev: q.rev, q: qText(q), ans: ans, cor: cor, first: ok && st.tries === 0, tries: st.tries });
+    if (st.res.length === Q[k].length) st.done = true;
+  }
+  function answerMC(k, i) {
+    var st = P[k]; if (!st || st.ans || st.view !== "q") return;
+    var q = Q[k][st.i], o = q.opts[i]; if (!o) return;
+    record(k, q, !!o.ok, i);
+    render(".btn.primary[data-act=next]");
+    say(q.item.en, 0.88);
+  }
+  function checkBuild(k) {
+    var st = P[k], q = Q[k][st.i]; if (!st || st.ans || !st.placed.length) return;
+    var txt = placedText(q, st), good = q.accepts.indexOf(norm(txt)) >= 0;
+    if (good) { st.msg = ""; record(k, q, true, null, txt); render(".btn.primary[data-act=next]"); say(q.item.en, 0.88); return; }
+    st.tries++;
+    if (st.tries >= 2) { st.msg = ""; record(k, q, false, null, txt); render(".btn.primary[data-act=next]"); say(q.item.en, 0.88); return; }
+    st.msg = "Chưa đúng, em thử lại nhé. Gợi ý: câu bắt đầu bằng “" + q.tokens[0] + "” và có " + q.tokens.length + " từ.";
+    render();
+  }
+  function autoSay(k) {
+    var st = P[k]; if (!st || st.view !== "q" || st.ans) return;
+    var q = Q[k][st.i]; if (q && q.type === "en2vi") setTimeout(function () { say(q.item.en, 0.88); }, 150);
+  }
+  function doNext(k) {
+    var st = P[k];
+    if (st.res.length === Q[k].length) { st.view = "sum"; render("#next"); window.scrollTo(0, 0); return; }
+    st.i++; st.ans = null; st.tries = 0; st.msg = ""; st.last = "";
+    render(); window.scrollTo(0, 0); autoSay(k);
+  }
+  stage.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-act]"); if (!el) return;
+    var act = el.getAttribute("data-act"), k = SC[S.step].key, st = P[k];
+    if (act === "speak") { say(el.getAttribute("data-t"), 0.88); return; }
+    if (act === "again") { build(); S.step = 1; recomputeMax(); render(); window.scrollTo(0, 0); return; }
+    if (act === "submit") { submitAll(); return; }
+    if (!st) return;
+    if (act === "hidevi") { st.hideVi = el.checked; render(); return; }
+    if (act === "start") { st.started = true; st.view = "q"; render(); window.scrollTo(0, 0); autoSay(k); return; }
+    if (act === "review") { st.view = "learn"; render(); window.scrollTo(0, 0); return; }
+    if (act === "opt") answerMC(k, +el.getAttribute("data-i"));
+    else if (act === "next") doNext(k);
+    else if (act === "place") { st.placed.push(+el.getAttribute("data-id")); st.msg = ""; render(); }
+    else if (act === "unplace") { var id = +el.getAttribute("data-id"); st.placed = st.placed.filter(function (x) { return x !== id; }); st.msg = ""; render(); }
+    else if (act === "clear") { st.placed = []; st.msg = ""; render(); }
+    else if (act === "check") checkBuild(k);
+  });
+  stage.addEventListener("input", function (e) {
+    var id = e.target.id;
+    if (id !== "firstIn" && id !== "midIn" && id !== "lastIn") return;
+    if (id === "firstIn") S.f = e.target.value; else if (id === "midIn") S.m = e.target.value; else S.l = e.target.value;
+    saveName(); var pv = $("#prev"); if (pv) pv.innerHTML = previewHtml(); renderDock();
+  });
+  stage.addEventListener("change", function (e) {
+    if (e.target.id !== "noMid") return;
+    S.noMid = e.target.checked; if (S.noMid) S.m = "";
+    saveName(); render(S.noMid ? "#lastIn" : "#midIn");
+  });
+  $("#next").addEventListener("click", function () { go(S.step + 1); });
+  $("#back").addEventListener("click", function () { go(S.step - 1); });
+  document.addEventListener("click", function (e) {
+    var g = e.target.closest("[data-go]"); if (!g) return;
+    var v = g.getAttribute("data-go"); if (v === "") return; go(+v);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
