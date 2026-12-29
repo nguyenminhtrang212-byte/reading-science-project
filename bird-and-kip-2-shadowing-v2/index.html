@@ -183,6 +183,68 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
   var S = { name: "", mode: "both", watched: false, shadowDone: false, rec: null, picked: [], items: [], res: {}, submitted: false, idx: 0, maxIdx: 0 };
   try { var nm = localStorage.getItem("bk_name"); if (nm) S.name = nm; } catch (e) {}
 
+  /* ---- Lưu tiến độ trên máy của em: tắt máy rồi mở lại link vẫn làm tiếp được ---- */
+  var PKEY = "bk2v2_progress_v1", NOSAVE = /teacher|[?&]edit=1/.test(location.pathname + location.search);
+  var PROG_FIELDS = ["name", "mode", "watched", "shadowDone", "picked", "res", "submitted", "idx", "maxIdx"];
+  var RESTORED = false, RESETTING = false, REC_LIVE = false;
+  function saveProg() {
+    if (NOSAVE || RESETTING) return;
+    try { var o = { v: 1, lesson: LESSON, t: Date.now() }; PROG_FIELDS.forEach(function (k) { o[k] = S[k]; }); localStorage.setItem(PKEY, JSON.stringify(o)); } catch (e) {}
+  }
+  (function loadProg() {
+    if (NOSAVE) return;
+    try {
+      var o = JSON.parse(localStorage.getItem(PKEY) || "null");
+      if (!o || o.v !== 1 || o.lesson !== LESSON) return;
+      PROG_FIELDS.forEach(function (k) { if (o[k] !== undefined && o[k] !== null) S[k] = o[k]; });
+      RESTORED = (S.idx > 0 || Object.keys(S.res || {}).length > 0);
+    } catch (e) {}
+  })();
+  /* Bản ghi âm (file lớn) lưu trong IndexedDB */
+  function idb() {
+    return new Promise(function (res, rej) {
+      try { var r = indexedDB.open("bk2v2", 1); r.onupgradeneeded = function () { r.result.createObjectStore("rec"); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; } catch (e) { rej(e); }
+    });
+  }
+  function putRec(rec) {
+    if (NOSAVE) return;
+    idb().then(function (db) {
+      var st = db.transaction("rec", "readwrite").objectStore("rec");
+      if (rec) st.put({ blob: rec.blob, vblob: rec.vblob || null, dur: rec.dur, complete: !!rec.complete, sent: !!rec.sent, vsent: !!rec.vsent }, "main"); else st.delete("main");
+    }).catch(function () {});
+  }
+  function loadRec() {
+    if (NOSAVE || !RESTORED) return Promise.resolve();
+    return idb().then(function (db) {
+      return new Promise(function (res) {
+        var q = db.transaction("rec").objectStore("rec").get("main");
+        q.onsuccess = function () {
+          var d = q.result;
+          if (d && d.blob) S.rec = { blob: d.blob, url: URL.createObjectURL(d.blob), vblob: d.vblob || null, vurl: d.vblob ? URL.createObjectURL(d.vblob) : "", dur: d.dur, wav: null, sent: !!d.sent, vsent: !!d.vsent, complete: !!d.complete };
+          res();
+        };
+        q.onerror = function () { res(); };
+      });
+    }).catch(function () {});
+  }
+  window.addEventListener("pagehide", saveProg);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) saveProg(); });
+  function showResume() {
+    if (!RESTORED || NOSAVE) return;
+    var b = document.createElement("div"); b.className = "note"; b.id = "resumeBar"; b.style.cssText = "max-width:860px;margin:10px auto 0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;";
+    b.innerHTML = '<span>Chào mừng <b>' + esc(S.name.trim() || "em") + '</b> quay lại! Mình đã mở đúng chỗ em đang làm dở (trang ' + (S.idx + 1) + ' / ' + PAGES.length + ').</span>';
+    var rb = document.createElement("button"); rb.type = "button"; rb.className = "btn"; rb.textContent = "Không phải em? Bắt đầu lại từ đầu";
+    rb.addEventListener("click", function () {
+      if (!confirm("Xoá bài đã lưu trên máy này và bắt đầu lại từ đầu?")) return;
+      RESETTING = true;
+      try { localStorage.removeItem(PKEY); localStorage.removeItem("bk_name"); } catch (e) {}
+      putRec(null);
+      setTimeout(function () { location.reload(); }, 250);
+    });
+    b.appendChild(rb);
+    $("#stage").parentNode.insertBefore(b, $("#stage"));
+  }
+
   function $(s, r) { return (r || document).querySelector(s); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -515,7 +577,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
             try { mr = mime ? new MediaRecorder(dest.stream, { mimeType: mime }) : new MediaRecorder(dest.stream); } catch (e) { mr = new MediaRecorder(dest.stream); }
             mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
             var thisMr = mr;
-            mr.onstop = async function () {
+            mr.onstop = async function () { REC_LIVE = false;
               if (mr && mr.state === "paused") pausedMs += Date.now() - pauseT;
               var dur = (Date.now() - t0 - pausedMs) / 1000, vblob = null; pausedMs = 0;
               try { vblob = await vdone; } catch (e) {}
@@ -523,10 +585,10 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
               var blob = new Blob(chunks, { type: thisMr.mimeType || mime || "audio/webm" });
               if (S.rec && S.rec.url) { try { URL.revokeObjectURL(S.rec.url); } catch (e) {} }
               if (S.rec && S.rec.vurl) { try { URL.revokeObjectURL(S.rec.vurl); } catch (e) {} }
-              S.rec = { blob: blob, url: URL.createObjectURL(blob), vblob: vblob, vurl: vblob ? URL.createObjectURL(vblob) : "", dur: dur, wav: null, sent: false, vsent: false, complete: !!thisMr._complete };
+              S.rec = { blob: blob, url: URL.createObjectURL(blob), vblob: vblob, vurl: vblob ? URL.createObjectURL(vblob) : "", dur: dur, wav: null, sent: false, vsent: false, complete: !!thisMr._complete }; putRec(S.rec);
               v.pause(); setIdle(); v.currentTime = 0; upd(); showRec(); sync();
             };
-            mr.start(); t0 = Date.now(); pausedMs = 0; startVideoRec();
+            REC_LIVE = true; mr.start(); t0 = Date.now(); pausedMs = 0; startVideoRec();
           }
           running = true; pi = 0; v.currentTime = 0;
           tryBtn.disabled = true; recBtn.disabled = true; stopBtn.hidden = false;
@@ -855,7 +917,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
         var ext = type === "audio/wav" ? "wav" : (/mp4/.test(type) ? "m4a" : (/ogg/.test(type) ? "ogg" : "webm"));
         var ok = await post({ type: "audio", name: S.name.trim(), lesson: LESSON, file: "bird-and-kip-shadowing." + ext, label: "Shadowing (" + REC_DESC + ")", score: null, dur: Math.round(S.rec.dur), target: "Nhại lại từng câu của người kể chuyện (shadowing)", transcript: CUES.map(function (c) { return plain(c[2]); }).join(" "), audio: await blobToB64(S.rec.wav), mime: type });
         if (!ok) throw new Error("audio");
-        S.rec.sent = true;
+        S.rec.sent = true; putRec(S.rec);
       }
       var vnote = "";
       if (S.rec.vblob && !S.rec.vsent) {
@@ -864,7 +926,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
           msg.innerHTML = '<div class="note">Đang gửi video bài làm (' + (S.rec.vblob.size / 1048576).toFixed(1) + ' MB). Em đừng đóng trang nhé.</div>';
           var vt = S.rec.vblob.type || "video/webm", vext = /mp4/.test(vt) ? "mp4" : "webm";
           var vok = false; try { vok = await post({ type: "audio", name: S.name.trim(), lesson: LESSON, file: "bird-and-kip-shadowing-video." + vext, label: "Video shadowing có phụ đề (" + REC_DESC + ")", score: null, dur: Math.round(S.rec.dur), target: "Video bài làm shadowing", transcript: CUES.map(function (c) { return plain(c[2]); }).join(" "), audio: await blobToB64(S.rec.vblob), mime: vt }); } catch (e) {}
-          if (vok) S.rec.vsent = true; else vnote = " (video chưa gửi được, nhưng âm thanh đã gửi)";
+          if (vok) { S.rec.vsent = true; putRec(S.rec); } else vnote = " (video chưa gửi được, nhưng âm thanh đã gửi)";
         }
       }
       msg.innerHTML = '<div class="note">Đang gửi bài làm...</div>';
@@ -877,7 +939,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
       details.push({ part: "Ghi âm", question: "Shadowing video Bird and Kip 2 (" + PZ.length + " câu)", answer: "Phụ đề: " + ({ en: "English", vi: "Tiếng Việt", both: "Song ngữ", off: "Tắt" }[S.mode]), correct: "", result: "Đã ghi " + Math.round(S.rec.dur) + " giây" + (S.rec.vsent ? ", có video" : "") });
       var okSub = await post({ type: "submit", name: S.name.trim(), lesson: LESSON, summary: { recordings: 1, avg: null, full: null, writes: S.items.length + " câu", quiz: st.good + "/" + st.total }, details: details });
       if (!okSub) throw new Error("submit");
-      S.submitted = true;
+      S.submitted = true; saveProg();
       btn.textContent = "Đã nộp";
       msg.innerHTML = '<div class="note ok">Đã nộp bài cho cô. Em làm tốt lắm! Em có thể đóng trang này.' + vnote + "</div>";
     } catch (e) {
@@ -921,7 +983,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
     window.scrollTo({ top: 0 });
   }
   function sync() {
-    PAGES = buildPages();
+    PAGES = buildPages(); saveProg();
     var pg = PAGES[Math.min(S.idx, PAGES.length - 1)];
     var last = S.idx >= PAGES.length - 1;
     $("#backBtn").disabled = S.idx === 0;
@@ -934,7 +996,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
   }
   $("#nextBtn").addEventListener("click", function () { if (!PAGES[S.idx].done()) return; S.idx++; show(); });
   $("#backBtn").addEventListener("click", function () { if (S.idx > 0) { S.idx--; show(); } });
-  window.addEventListener("beforeunload", function (e) { if (S.rec && !S.submitted) { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("beforeunload", function (e) { if (REC_LIVE) { e.preventDefault(); e.returnValue = ""; } });
   if (TEACHER) {
     if (S.name.trim().length < 2) S.name = "Thầy cô";
     var jb = document.createElement("div"); jb.style.cssText = "position:fixed;top:8px;right:8px;z-index:50;background:#0a1a55;color:#fff;padding:8px 10px;border-radius:10px;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.3)";
@@ -946,7 +1008,7 @@ h1 { font-family:var(--font-display); font-size:clamp(26px,5vw,36px); line-heigh
     jsel.addEventListener("change", function () { S.idx = +jsel.value; show(); });
     var _show = show; show = function () { _show(); jsel.value = String(Math.min(S.idx, PAGES.length - 1)); };
   }
-  show();
+  loadRec().then(function () { show(); showResume(); }, function () { show(); });
 })();
 </script>
 </body>
